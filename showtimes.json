@@ -1,66 +1,66 @@
 {
-  "date": "2026-11-28",
-  "refreshedAt": "2026-11-28T22:10:43+08:00",
+  "date": "2026-11-29",
+  "refreshedAt": "2026-11-29T11:44:49+08:00",
   "sources": [
     {
       "cinemaId": "beachwalk-xxi",
       "url": "https://jadwalnonton.com/bioskop/di-bali/beachwalk-xxi-bali.html",
-      "date": "2026-11-28"
+      "date": "2026-11-29"
     },
     {
       "cinemaId": "cinemaxx-lippo-mall-kuta",
       "url": "https://jadwalnonton.com/bioskop/di-bali/cinemaxx-lippo-mall-kuta-bali.html",
-      "date": "2026-11-28"
+      "date": "2026-11-29"
     },
     {
       "cinemaId": "lippo-plaza-sunset",
       "url": "https://jadwalnonton.com/bioskop/di-bali/lippo-plaza-sunset-bali.html",
-      "date": "2026-11-28"
+      "date": "2026-11-29"
     },
     {
       "cinemaId": "cinemaxx-plaza-renon",
       "url": "https://jadwalnonton.com/bioskop/di-bali/cinemaxx-plaza-renon-bali.html",
-      "date": "2026-11-28"
+      "date": "2026-11-29"
     },
     {
       "cinemaId": "cinemaxx-sidewalk-jimbaran",
       "url": "https://jadwalnonton.com/bioskop/di-bali/cinemaxx-sidewalk-jimbaran-bali.html",
-      "date": "2026-11-28"
+      "date": "2026-11-29"
     },
     {
       "cinemaId": "denpasar-cineplex",
       "url": "https://jadwalnonton.com/bioskop/di-bali/denpasar-cineplex-bali.html",
-      "date": "2026-11-28"
+      "date": "2026-11-29"
     },
     {
       "cinemaId": "galeria-xxi",
       "url": "https://jadwalnonton.com/bioskop/di-bali/galeria-xxi-bali.html",
-      "date": "2026-11-28"
+      "date": "2026-11-29"
     },
     {
       "cinemaId": "icon-bali-xxi",
       "url": "https://jadwalnonton.com/bioskop/di-bali/icon-bali-xxi-bali.html",
-      "date": "2026-11-28"
+      "date": "2026-11-29"
     },
     {
       "cinemaId": "level-21-xxi",
       "url": "https://jadwalnonton.com/bioskop/di-bali/level-21-xxi-bali.html",
-      "date": "2026-11-28"
+      "date": "2026-11-29"
     },
     {
       "cinemaId": "living-world-denpasar-xxi",
       "url": "https://jadwalnonton.com/bioskop/di-bali/living-world-denpasar-xxi-bali.html",
-      "date": "2026-11-28"
+      "date": "2026-11-29"
     },
     {
       "cinemaId": "park-23-xxi",
       "url": "https://jadwalnonton.com/bioskop/di-bali/park-23-xxi-bali.html",
-      "date": "2026-11-28"
+      "date": "2026-11-29"
     },
     {
       "cinemaId": "tsm-xxi",
       "url": "https://jadwalnonton.com/bioskop/di-bali/tsm-xxi-bali.html",
-      "date": "2026-11-28"
+      "date": "2026-11-29"
     }
   ],
   "movies": [
@@ -350,9 +350,7 @@
       "format": "Reguler 2D",
       "price": 60000,
       "times": [
-        "12:20",
-        "14:25",
-        "18:30"
+        "15:40"
       ]
     },
     {
@@ -361,8 +359,17 @@
       "format": "Reguler 2D",
       "price": 60000,
       "times": [
-        "16:30",
-        "20:35"
+        "20:40"
+      ]
+    },
+    {
+      "movieId": "2026/the-hunger-games-sunrise-on-the-reaping",
+      "cinemaId": "beachwalk-xxi",
+      "format": "Reguler 2D",
+      "price": 60000,
+      "times": [
+        "12:45",
+        "17:45"
       ]
     },
     {
@@ -392,9 +399,7 @@
       "format": "Regular 2D",
       "price": 40000,
       "times": [
-        "11:00",
-        "15:00",
-        "19:00"
+        "18:30"
       ]
     },
     {
@@ -432,7 +437,7 @@
       "format": "Regular 2D",
       "price": 40000,
       "times": [
-        "12:15"
+        "11:35"
       ]
     },
     {
@@ -441,17 +446,8 @@
       "format": "Regular 2D",
       "price": 40000,
       "times": [
-        "14:35",
+        "13:55",
         "20:30"
-      ]
-    },
-    {
-      "movieId": "2026/hexed",
-      "cinemaId": "cinemaxx-lippo-mall-kuta",
-      "format": "Regular 2D",
-      "price": 40000,
-      "times": [
-        "13:30"
       ]
     },
     {
@@ -460,7 +456,7 @@
       "format": "Regular 3D",
       "price": 45000,
       "times": [
-        "18:00"
+        "18:30"
       ]
     },
     {
@@ -478,7 +474,7 @@
       "format": "Regular 2D",
       "price": 40000,
       "times": [
-        "15:50"
+        "16:20"
       ]
     },
     {
@@ -500,7 +496,7 @@
       "format": "Regular 2D",
       "price": 40000,
       "times": [
-        "20:20"
+        "20:50"
       ]
     },
     {
@@ -596,7 +592,6 @@
         "11:15",
         "13:40",
         "16:05",
-        "17:50",
         "18:30",
         "20:55"
       ]
@@ -616,8 +611,7 @@
       "format": "Regular 2D",
       "price": 25000,
       "times": [
-        "14:45",
-        "20:15"
+        "14:45"
       ]
     },
     {
@@ -626,8 +620,9 @@
       "format": "Regular 2D",
       "price": 55000,
       "times": [
-        "11:00",
-        "19:00"
+        "11:15",
+        "15:15",
+        "19:15"
       ]
     },
     {
@@ -636,7 +631,7 @@
       "format": "Regular 2D",
       "price": 55000,
       "times": [
-        "16:05"
+        "16:20"
       ]
     },
     {
@@ -645,9 +640,9 @@
       "format": "Regular 2D",
       "price": 55000,
       "times": [
-        "11:15",
-        "13:35",
-        "18:30"
+        "11:30",
+        "13:50",
+        "18:45"
       ]
     },
     {
@@ -656,7 +651,7 @@
       "format": "Regular 2D",
       "price": 55000,
       "times": [
-        "21:00"
+        "21:15"
       ]
     },
     {
@@ -665,7 +660,8 @@
       "format": "Regular 2D",
       "price": 60000,
       "times": [
-        "12:15",
+        "11:30",
+        "15:30",
         "19:30"
       ]
     },
@@ -675,7 +671,7 @@
       "format": "Regular 2D",
       "price": 60000,
       "times": [
-        "14:55"
+        "15:10"
       ]
     },
     {
@@ -684,7 +680,8 @@
       "format": "Regular 2D",
       "price": 60000,
       "times": [
-        "12:30"
+        "12:45",
+        "17:40"
       ]
     },
     {
@@ -693,7 +690,10 @@
       "format": "Regular 2D",
       "price": 60000,
       "times": [
-        "17:20"
+        "12:30",
+        "14:55",
+        "17:20",
+        "19:45"
       ]
     },
     {
@@ -702,8 +702,7 @@
       "format": "Regular 2D",
       "price": 60000,
       "times": [
-        "16:15",
-        "19:45"
+        "20:00"
       ]
     },
     {
@@ -807,18 +806,10 @@
       "price": 50000,
       "times": [
         "12:15",
+        "14:50",
         "16:00",
-        "19:45"
-      ]
-    },
-    {
-      "movieId": "2026/hungry-ghost-festival",
-      "cinemaId": "galeria-xxi",
-      "format": "Reguler 2D",
-      "price": 50000,
-      "times": [
-        "16:50",
-        "21:05"
+        "19:45",
+        "20:40"
       ]
     },
     {
@@ -827,9 +818,8 @@
       "format": "Reguler 2D",
       "price": 50000,
       "times": [
-        "12:40",
-        "14:45",
-        "19:00"
+        "12:45",
+        "18:35"
       ]
     },
     {
@@ -892,10 +882,8 @@
       "format": "Premiere 2D",
       "price": 200000,
       "times": [
-        "12:05",
-        "15:00",
-        "17:55",
-        "20:50"
+        "16:50",
+        "19:45"
       ]
     },
     {
@@ -904,9 +892,9 @@
       "format": "Reguler 2D",
       "price": 70000,
       "times": [
-        "12:05",
-        "15:50",
-        "19:35"
+        "12:30",
+        "16:15",
+        "20:00"
       ]
     },
     {
@@ -976,23 +964,15 @@
       ]
     },
     {
-      "movieId": "2026/focker-in-law",
-      "cinemaId": "level-21-xxi",
-      "format": "Reguler 2D",
-      "price": 70000,
-      "times": [
-        "15:30"
-      ]
-    },
-    {
       "movieId": "2026/the-hunger-games-sunrise-on-the-reaping",
       "cinemaId": "level-21-xxi",
       "format": "Reguler 2D",
       "price": 70000,
       "times": [
-        "12:35",
-        "17:30",
-        "20:25"
+        "12:05",
+        "15:00",
+        "17:55",
+        "20:50"
       ]
     },
     {
@@ -1077,7 +1057,10 @@
       "format": "Reguler 2D",
       "price": 40000,
       "times": [
+        "12:15",
         "14:20",
+        "16:00",
+        "19:45",
         "20:20"
       ]
     },
@@ -1097,11 +1080,9 @@
       "format": "Reguler 2D",
       "price": 40000,
       "times": [
-        "12:20",
-        "14:30",
-        "16:40",
-        "18:50",
-        "21:00"
+        "12:10",
+        "16:25",
+        "20:40"
       ]
     },
     {
@@ -1110,8 +1091,8 @@
       "format": "Reguler 2D",
       "price": 40000,
       "times": [
-        "12:15",
-        "16:25"
+        "14:20",
+        "18:35"
       ]
     },
     {
@@ -1128,45 +1109,17 @@
       ]
     },
     {
-      "movieId": "2026/focker-in-law",
-      "cinemaId": "park-23-xxi",
-      "format": "Reguler 2D",
-      "price": 40000,
-      "times": [
-        "14:25",
-        "18:30",
-        "20:30"
-      ]
-    },
-    {
       "movieId": "2026/ramayana-directors-cut",
       "cinemaId": "tsm-xxi",
       "format": "Reguler 2D",
       "price": 65000,
       "times": [
-        "12:15",
-        "16:00",
-        "19:45"
-      ]
-    },
-    {
-      "movieId": "2026/menang-untuk-kalah",
-      "cinemaId": "tsm-xxi",
-      "format": "Reguler 2D",
-      "price": 65000,
-      "times": [
-        "14:25",
-        "18:55",
-        "21:10"
-      ]
-    },
-    {
-      "movieId": "2026/sumpah-darah",
-      "cinemaId": "tsm-xxi",
-      "format": "Reguler 2D",
-      "price": 65000,
-      "times": [
-        "14:30"
+        "12:00",
+        "12:30",
+        "15:45",
+        "16:15",
+        "19:30",
+        "20:00"
       ]
     },
     {
@@ -1175,10 +1128,8 @@
       "format": "Reguler 2D",
       "price": 65000,
       "times": [
-        "12:20",
-        "16:30",
-        "18:40",
-        "20:55"
+        "14:20",
+        "18:30"
       ]
     },
     {
@@ -1187,9 +1138,11 @@
       "format": "Reguler 2D",
       "price": 65000,
       "times": [
-        "12:35",
-        "14:40",
-        "16:45"
+        "12:10",
+        "14:15",
+        "16:20",
+        "18:25",
+        "20:30"
       ]
     },
     {
@@ -1198,10 +1151,8 @@
       "format": "Reguler 2D",
       "price": 65000,
       "times": [
-        "12:10",
-        "16:40",
-        "18:50",
-        "21:05"
+        "13:10",
+        "18:00"
       ]
     },
     {
@@ -1210,11 +1161,19 @@
       "format": "Reguler 2D",
       "price": 65000,
       "times": [
-        "12:25",
-        "14:25",
-        "16:25",
-        "18:25",
-        "20:25"
+        "12:20",
+        "16:30",
+        "20:40"
+      ]
+    },
+    {
+      "movieId": "2026/godzilla-minus-zero",
+      "cinemaId": "tsm-xxi",
+      "format": "Reguler 2D",
+      "price": 65000,
+      "times": [
+        "15:25",
+        "20:15"
       ]
     },
     {
