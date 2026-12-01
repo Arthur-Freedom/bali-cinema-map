@@ -1,59 +1,59 @@
 {
   "schemaVersion": 1,
-  "runId": "46466806517",
-  "startedAt": "2026-12-01T00:52:27+08:00",
+  "runId": "46639475740",
+  "startedAt": "2026-12-01T19:45:36+08:00",
   "scheduleDate": "2026-12-01",
   "status": "failed",
   "scheduleChecks": [
     {
       "cinemaId": "beachwalk-xxi",
       "url": "https://jadwalnonton.com/bioskop/di-bali/beachwalk-xxi-bali.html",
-      "checkedAt": "2026-12-01T00:52:27+08:00",
-      "status": "outdated",
-      "reason": "outdated_schedule",
-      "sourceDate": "2026-11-30",
-      "errorType": "ScheduleError"
+      "checkedAt": "2026-12-01T19:45:36+08:00",
+      "status": "ok",
+      "sourceDate": "2026-12-01",
+      "formatListingCount": 4,
+      "showtimeCount": 8
     },
     {
       "cinemaId": "cinemaxx-lippo-mall-kuta",
       "url": "https://jadwalnonton.com/bioskop/di-bali/cinemaxx-lippo-mall-kuta-bali.html",
-      "checkedAt": "2026-12-01T00:52:28+08:00",
-      "status": "outdated",
-      "reason": "outdated_schedule",
-      "sourceDate": "2026-11-30",
-      "errorType": "ScheduleError"
+      "checkedAt": "2026-12-01T19:45:38+08:00",
+      "status": "ok",
+      "sourceDate": "2026-12-01",
+      "formatListingCount": 12,
+      "showtimeCount": 21
     },
     {
       "cinemaId": "lippo-plaza-sunset",
       "url": "https://jadwalnonton.com/bioskop/di-bali/lippo-plaza-sunset-bali.html",
-      "checkedAt": "2026-12-01T00:52:29+08:00",
-      "status": "outdated",
-      "reason": "outdated_schedule",
-      "sourceDate": "2026-11-30",
-      "errorType": "ScheduleError"
+      "checkedAt": "2026-12-01T19:45:40+08:00",
+      "status": "ok",
+      "sourceDate": "2026-12-01",
+      "formatListingCount": 8,
+      "showtimeCount": 17
     },
     {
       "cinemaId": "cinemaxx-plaza-renon",
       "url": "https://jadwalnonton.com/bioskop/di-bali/cinemaxx-plaza-renon-bali.html",
-      "checkedAt": "2026-12-01T00:52:31+08:00",
-      "status": "outdated",
-      "reason": "outdated_schedule",
-      "sourceDate": "2026-11-30",
-      "errorType": "ScheduleError"
+      "checkedAt": "2026-12-01T19:45:41+08:00",
+      "status": "ok",
+      "sourceDate": "2026-12-01",
+      "formatListingCount": 6,
+      "showtimeCount": 11
     },
     {
       "cinemaId": "cinemaxx-sidewalk-jimbaran",
       "url": "https://jadwalnonton.com/bioskop/di-bali/cinemaxx-sidewalk-jimbaran-bali.html",
-      "checkedAt": "2026-12-01T00:52:32+08:00",
-      "status": "outdated",
-      "reason": "outdated_schedule",
-      "sourceDate": "2026-11-30",
-      "errorType": "ScheduleError"
+      "checkedAt": "2026-12-01T19:45:43+08:00",
+      "status": "ok",
+      "sourceDate": "2026-12-01",
+      "formatListingCount": 5,
+      "showtimeCount": 13
     },
     {
       "cinemaId": "denpasar-cineplex",
       "url": "https://jadwalnonton.com/bioskop/di-bali/denpasar-cineplex-bali.html",
-      "checkedAt": "2026-12-01T00:52:33+08:00",
+      "checkedAt": "2026-12-01T19:45:44+08:00",
       "status": "outdated",
       "reason": "outdated_schedule",
       "sourceDate": "2026-11-30",
@@ -62,59 +62,59 @@
     {
       "cinemaId": "galeria-xxi",
       "url": "https://jadwalnonton.com/bioskop/di-bali/galeria-xxi-bali.html",
-      "checkedAt": "2026-12-01T00:52:34+08:00",
-      "status": "outdated",
-      "reason": "outdated_schedule",
-      "sourceDate": "2026-11-30",
-      "errorType": "ScheduleError"
+      "checkedAt": "2026-12-01T19:45:46+08:00",
+      "status": "ok",
+      "sourceDate": "2026-12-01",
+      "formatListingCount": 4,
+      "showtimeCount": 11
     },
     {
       "cinemaId": "icon-bali-xxi",
       "url": "https://jadwalnonton.com/bioskop/di-bali/icon-bali-xxi-bali.html",
-      "checkedAt": "2026-12-01T00:52:36+08:00",
-      "status": "outdated",
-      "reason": "outdated_schedule",
-      "sourceDate": "2026-11-30",
-      "errorType": "ScheduleError"
+      "checkedAt": "2026-12-01T19:45:47+08:00",
+      "status": "ok",
+      "sourceDate": "2026-12-01",
+      "formatListingCount": 4,
+      "showtimeCount": 14
     },
     {
       "cinemaId": "level-21-xxi",
       "url": "https://jadwalnonton.com/bioskop/di-bali/level-21-xxi-bali.html",
-      "checkedAt": "2026-12-01T00:52:37+08:00",
-      "status": "outdated",
-      "reason": "outdated_schedule",
-      "sourceDate": "2026-11-30",
-      "errorType": "ScheduleError"
+      "checkedAt": "2026-12-01T19:45:49+08:00",
+      "status": "ok",
+      "sourceDate": "2026-12-01",
+      "formatListingCount": 5,
+      "showtimeCount": 21
     },
     {
       "cinemaId": "living-world-denpasar-xxi",
       "url": "https://jadwalnonton.com/bioskop/di-bali/living-world-denpasar-xxi-bali.html",
-      "checkedAt": "2026-12-01T00:52:38+08:00",
-      "status": "outdated",
-      "reason": "outdated_schedule",
-      "sourceDate": "2026-11-30",
-      "errorType": "ScheduleError"
+      "checkedAt": "2026-12-01T19:45:50+08:00",
+      "status": "ok",
+      "sourceDate": "2026-12-01",
+      "formatListingCount": 6,
+      "showtimeCount": 19
     },
     {
       "cinemaId": "park-23-xxi",
       "url": "https://jadwalnonton.com/bioskop/di-bali/park-23-xxi-bali.html",
-      "checkedAt": "2026-12-01T00:52:39+08:00",
-      "status": "outdated",
-      "reason": "outdated_schedule",
-      "sourceDate": "2026-11-30",
-      "errorType": "ScheduleError"
+      "checkedAt": "2026-12-01T19:45:52+08:00",
+      "status": "ok",
+      "sourceDate": "2026-12-01",
+      "formatListingCount": 5,
+      "showtimeCount": 17
     },
     {
       "cinemaId": "tsm-xxi",
       "url": "https://jadwalnonton.com/bioskop/di-bali/tsm-xxi-bali.html",
-      "checkedAt": "2026-12-01T00:52:40+08:00",
-      "status": "outdated",
-      "reason": "outdated_schedule",
-      "sourceDate": "2026-11-30",
-      "errorType": "ScheduleError"
+      "checkedAt": "2026-12-01T19:45:54+08:00",
+      "status": "ok",
+      "sourceDate": "2026-12-01",
+      "formatListingCount": 8,
+      "showtimeCount": 29
     }
   ],
   "movieChecks": [],
   "changes": null,
-  "completedAt": "2026-12-01T00:52:42+08:00"
+  "completedAt": "2026-12-01T19:45:55+08:00"
 }
