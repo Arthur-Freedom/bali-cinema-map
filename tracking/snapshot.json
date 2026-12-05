@@ -1,66 +1,66 @@
 {
-  "date": "2026-12-04",
-  "refreshedAt": "2026-12-04T19:32:33+08:00",
+  "date": "2026-12-05",
+  "refreshedAt": "2026-12-05T12:20:50+08:00",
   "sources": [
     {
       "cinemaId": "beachwalk-xxi",
       "url": "https://jadwalnonton.com/bioskop/di-bali/beachwalk-xxi-bali.html",
-      "date": "2026-12-04"
+      "date": "2026-12-05"
     },
     {
       "cinemaId": "cinemaxx-lippo-mall-kuta",
       "url": "https://jadwalnonton.com/bioskop/di-bali/cinemaxx-lippo-mall-kuta-bali.html",
-      "date": "2026-12-04"
+      "date": "2026-12-05"
     },
     {
       "cinemaId": "lippo-plaza-sunset",
       "url": "https://jadwalnonton.com/bioskop/di-bali/lippo-plaza-sunset-bali.html",
-      "date": "2026-12-04"
+      "date": "2026-12-05"
     },
     {
       "cinemaId": "cinemaxx-plaza-renon",
       "url": "https://jadwalnonton.com/bioskop/di-bali/cinemaxx-plaza-renon-bali.html",
-      "date": "2026-12-04"
+      "date": "2026-12-05"
     },
     {
       "cinemaId": "cinemaxx-sidewalk-jimbaran",
       "url": "https://jadwalnonton.com/bioskop/di-bali/cinemaxx-sidewalk-jimbaran-bali.html",
-      "date": "2026-12-04"
+      "date": "2026-12-05"
     },
     {
       "cinemaId": "denpasar-cineplex",
       "url": "https://jadwalnonton.com/bioskop/di-bali/denpasar-cineplex-bali.html",
-      "date": "2026-12-04"
+      "date": "2026-12-05"
     },
     {
       "cinemaId": "galeria-xxi",
       "url": "https://jadwalnonton.com/bioskop/di-bali/galeria-xxi-bali.html",
-      "date": "2026-12-04"
+      "date": "2026-12-05"
     },
     {
       "cinemaId": "icon-bali-xxi",
       "url": "https://jadwalnonton.com/bioskop/di-bali/icon-bali-xxi-bali.html",
-      "date": "2026-12-04"
+      "date": "2026-12-05"
     },
     {
       "cinemaId": "level-21-xxi",
       "url": "https://jadwalnonton.com/bioskop/di-bali/level-21-xxi-bali.html",
-      "date": "2026-12-04"
+      "date": "2026-12-05"
     },
     {
       "cinemaId": "living-world-denpasar-xxi",
       "url": "https://jadwalnonton.com/bioskop/di-bali/living-world-denpasar-xxi-bali.html",
-      "date": "2026-12-04"
+      "date": "2026-12-05"
     },
     {
       "cinemaId": "park-23-xxi",
       "url": "https://jadwalnonton.com/bioskop/di-bali/park-23-xxi-bali.html",
-      "date": "2026-12-04"
+      "date": "2026-12-05"
     },
     {
       "cinemaId": "tsm-xxi",
       "url": "https://jadwalnonton.com/bioskop/di-bali/tsm-xxi-bali.html",
-      "date": "2026-12-04"
+      "date": "2026-12-05"
     }
   ],
   "movies": [
@@ -115,7 +115,7 @@
         "genres": [
           "Animation"
         ],
-        "sourceReleaseDate": null,
+        "sourceReleaseDate": "2026-12-04",
         "language": null,
         "subtitles": null
       }
@@ -144,29 +144,6 @@
           "Family"
         ],
         "sourceReleaseDate": "2026-11-25",
-        "language": null,
-        "subtitles": null
-      }
-    },
-    {
-      "id": "2026/gak-ada-matinya",
-      "title": "Gak Ada Matinya!",
-      "url": "https://jadwalnonton.com/film/2026/gak-ada-matinya/",
-      "trailerYouTubeId": "FrqcYD3_ICs",
-      "languageInfo": {
-        "status": "unknown",
-        "codes": [],
-        "checkedAt": "2026-12-04T11:32:11+00:00"
-      },
-      "firstSeenAt": "2026-11-05T11:29:03+08:00",
-      "details": {
-        "runtimeMinutes": 102,
-        "ageRating": "Remaja",
-        "genres": [
-          "Comedy",
-          "Drama"
-        ],
-        "sourceReleaseDate": "2026-11-05",
         "language": null,
         "subtitles": null
       }
@@ -291,29 +268,28 @@
       }
     },
     {
-      "id": "2026/hungry-ghost-festival",
-      "title": "Hungry Ghost Festival",
-      "url": "https://jadwalnonton.com/film/2026/hungry-ghost-festival/",
-      "trailerYouTubeId": "psTKqikr12s",
+      "id": "2026/laut-bercerita",
+      "title": "Laut Bercerita",
+      "url": "https://jadwalnonton.com/film/2026/laut-bercerita/",
+      "trailerYouTubeId": "9LSTZrZWwLQ",
       "languageInfo": {
         "codes": [
           "id"
         ],
-        "reportedLanguage": "Indonesian",
+        "reportedLanguage": "Indonesia",
         "sourceName": "LSF",
-        "sourceUrl": "https://lsf.go.id/en/film/hungry-ghost-festival/1681",
+        "sourceUrl": "https://lsf.go.id/film/laut-bercerita/1322",
         "status": "verified",
-        "checkedAt": "2026-12-04T11:32:11+00:00"
+        "checkedAt": "2026-12-05T04:20:46+00:00"
       },
-      "firstSeenAt": "2026-11-26T13:00:44+08:00",
+      "firstSeenAt": "2026-10-29T10:25:59+08:00",
       "details": {
-        "runtimeMinutes": 111,
-        "ageRating": "Remaja",
+        "runtimeMinutes": 135,
+        "ageRating": "Dewasa 17+",
         "genres": [
-          "Horror",
-          "Comedy"
+          "Drama"
         ],
-        "sourceReleaseDate": "2026-11-26",
+        "sourceReleaseDate": "2026-10-29",
         "language": null,
         "subtitles": null
       }
@@ -344,7 +320,7 @@
       "id": "2026/meja-tanpa-laci",
       "title": "Meja Tanpa Laci",
       "url": "https://jadwalnonton.com/film/2026/meja-tanpa-laci/",
-      "trailerYouTubeId": "Wop3c1XST6M",
+      "trailerYouTubeId": "rOEXk817QPQ",
       "languageInfo": {
         "codes": [
           "id"
@@ -675,55 +651,55 @@
       "movieId": "2026/3726-mdpl",
       "cinemaId": "beachwalk-xxi",
       "format": "Reguler 2D",
-      "price": 50000,
+      "price": 60000,
       "times": [
-        "12:50",
-        "14:45",
-        "16:40",
-        "18:35",
-        "20:30"
+        "14:50",
+        "18:50",
+        "20:45"
       ]
     },
     {
       "movieId": "2026/hexed",
       "cinemaId": "beachwalk-xxi",
       "format": "Reguler 2D",
-      "price": 50000,
+      "price": 60000,
       "times": [
-        "15:55"
+        "12:45",
+        "16:45"
       ]
     },
     {
       "movieId": "2026/focker-in-law",
       "cinemaId": "beachwalk-xxi",
       "format": "Reguler 2D",
-      "price": 50000,
+      "price": 60000,
       "times": [
-        "18:00"
+        "18:25"
       ]
     },
     {
       "movieId": "2026/the-hunger-games-sunrise-on-the-reaping",
       "cinemaId": "beachwalk-xxi",
       "format": "Reguler 2D",
-      "price": 50000,
+      "price": 60000,
       "times": [
-        "13:00",
-        "20:00"
+        "12:35",
+        "15:30",
+        "20:25"
       ]
     },
     {
       "movieId": "2026/3726-mdpl",
       "cinemaId": "cinemaxx-lippo-mall-kuta",
       "format": "Regular 2D",
-      "price": 30000,
+      "price": 42000,
       "times": [
-        "11:30",
+        "11:45",
         "12:30",
         "14:35",
         "16:40",
         "18:45",
-        "20:15",
+        "20:30",
         "20:50"
       ]
     },
@@ -731,102 +707,126 @@
       "movieId": "2026/3726-mdpl",
       "cinemaId": "cinemaxx-lippo-mall-kuta",
       "format": "VIP 2D",
-      "price": 100000,
+      "price": 150000,
       "times": [
         "13:00",
-        "13:30",
-        "15:05",
-        "15:35",
         "17:10",
-        "17:40",
-        "19:15",
-        "19:45"
+        "19:15"
       ]
     },
     {
       "movieId": "2026/ramayana-directors-cut",
       "cinemaId": "cinemaxx-lippo-mall-kuta",
       "format": "Regular 2D",
-      "price": 30000,
+      "price": 42000,
       "times": [
-        "12:15",
-        "19:30"
+        "19:00"
       ]
     },
     {
       "movieId": "2026/ghost-soldier",
       "cinemaId": "cinemaxx-lippo-mall-kuta",
       "format": "Regular 2D",
-      "price": 30000,
+      "price": 42000,
       "times": [
-        "18:15"
+        "18:30"
+      ]
+    },
+    {
+      "movieId": "2026/ghost-soldier",
+      "cinemaId": "cinemaxx-lippo-mall-kuta",
+      "format": "VIP 2D",
+      "price": 150000,
+      "times": [
+        "15:10"
       ]
     },
     {
       "movieId": "2026/violent-night-2",
       "cinemaId": "cinemaxx-lippo-mall-kuta",
       "format": "Regular 2D",
-      "price": 30000,
+      "price": 42000,
       "times": [
-        "13:15"
+        "13:30"
       ]
     },
     {
       "movieId": "2026/hexed",
       "cinemaId": "cinemaxx-lippo-mall-kuta",
       "format": "Regular 2D",
-      "price": 30000,
+      "price": 42000,
       "times": [
-        "18:10"
+        "18:15"
       ]
     },
     {
       "movieId": "2026/look-back-live-action",
       "cinemaId": "cinemaxx-lippo-mall-kuta",
       "format": "Regular 2D",
-      "price": 40000,
+      "price": 42000,
       "times": [
-        "16:00"
+        "16:20"
       ]
     },
     {
       "movieId": "2026/yang-datang-dan-yang-pergi",
       "cinemaId": "cinemaxx-lippo-mall-kuta",
       "format": "Regular 2D",
-      "price": 30000,
+      "price": 42000,
       "times": [
-        "13:35"
+        "13:55"
       ]
     },
     {
       "movieId": "2026/pulang-kampung",
       "cinemaId": "cinemaxx-lippo-mall-kuta",
       "format": "Regular 2D",
-      "price": 30000,
+      "price": 42000,
       "times": [
-        "15:45",
-        "20:30"
+        "12:45",
+        "15:50",
+        "17:30",
+        "20:35"
+      ]
+    },
+    {
+      "movieId": "2026/laut-bercerita",
+      "cinemaId": "cinemaxx-lippo-mall-kuta",
+      "format": "Regular 2D",
+      "price": 25000,
+      "times": [
+        "13:00"
       ]
     },
     {
       "movieId": "2026/the-hunger-games-sunrise-on-the-reaping",
       "cinemaId": "cinemaxx-lippo-mall-kuta",
       "format": "Regular 2D",
-      "price": 30000,
+      "price": 42000,
       "times": [
-        "16:15"
+        "15:45"
       ]
     },
     {
       "movieId": "2026/your-name",
       "cinemaId": "cinemaxx-lippo-mall-kuta",
       "format": "Regular 2D",
-      "price": 30000,
+      "price": 42000,
       "times": [
-        "13:00",
-        "15:20",
-        "17:40",
-        "20:00"
+        "15:10",
+        "19:55"
+      ]
+    },
+    {
+      "movieId": "2026/your-name",
+      "cinemaId": "cinemaxx-lippo-mall-kuta",
+      "format": "VIP 2D",
+      "price": 150000,
+      "times": [
+        "12:30",
+        "14:50",
+        "17:10",
+        "19:30"
       ]
     },
     {
@@ -835,7 +835,7 @@
       "format": "Regular 2D",
       "price": 25000,
       "times": [
-        "12:40"
+        "12:00"
       ]
     },
     {
@@ -844,15 +844,15 @@
       "format": "Regular 2D",
       "price": 25000,
       "times": [
-        "12:30",
-        "13:15",
-        "14:40",
+        "12:15",
+        "14:20",
         "15:20",
+        "16:25",
         "17:25",
-        "17:55",
-        "19:15",
+        "18:30",
         "19:30",
-        "21:20"
+        "20:35",
+        "21:35"
       ]
     },
     {
@@ -861,16 +861,7 @@
       "format": "Regular 2D",
       "price": 25000,
       "times": [
-        "20:05"
-      ]
-    },
-    {
-      "movieId": "2026/hungry-ghost-festival",
-      "cinemaId": "lippo-plaza-sunset",
-      "format": "Regular 2D",
-      "price": 25000,
-      "times": [
-        "15:30"
+        "19:00"
       ]
     },
     {
@@ -879,8 +870,11 @@
       "format": "Regular 2D",
       "price": 25000,
       "times": [
-        "14:00",
-        "18:45"
+        "11:30",
+        "13:55",
+        "16:20",
+        "18:45",
+        "21:10"
       ]
     },
     {
@@ -889,7 +883,7 @@
       "format": "Regular 2D",
       "price": 25000,
       "times": [
-        "21:10"
+        "13:15"
       ]
     },
     {
@@ -898,7 +892,7 @@
       "format": "Regular 2D",
       "price": 25000,
       "times": [
-        "12:20"
+        "13:30"
       ]
     },
     {
@@ -907,40 +901,43 @@
       "format": "Regular 2D",
       "price": 25000,
       "times": [
-        "16:25"
+        "16:45"
       ]
     },
     {
       "movieId": "2026/baby-shark-christmas-special-the-santa-contest",
       "cinemaId": "cinemaxx-plaza-renon",
       "format": "Regular 2D",
-      "price": 47000,
+      "price": 55000,
       "times": [
-        "15:05"
+        "12:00"
       ]
     },
     {
       "movieId": "2026/3726-mdpl",
       "cinemaId": "cinemaxx-plaza-renon",
       "format": "Regular 2D",
-      "price": 47000,
+      "price": 55000,
       "times": [
-        "11:15",
         "12:15",
+        "13:15",
         "14:20",
-        "15:55",
+        "15:20",
         "16:25",
-        "18:00",
+        "17:25",
         "18:30",
-        "20:35"
+        "19:30",
+        "20:35",
+        "21:35"
       ]
     },
     {
       "movieId": "2026/ramayana-directors-cut",
       "cinemaId": "cinemaxx-plaza-renon",
       "format": "Regular 2D",
-      "price": 47000,
+      "price": 55000,
       "times": [
+        "13:30",
         "20:00"
       ]
     },
@@ -948,18 +945,19 @@
       "movieId": "2026/pulang-kampung",
       "cinemaId": "cinemaxx-plaza-renon",
       "format": "Regular 2D",
-      "price": 47000,
+      "price": 55000,
       "times": [
-        "13:20"
+        "17:30"
       ]
     },
     {
       "movieId": "2026/your-name",
       "cinemaId": "cinemaxx-plaza-renon",
       "format": "Regular 2D",
-      "price": 47000,
+      "price": 55000,
       "times": [
-        "12:45",
+        "11:45",
+        "14:05",
         "16:25",
         "18:45",
         "21:05"
@@ -969,7 +967,7 @@
       "movieId": "2026/3726-mdpl",
       "cinemaId": "cinemaxx-sidewalk-jimbaran",
       "format": "Regular 2D",
-      "price": 50000,
+      "price": 60000,
       "times": [
         "12:15",
         "13:15",
@@ -979,14 +977,15 @@
         "17:25",
         "18:30",
         "19:30",
-        "20:35"
+        "20:35",
+        "21:35"
       ]
     },
     {
       "movieId": "2026/ramayana-directors-cut",
       "cinemaId": "cinemaxx-sidewalk-jimbaran",
       "format": "Regular 2D",
-      "price": 50000,
+      "price": 60000,
       "times": [
         "19:15"
       ]
@@ -995,7 +994,7 @@
       "movieId": "2026/wicker",
       "cinemaId": "cinemaxx-sidewalk-jimbaran",
       "format": "Regular 2D",
-      "price": 50000,
+      "price": 60000,
       "times": [
         "15:15"
       ]
@@ -1004,7 +1003,7 @@
       "movieId": "2026/hexed",
       "cinemaId": "cinemaxx-sidewalk-jimbaran",
       "format": "Regular 2D",
-      "price": 50000,
+      "price": 60000,
       "times": [
         "12:00"
       ]
@@ -1013,7 +1012,7 @@
       "movieId": "2026/pulang-kampung",
       "cinemaId": "cinemaxx-sidewalk-jimbaran",
       "format": "Regular 2D",
-      "price": 50000,
+      "price": 60000,
       "times": [
         "14:30"
       ]
@@ -1022,7 +1021,7 @@
       "movieId": "2026/hajatan-setan",
       "cinemaId": "cinemaxx-sidewalk-jimbaran",
       "format": "Regular 2D",
-      "price": 50000,
+      "price": 60000,
       "times": [
         "13:00"
       ]
@@ -1031,7 +1030,7 @@
       "movieId": "2026/ratu-petaka",
       "cinemaId": "cinemaxx-sidewalk-jimbaran",
       "format": "Regular 2D",
-      "price": 50000,
+      "price": 60000,
       "times": [
         "17:30"
       ]
@@ -1040,7 +1039,7 @@
       "movieId": "2026/the-hunger-games-sunrise-on-the-reaping",
       "cinemaId": "cinemaxx-sidewalk-jimbaran",
       "format": "Regular 2D",
-      "price": 50000,
+      "price": 60000,
       "times": [
         "19:45"
       ]
@@ -1049,7 +1048,7 @@
       "movieId": "2026/your-name",
       "cinemaId": "cinemaxx-sidewalk-jimbaran",
       "format": "Regular 2D",
-      "price": 50000,
+      "price": 60000,
       "times": [
         "17:00"
       ]
@@ -1128,93 +1127,77 @@
       "movieId": "2026/3726-mdpl",
       "cinemaId": "galeria-xxi",
       "format": "Reguler 2D",
-      "price": 40000,
+      "price": 50000,
       "times": [
+        "12:20",
         "12:50",
+        "14:15",
         "14:45",
+        "16:10",
         "16:40",
-        "17:20",
+        "18:05",
         "18:35",
-        "20:30",
-        "21:00"
+        "20:00",
+        "20:30"
       ]
     },
     {
       "movieId": "2026/ramayana-directors-cut",
       "cinemaId": "galeria-xxi",
       "format": "Reguler 2D",
-      "price": 40000,
+      "price": 50000,
       "times": [
         "16:10",
         "19:55"
       ]
     },
     {
-      "movieId": "2026/ghost-soldier",
-      "cinemaId": "galeria-xxi",
-      "format": "Reguler 2D",
-      "price": 40000,
-      "times": [
-        "15:35",
-        "19:15"
-      ]
-    },
-    {
       "movieId": "2026/hexed",
       "cinemaId": "galeria-xxi",
       "format": "Reguler 2D",
-      "price": 40000,
+      "price": 50000,
       "times": [
         "12:00",
         "14:05"
       ]
     },
     {
-      "movieId": "2026/your-name",
-      "cinemaId": "galeria-xxi",
-      "format": "Reguler 2D",
-      "price": 40000,
-      "times": [
-        "13:30"
-      ]
-    },
-    {
       "movieId": "2026/3726-mdpl",
       "cinemaId": "icon-bali-xxi",
       "format": "Reguler 2D",
-      "price": 55000,
+      "price": 65000,
       "times": [
-        "12:25",
-        "14:20",
-        "18:35",
-        "20:30"
+        "13:00",
+        "17:00",
+        "18:55",
+        "20:50"
       ]
     },
     {
       "movieId": "2026/ramayana-directors-cut",
       "cinemaId": "icon-bali-xxi",
       "format": "Reguler 2D",
-      "price": 55000,
+      "price": 65000,
       "times": [
-        "16:15",
-        "20:00"
+        "14:00",
+        "19:30"
       ]
     },
     {
       "movieId": "2026/ghost-soldier",
       "cinemaId": "icon-bali-xxi",
       "format": "Reguler 2D",
-      "price": 55000,
+      "price": 65000,
       "times": [
-        "13:00",
-        "16:50"
+        "12:15",
+        "17:45"
       ]
     },
     {
       "movieId": "2026/the-adventures-of-cliff-booth",
       "cinemaId": "icon-bali-xxi",
       "format": "IMAX 2D",
-      "price": 65000,
+      "price": 75000,
       "times": [
         "12:45",
         "15:25"
@@ -1224,7 +1207,7 @@
       "movieId": "2026/the-hunger-games-sunrise-on-the-reaping",
       "cinemaId": "icon-bali-xxi",
       "format": "IMAX 2D",
-      "price": 65000,
+      "price": 75000,
       "times": [
         "18:05",
         "21:00"
@@ -1234,7 +1217,7 @@
       "movieId": "2026/the-hunger-games-sunrise-on-the-reaping",
       "cinemaId": "icon-bali-xxi",
       "format": "Premiere 2D",
-      "price": 150000,
+      "price": 200000,
       "times": [
         "12:00",
         "14:55",
@@ -1246,21 +1229,23 @@
       "movieId": "2026/your-name",
       "cinemaId": "icon-bali-xxi",
       "format": "Reguler 2D",
-      "price": 55000,
+      "price": 65000,
       "times": [
-        "14:45"
+        "14:55"
       ]
     },
     {
       "movieId": "2026/3726-mdpl",
       "cinemaId": "level-21-xxi",
       "format": "Reguler 2D",
-      "price": 60000,
+      "price": 70000,
       "times": [
+        "12:20",
         "12:50",
         "13:20",
         "14:45",
         "15:15",
+        "16:10",
         "16:40",
         "17:10",
         "18:35",
@@ -1273,17 +1258,17 @@
       "movieId": "2026/ramayana-directors-cut",
       "cinemaId": "level-21-xxi",
       "format": "Reguler 2D",
-      "price": 60000,
+      "price": 70000,
       "times": [
-        "14:30",
-        "20:00"
+        "13:55",
+        "19:25"
       ]
     },
     {
       "movieId": "2026/ramayana-directors-cut",
       "cinemaId": "level-21-xxi",
       "format": "Premiere 2D",
-      "price": 150000,
+      "price": 200000,
       "times": [
         "12:20",
         "16:05",
@@ -1294,18 +1279,18 @@
       "movieId": "2026/ghost-soldier",
       "cinemaId": "level-21-xxi",
       "format": "Reguler 2D",
-      "price": 60000,
+      "price": 70000,
       "times": [
-        "18:15"
+        "12:10",
+        "17:40"
       ]
     },
     {
       "movieId": "2026/pulang-kampung",
       "cinemaId": "level-21-xxi",
       "format": "Reguler 2D",
-      "price": 60000,
+      "price": 70000,
       "times": [
-        "12:05",
         "16:25",
         "20:45"
       ]
@@ -1314,22 +1299,20 @@
       "movieId": "2026/hajatan-setan",
       "cinemaId": "level-21-xxi",
       "format": "Reguler 2D",
-      "price": 60000,
+      "price": 70000,
       "times": [
-        "13:10",
-        "15:05",
-        "17:00",
-        "18:55",
-        "20:50"
+        "14:15",
+        "18:05",
+        "20:00"
       ]
     },
     {
       "movieId": "2026/your-name",
       "cinemaId": "level-21-xxi",
       "format": "Reguler 2D",
-      "price": 60000,
+      "price": 70000,
       "times": [
-        "12:25",
+        "12:15",
         "14:20",
         "18:40"
       ]
@@ -1338,11 +1321,16 @@
       "movieId": "2026/3726-mdpl",
       "cinemaId": "living-world-denpasar-xxi",
       "format": "Reguler 2D",
-      "price": 65000,
+      "price": 75000,
       "times": [
         "12:35",
+        "13:05",
+        "13:35",
         "14:30",
+        "15:00",
+        "15:30",
         "16:25",
+        "16:55",
         "17:25",
         "18:20",
         "18:50",
@@ -1356,7 +1344,7 @@
       "movieId": "2026/3726-mdpl",
       "cinemaId": "living-world-denpasar-xxi",
       "format": "Premiere 2D",
-      "price": 150000,
+      "price": 200000,
       "times": [
         "12:50",
         "14:45",
@@ -1369,61 +1357,37 @@
       "movieId": "2026/ramayana-directors-cut",
       "cinemaId": "living-world-denpasar-xxi",
       "format": "Reguler 2D",
-      "price": 65000,
+      "price": 75000,
       "times": [
-        "15:30",
-        "19:15"
-      ]
-    },
-    {
-      "movieId": "2026/hungry-ghost-festival",
-      "cinemaId": "living-world-denpasar-xxi",
-      "format": "Reguler 2D",
-      "price": 65000,
-      "times": [
-        "14:35"
-      ]
-    },
-    {
-      "movieId": "2026/gak-ada-matinya",
-      "cinemaId": "living-world-denpasar-xxi",
-      "format": "Reguler 2D",
-      "price": 65000,
-      "times": [
-        "13:10",
-        "15:05"
-      ]
-    },
-    {
-      "movieId": "2026/the-hunger-games-sunrise-on-the-reaping",
-      "cinemaId": "living-world-denpasar-xxi",
-      "format": "Reguler 2D",
-      "price": 65000,
-      "times": [
-        "12:10"
+        "14:20",
+        "20:10"
       ]
     },
     {
       "movieId": "2026/your-name",
       "cinemaId": "living-world-denpasar-xxi",
       "format": "Reguler 2D",
-      "price": 65000,
+      "price": 75000,
       "times": [
-        "12:30",
-        "16:45"
+        "12:15",
+        "18:05"
       ]
     },
     {
       "movieId": "2026/3726-mdpl",
       "cinemaId": "park-23-xxi",
       "format": "Reguler 2D",
-      "price": 30000,
+      "price": 40000,
       "times": [
-        "12:35",
+        "12:20",
+        "12:50",
         "13:20",
+        "14:15",
+        "14:45",
         "15:15",
         "16:40",
         "17:10",
+        "17:55",
         "18:35",
         "19:05",
         "20:30",
@@ -1434,84 +1398,48 @@
       "movieId": "2026/menang-untuk-kalah",
       "cinemaId": "park-23-xxi",
       "format": "Reguler 2D",
-      "price": 30000,
+      "price": 40000,
       "times": [
-        "20:35"
+        "14:35"
       ]
     },
     {
       "movieId": "2026/ghost-soldier",
       "cinemaId": "park-23-xxi",
       "format": "Reguler 2D",
-      "price": 30000,
+      "price": 40000,
       "times": [
-        "16:45"
-      ]
-    },
-    {
-      "movieId": "2026/violent-night-2",
-      "cinemaId": "park-23-xxi",
-      "format": "Reguler 2D",
-      "price": 30000,
-      "times": [
-        "18:30"
-      ]
-    },
-    {
-      "movieId": "2026/yang-datang-dan-yang-pergi",
-      "cinemaId": "park-23-xxi",
-      "format": "Reguler 2D",
-      "price": 30000,
-      "times": [
-        "14:30"
-      ]
-    },
-    {
-      "movieId": "2026/pulang-kampung",
-      "cinemaId": "park-23-xxi",
-      "format": "Reguler 2D",
-      "price": 30000,
-      "times": [
-        "12:25"
+        "16:10",
+        "19:50"
       ]
     },
     {
       "movieId": "2026/hajatan-setan",
       "cinemaId": "park-23-xxi",
       "format": "Reguler 2D",
-      "price": 30000,
+      "price": 40000,
       "times": [
-        "13:10",
-        "15:05",
-        "17:00",
-        "18:55",
-        "20:50"
-      ]
-    },
-    {
-      "movieId": "2026/your-name",
-      "cinemaId": "park-23-xxi",
-      "format": "Reguler 2D",
-      "price": 30000,
-      "times": [
-        "14:40"
+        "12:40",
+        "16:50",
+        "18:45",
+        "20:40"
       ]
     },
     {
       "movieId": "2026/baby-shark-christmas-special-the-santa-contest",
       "cinemaId": "tsm-xxi",
       "format": "Reguler 2D",
-      "price": 55000,
+      "price": 65000,
       "times": [
         "13:35",
-        "18:55"
+        "18:25"
       ]
     },
     {
       "movieId": "2026/3726-mdpl",
       "cinemaId": "tsm-xxi",
       "format": "Reguler 2D",
-      "price": 55000,
+      "price": 65000,
       "times": [
         "12:20",
         "12:50",
@@ -1531,99 +1459,56 @@
       ]
     },
     {
-      "movieId": "2026/3726-mdpl",
-      "cinemaId": "tsm-xxi",
-      "format": "Premiere 2D",
-      "price": 150000,
-      "times": [
-        "13:00",
-        "17:50"
-      ]
-    },
-    {
-      "movieId": "2026/violent-night-2",
+      "movieId": "2026/ramayana-directors-cut",
       "cinemaId": "tsm-xxi",
       "format": "Reguler 2D",
-      "price": 55000,
-      "times": [
-        "16:50"
-      ]
-    },
-    {
-      "movieId": "2026/hungry-ghost-festival",
-      "cinemaId": "tsm-xxi",
-      "format": "Reguler 2D",
-      "price": 55000,
+      "price": 65000,
       "times": [
         "14:40",
-        "20:10"
+        "19:30"
       ]
     },
     {
-      "movieId": "2026/yang-datang-dan-yang-pergi",
+      "movieId": "2026/ramayana-directors-cut",
       "cinemaId": "tsm-xxi",
-      "format": "Reguler 2D",
-      "price": 55000,
+      "format": "Premiere 2D",
+      "price": 200000,
       "times": [
-        "20:25"
-      ]
-    },
-    {
-      "movieId": "2026/pulang-kampung",
-      "cinemaId": "tsm-xxi",
-      "format": "Reguler 2D",
-      "price": 55000,
-      "times": [
-        "12:35"
-      ]
-    },
-    {
-      "movieId": "2026/meja-tanpa-laci",
-      "cinemaId": "tsm-xxi",
-      "format": "Reguler 2D",
-      "price": 55000,
-      "times": [
-        "16:25"
+        "16:00"
       ]
     },
     {
       "movieId": "2026/godzilla-minus-zero",
       "cinemaId": "tsm-xxi",
       "format": "Reguler 2D",
-      "price": 55000,
+      "price": 65000,
       "times": [
-        "17:45"
-      ]
-    },
-    {
-      "movieId": "2026/the-hunger-games-sunrise-on-the-reaping",
-      "cinemaId": "tsm-xxi",
-      "format": "Reguler 2D",
-      "price": 55000,
-      "times": [
-        "14:50",
+        "12:45",
+        "15:15",
+        "17:45",
         "20:15"
       ]
     },
     {
       "movieId": "2026/the-hunger-games-sunrise-on-the-reaping",
       "cinemaId": "tsm-xxi",
-      "format": "Premiere 2D",
-      "price": 150000,
+      "format": "Reguler 2D",
+      "price": 65000,
       "times": [
+        "12:00",
         "14:55",
-        "19:45"
+        "17:50",
+        "20:45"
       ]
     },
     {
-      "movieId": "2026/your-name",
+      "movieId": "2026/the-hunger-games-sunrise-on-the-reaping",
       "cinemaId": "tsm-xxi",
-      "format": "Reguler 2D",
-      "price": 55000,
+      "format": "Premiere 2D",
+      "price": 200000,
       "times": [
-        "12:15",
-        "14:20",
-        "18:20"
+        "13:05",
+        "19:45"
       ]
     }
   ],
