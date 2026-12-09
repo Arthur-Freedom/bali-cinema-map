@@ -1,124 +1,160 @@
 {
   "schemaVersion": 1,
-  "runId": "48017159252",
-  "startedAt": "2026-12-08T16:11:14+08:00",
-  "scheduleDate": "2026-12-08",
+  "runId": "48253874793",
+  "startedAt": "2026-12-09T15:39:59+08:00",
+  "scheduleDate": "2026-12-09",
   "status": "success",
   "scheduleChecks": [
     {
       "cinemaId": "beachwalk-xxi",
       "url": "https://jadwalnonton.com/bioskop/di-bali/beachwalk-xxi-bali.html",
-      "checkedAt": "2026-12-08T16:11:14+08:00",
+      "checkedAt": "2026-12-09T15:39:59+08:00",
       "status": "ok",
-      "sourceDate": "2026-12-08",
-      "formatListingCount": 3,
-      "showtimeCount": 9
+      "sourceDate": "2026-12-09",
+      "formatListingCount": 5,
+      "showtimeCount": 12
     },
     {
       "cinemaId": "cinemaxx-lippo-mall-kuta",
       "url": "https://jadwalnonton.com/bioskop/di-bali/cinemaxx-lippo-mall-kuta-bali.html",
-      "checkedAt": "2026-12-08T16:11:16+08:00",
+      "checkedAt": "2026-12-09T15:40:01+08:00",
       "status": "ok",
-      "sourceDate": "2026-12-08",
-      "formatListingCount": 9,
-      "showtimeCount": 22
+      "sourceDate": "2026-12-09",
+      "formatListingCount": 11,
+      "showtimeCount": 23
     },
     {
       "cinemaId": "lippo-plaza-sunset",
       "url": "https://jadwalnonton.com/bioskop/di-bali/lippo-plaza-sunset-bali.html",
-      "checkedAt": "2026-12-08T16:11:18+08:00",
+      "checkedAt": "2026-12-09T15:40:03+08:00",
       "status": "ok",
-      "sourceDate": "2026-12-08",
-      "formatListingCount": 5,
-      "showtimeCount": 19
+      "sourceDate": "2026-12-09",
+      "formatListingCount": 6,
+      "showtimeCount": 11
     },
     {
       "cinemaId": "cinemaxx-plaza-renon",
       "url": "https://jadwalnonton.com/bioskop/di-bali/cinemaxx-plaza-renon-bali.html",
-      "checkedAt": "2026-12-08T16:11:19+08:00",
+      "checkedAt": "2026-12-09T15:40:05+08:00",
       "status": "ok",
-      "sourceDate": "2026-12-08",
-      "formatListingCount": 2,
-      "showtimeCount": 13
+      "sourceDate": "2026-12-09",
+      "formatListingCount": 4,
+      "showtimeCount": 9
     },
     {
       "cinemaId": "cinemaxx-sidewalk-jimbaran",
       "url": "https://jadwalnonton.com/bioskop/di-bali/cinemaxx-sidewalk-jimbaran-bali.html",
-      "checkedAt": "2026-12-08T16:11:21+08:00",
+      "checkedAt": "2026-12-09T15:40:06+08:00",
       "status": "ok",
-      "sourceDate": "2026-12-08",
-      "formatListingCount": 7,
-      "showtimeCount": 14
+      "sourceDate": "2026-12-09",
+      "formatListingCount": 4,
+      "showtimeCount": 8
     },
     {
       "cinemaId": "denpasar-cineplex",
       "url": "https://jadwalnonton.com/bioskop/di-bali/denpasar-cineplex-bali.html",
-      "checkedAt": "2026-12-08T16:11:23+08:00",
+      "checkedAt": "2026-12-09T15:40:08+08:00",
       "status": "ok",
-      "sourceDate": "2026-12-08",
+      "sourceDate": "2026-12-09",
       "formatListingCount": 6,
-      "showtimeCount": 22
+      "showtimeCount": 23
     },
     {
       "cinemaId": "galeria-xxi",
       "url": "https://jadwalnonton.com/bioskop/di-bali/galeria-xxi-bali.html",
-      "checkedAt": "2026-12-08T16:11:24+08:00",
+      "checkedAt": "2026-12-09T15:40:09+08:00",
       "status": "ok",
-      "sourceDate": "2026-12-08",
-      "formatListingCount": 3,
-      "showtimeCount": 14
+      "sourceDate": "2026-12-09",
+      "formatListingCount": 2,
+      "showtimeCount": 13
     },
     {
       "cinemaId": "icon-bali-xxi",
       "url": "https://jadwalnonton.com/bioskop/di-bali/icon-bali-xxi-bali.html",
-      "checkedAt": "2026-12-08T16:11:26+08:00",
+      "checkedAt": "2026-12-09T15:40:11+08:00",
       "status": "ok",
-      "sourceDate": "2026-12-08",
-      "formatListingCount": 7,
-      "showtimeCount": 17
+      "sourceDate": "2026-12-09",
+      "formatListingCount": 6,
+      "showtimeCount": 16
     },
     {
       "cinemaId": "level-21-xxi",
       "url": "https://jadwalnonton.com/bioskop/di-bali/level-21-xxi-bali.html",
-      "checkedAt": "2026-12-08T16:11:27+08:00",
+      "checkedAt": "2026-12-09T15:40:13+08:00",
       "status": "ok",
-      "sourceDate": "2026-12-08",
-      "formatListingCount": 6,
-      "showtimeCount": 26
+      "sourceDate": "2026-12-09",
+      "formatListingCount": 7,
+      "showtimeCount": 27
     },
     {
       "cinemaId": "living-world-denpasar-xxi",
       "url": "https://jadwalnonton.com/bioskop/di-bali/living-world-denpasar-xxi-bali.html",
-      "checkedAt": "2026-12-08T16:11:29+08:00",
+      "checkedAt": "2026-12-09T15:40:14+08:00",
       "status": "ok",
-      "sourceDate": "2026-12-08",
-      "formatListingCount": 4,
-      "showtimeCount": 22
+      "sourceDate": "2026-12-09",
+      "formatListingCount": 5,
+      "showtimeCount": 23
     },
     {
       "cinemaId": "park-23-xxi",
       "url": "https://jadwalnonton.com/bioskop/di-bali/park-23-xxi-bali.html",
-      "checkedAt": "2026-12-08T16:11:31+08:00",
+      "checkedAt": "2026-12-09T15:40:16+08:00",
       "status": "ok",
-      "sourceDate": "2026-12-08",
-      "formatListingCount": 4,
-      "showtimeCount": 18
+      "sourceDate": "2026-12-09",
+      "formatListingCount": 3,
+      "showtimeCount": 20
     },
     {
       "cinemaId": "tsm-xxi",
       "url": "https://jadwalnonton.com/bioskop/di-bali/tsm-xxi-bali.html",
-      "checkedAt": "2026-12-08T16:11:32+08:00",
+      "checkedAt": "2026-12-09T15:40:17+08:00",
       "status": "ok",
-      "sourceDate": "2026-12-08",
-      "formatListingCount": 7,
-      "showtimeCount": 29
+      "sourceDate": "2026-12-09",
+      "formatListingCount": 8,
+      "showtimeCount": 30
     }
   ],
   "movieChecks": [
     {
+      "movieId": "2026/zero-ad-the-birth-of-christ",
+      "url": "https://jadwalnonton.com/film/2026/zero-ad-the-birth-of-christ/",
+      "checkedAt": "2026-12-09T15:40:20+08:00",
+      "status": "ok",
+      "details": {
+        "runtimeMinutes": 115,
+        "ageRating": "Remaja",
+        "genres": [
+          "Drama",
+          "Thriller"
+        ],
+        "sourceReleaseDate": null,
+        "language": null,
+        "subtitles": null
+      }
+    },
+    {
+      "movieId": "2026/ramayana-directors-cut",
+      "url": "https://jadwalnonton.com/film/2026/ramayana-directors-cut/",
+      "checkedAt": "2026-12-09T15:40:20+08:00",
+      "status": "ok",
+      "details": {
+        "runtimeMinutes": 208,
+        "ageRating": "Remaja",
+        "genres": [
+          "Fantasy",
+          "Action",
+          "Adventure",
+          "Drama"
+        ],
+        "sourceReleaseDate": "2026-11-11",
+        "language": null,
+        "subtitles": null
+      }
+    },
+    {
       "movieId": "2026/ghost-soldier",
       "url": "https://jadwalnonton.com/film/2026/ghost-soldier/",
-      "checkedAt": "2026-12-08T16:11:35+08:00",
+      "checkedAt": "2026-12-09T15:40:20+08:00",
       "status": "ok",
       "details": {
         "runtimeMinutes": 90,
@@ -136,7 +172,7 @@
     {
       "movieId": "2026/focker-in-law",
       "url": "https://jadwalnonton.com/film/2026/focker-in-law/",
-      "checkedAt": "2026-12-08T16:11:35+08:00",
+      "checkedAt": "2026-12-09T15:40:22+08:00",
       "status": "ok",
       "details": {
         "runtimeMinutes": 105,
@@ -153,7 +189,7 @@
     {
       "movieId": "2026/the-hunger-games-sunrise-on-the-reaping",
       "url": "https://jadwalnonton.com/film/2026/the-hunger-games-sunrise-on-the-reaping/",
-      "checkedAt": "2026-12-08T16:11:35+08:00",
+      "checkedAt": "2026-12-09T15:40:22+08:00",
       "status": "ok",
       "details": {
         "runtimeMinutes": 158,
@@ -171,9 +207,43 @@
       }
     },
     {
+      "movieId": "2026/home-a-loan",
+      "url": "https://jadwalnonton.com/film/2026/home-a-loan/",
+      "checkedAt": "2026-12-09T15:40:22+08:00",
+      "status": "ok",
+      "details": {
+        "runtimeMinutes": 84,
+        "ageRating": "Remaja",
+        "genres": [
+          "Horror"
+        ],
+        "sourceReleaseDate": null,
+        "language": null,
+        "subtitles": null
+      }
+    },
+    {
+      "movieId": "2026/rascal-does-not-dream-of-a-dear-friend",
+      "url": "https://jadwalnonton.com/film/2026/rascal-does-not-dream-of-a-dear-friend/",
+      "checkedAt": "2026-12-09T15:40:23+08:00",
+      "status": "ok",
+      "details": {
+        "runtimeMinutes": 118,
+        "ageRating": "Remaja",
+        "genres": [
+          "Animation",
+          "Drama",
+          "Fantasy"
+        ],
+        "sourceReleaseDate": null,
+        "language": null,
+        "subtitles": null
+      }
+    },
+    {
       "movieId": "2026/3726-mdpl",
       "url": "https://jadwalnonton.com/film/2026/3726-mdpl/",
-      "checkedAt": "2026-12-08T16:11:36+08:00",
+      "checkedAt": "2026-12-09T15:40:24+08:00",
       "status": "ok",
       "details": {
         "runtimeMinutes": 94,
@@ -189,45 +259,9 @@
       }
     },
     {
-      "movieId": "2026/ramayana-directors-cut",
-      "url": "https://jadwalnonton.com/film/2026/ramayana-directors-cut/",
-      "checkedAt": "2026-12-08T16:11:37+08:00",
-      "status": "ok",
-      "details": {
-        "runtimeMinutes": 208,
-        "ageRating": "Remaja",
-        "genres": [
-          "Fantasy",
-          "Action",
-          "Adventure",
-          "Drama"
-        ],
-        "sourceReleaseDate": "2026-11-11",
-        "language": null,
-        "subtitles": null
-      }
-    },
-    {
-      "movieId": "2026/violent-night-2",
-      "url": "https://jadwalnonton.com/film/2026/violent-night-2/",
-      "checkedAt": "2026-12-08T16:11:37+08:00",
-      "status": "ok",
-      "details": {
-        "runtimeMinutes": 110,
-        "ageRating": "Dewasa 17+",
-        "genres": [
-          "Action",
-          "Comedy"
-        ],
-        "sourceReleaseDate": "2026-12-02",
-        "language": null,
-        "subtitles": null
-      }
-    },
-    {
       "movieId": "2026/hexed",
       "url": "https://jadwalnonton.com/film/2026/hexed/",
-      "checkedAt": "2026-12-08T16:11:38+08:00",
+      "checkedAt": "2026-12-09T15:40:24+08:00",
       "status": "ok",
       "details": {
         "runtimeMinutes": 109,
@@ -247,7 +281,7 @@
     {
       "movieId": "2026/pulang-kampung",
       "url": "https://jadwalnonton.com/film/2026/pulang-kampung/",
-      "checkedAt": "2026-12-08T16:11:38+08:00",
+      "checkedAt": "2026-12-09T15:40:25+08:00",
       "status": "ok",
       "details": {
         "runtimeMinutes": 114,
@@ -262,25 +296,9 @@
       }
     },
     {
-      "movieId": "2026/kuasa-gelap-2",
-      "url": "https://jadwalnonton.com/film/2026/kuasa-gelap-2/",
-      "checkedAt": "2026-12-08T16:11:39+08:00",
-      "status": "ok",
-      "details": {
-        "runtimeMinutes": 120,
-        "ageRating": "Remaja",
-        "genres": [
-          "Horror"
-        ],
-        "sourceReleaseDate": "2026-12-02",
-        "language": null,
-        "subtitles": null
-      }
-    },
-    {
       "movieId": "2026/your-name",
       "url": "https://jadwalnonton.com/film/2026/your-name/",
-      "checkedAt": "2026-12-08T16:11:39+08:00",
+      "checkedAt": "2026-12-09T15:40:25+08:00",
       "status": "ok",
       "details": {
         "runtimeMinutes": 109,
@@ -294,38 +312,36 @@
       }
     },
     {
-      "movieId": "2026/wicker",
-      "url": "https://jadwalnonton.com/film/2026/wicker/",
-      "checkedAt": "2026-12-08T16:11:40+08:00",
+      "movieId": "2026/once-upon-a-time-in-the-middle-east",
+      "url": "https://jadwalnonton.com/film/2026/once-upon-a-time-in-the-middle-east/",
+      "checkedAt": "2026-12-09T15:40:25+08:00",
       "status": "ok",
       "details": {
-        "runtimeMinutes": 105,
+        "runtimeMinutes": 141,
         "ageRating": "Dewasa 17+",
         "genres": [
-          "Comedy",
           "Drama",
-          "Fantasy",
-          "History",
-          "Romance",
-          "Sci-fi"
+          "War"
         ],
-        "sourceReleaseDate": "2026-10-21",
+        "sourceReleaseDate": null,
         "language": null,
         "subtitles": null
       }
     },
     {
-      "movieId": "2026/ratu-petaka",
-      "url": "https://jadwalnonton.com/film/2026/ratu-petaka/",
-      "checkedAt": "2026-12-08T16:11:41+08:00",
+      "movieId": "2026/josephine",
+      "url": "https://jadwalnonton.com/film/2026/josephine/",
+      "checkedAt": "2026-12-09T15:40:27+08:00",
       "status": "ok",
       "details": {
-        "runtimeMinutes": 91,
-        "ageRating": "Remaja",
+        "runtimeMinutes": 120,
+        "ageRating": "Dewasa 17+",
         "genres": [
-          "Horror"
+          "Thriller",
+          "Drama",
+          "Crime"
         ],
-        "sourceReleaseDate": "2026-12-03",
+        "sourceReleaseDate": null,
         "language": null,
         "subtitles": null
       }
@@ -333,7 +349,7 @@
     {
       "movieId": "2026/sumpah-darah",
       "url": "https://jadwalnonton.com/film/2026/sumpah-darah/",
-      "checkedAt": "2026-12-08T16:11:41+08:00",
+      "checkedAt": "2026-12-09T15:40:27+08:00",
       "status": "ok",
       "details": {
         "runtimeMinutes": 102,
@@ -350,7 +366,7 @@
     {
       "movieId": "2026/hajatan-setan",
       "url": "https://jadwalnonton.com/film/2026/hajatan-setan/",
-      "checkedAt": "2026-12-08T16:11:42+08:00",
+      "checkedAt": "2026-12-09T15:40:27+08:00",
       "status": "ok",
       "details": {
         "runtimeMinutes": 90,
@@ -366,21 +382,17 @@
       }
     },
     {
-      "movieId": "2026/the-adventures-of-cliff-booth",
-      "url": "https://jadwalnonton.com/film/2026/the-adventures-of-cliff-booth/",
-      "checkedAt": "2026-12-08T16:11:42+08:00",
+      "movieId": "2026/dune-part-two-reissue",
+      "url": "https://jadwalnonton.com/film/2026/dune-part-two-reissue/",
+      "checkedAt": "2026-12-09T15:40:28+08:00",
       "status": "ok",
       "details": {
-        "runtimeMinutes": 140,
-        "ageRating": "Dewasa 17+",
+        "runtimeMinutes": 166,
+        "ageRating": "Remaja",
         "genres": [
-          "Action",
-          "Comedy",
-          "Drama",
-          "Crime",
-          "Thriller"
+          "Adventure"
         ],
-        "sourceReleaseDate": "2026-11-24",
+        "sourceReleaseDate": null,
         "language": null,
         "subtitles": null
       }
@@ -388,7 +400,7 @@
     {
       "movieId": "2026/menang-untuk-kalah",
       "url": "https://jadwalnonton.com/film/2026/menang-untuk-kalah/",
-      "checkedAt": "2026-12-08T16:11:42+08:00",
+      "checkedAt": "2026-12-09T15:40:28+08:00",
       "status": "ok",
       "details": {
         "runtimeMinutes": 116,
@@ -405,7 +417,7 @@
     {
       "movieId": "2026/godzilla-minus-zero",
       "url": "https://jadwalnonton.com/film/2026/godzilla-minus-zero/",
-      "checkedAt": "2026-12-08T16:11:43+08:00",
+      "checkedAt": "2026-12-09T15:40:29+08:00",
       "status": "ok",
       "details": {
         "runtimeMinutes": 135,
@@ -423,50 +435,216 @@
     }
   ],
   "changes": {
-    "newMovies": [],
+    "newMovies": [
+      "2026/dune-part-two-reissue",
+      "2026/home-a-loan",
+      "2026/josephine",
+      "2026/once-upon-a-time-in-the-middle-east",
+      "2026/rascal-does-not-dream-of-a-dear-friend",
+      "2026/zero-ad-the-birth-of-christ"
+    ],
     "missingMovies": [
-      "2026/laut-bercerita"
+      "2026/kuasa-gelap-2",
+      "2026/ratu-petaka",
+      "2026/the-adventures-of-cliff-booth",
+      "2026/violent-night-2",
+      "2026/wicker"
     ],
-    "returnedMovies": [
-      "2026/kuasa-gelap-2"
-    ],
+    "returnedMovies": [],
     "newListings": [
       {
-        "movieId": "2026/ghost-soldier",
+        "movieId": "2026/dune-part-two-reissue",
+        "cinemaId": "icon-bali-xxi",
+        "format": "IMAX 2D"
+      },
+      {
+        "movieId": "2026/home-a-loan",
+        "cinemaId": "cinemaxx-lippo-mall-kuta",
+        "format": "Regular 2D"
+      },
+      {
+        "movieId": "2026/josephine",
+        "cinemaId": "cinemaxx-sidewalk-jimbaran",
+        "format": "Regular 2D"
+      },
+      {
+        "movieId": "2026/once-upon-a-time-in-the-middle-east",
+        "cinemaId": "lippo-plaza-sunset",
+        "format": "Regular 2D"
+      },
+      {
+        "movieId": "2026/once-upon-a-time-in-the-middle-east",
+        "cinemaId": "tsm-xxi",
+        "format": "Reguler 2D"
+      },
+      {
+        "movieId": "2026/ramayana-directors-cut",
         "cinemaId": "beachwalk-xxi",
+        "format": "Premiere 2D"
+      },
+      {
+        "movieId": "2026/rascal-does-not-dream-of-a-dear-friend",
+        "cinemaId": "cinemaxx-lippo-mall-kuta",
+        "format": "Regular 2D"
+      },
+      {
+        "movieId": "2026/zero-ad-the-birth-of-christ",
+        "cinemaId": "beachwalk-xxi",
+        "format": "Reguler 2D"
+      },
+      {
+        "movieId": "2026/zero-ad-the-birth-of-christ",
+        "cinemaId": "cinemaxx-lippo-mall-kuta",
+        "format": "Regular 2D"
+      },
+      {
+        "movieId": "2026/zero-ad-the-birth-of-christ",
+        "cinemaId": "cinemaxx-lippo-mall-kuta",
+        "format": "VIP 2D"
+      },
+      {
+        "movieId": "2026/zero-ad-the-birth-of-christ",
+        "cinemaId": "cinemaxx-plaza-renon",
+        "format": "Regular 2D"
+      },
+      {
+        "movieId": "2026/zero-ad-the-birth-of-christ",
+        "cinemaId": "cinemaxx-sidewalk-jimbaran",
+        "format": "Regular 2D"
+      },
+      {
+        "movieId": "2026/zero-ad-the-birth-of-christ",
+        "cinemaId": "denpasar-cineplex",
+        "format": "Deluxe"
+      },
+      {
+        "movieId": "2026/zero-ad-the-birth-of-christ",
+        "cinemaId": "level-21-xxi",
+        "format": "Reguler 2D"
+      },
+      {
+        "movieId": "2026/zero-ad-the-birth-of-christ",
+        "cinemaId": "lippo-plaza-sunset",
+        "format": "Regular 2D"
+      },
+      {
+        "movieId": "2026/zero-ad-the-birth-of-christ",
+        "cinemaId": "living-world-denpasar-xxi",
+        "format": "Reguler 2D"
+      },
+      {
+        "movieId": "2026/zero-ad-the-birth-of-christ",
+        "cinemaId": "tsm-xxi",
         "format": "Reguler 2D"
       }
     ],
     "missingListings": [
       {
         "movieId": "2026/ghost-soldier",
-        "cinemaId": "level-21-xxi",
-        "format": "Reguler 2D"
+        "cinemaId": "cinemaxx-lippo-mall-kuta",
+        "format": "Regular 2D"
       },
       {
-        "movieId": "2026/ghost-soldier",
-        "cinemaId": "park-23-xxi",
-        "format": "Reguler 2D"
-      },
-      {
-        "movieId": "2026/hajatan-setan",
+        "movieId": "2026/hexed",
         "cinemaId": "cinemaxx-sidewalk-jimbaran",
         "format": "Regular 2D"
       },
       {
         "movieId": "2026/hexed",
-        "cinemaId": "beachwalk-xxi",
+        "cinemaId": "galeria-xxi",
         "format": "Reguler 2D"
       },
       {
-        "movieId": "2026/laut-bercerita",
+        "movieId": "2026/kuasa-gelap-2",
         "cinemaId": "cinemaxx-lippo-mall-kuta",
         "format": "Regular 2D"
       },
       {
         "movieId": "2026/pulang-kampung",
+        "cinemaId": "cinemaxx-sidewalk-jimbaran",
+        "format": "Regular 2D"
+      },
+      {
+        "movieId": "2026/ramayana-directors-cut",
+        "cinemaId": "cinemaxx-lippo-mall-kuta",
+        "format": "Regular 2D"
+      },
+      {
+        "movieId": "2026/ramayana-directors-cut",
         "cinemaId": "cinemaxx-plaza-renon",
         "format": "Regular 2D"
+      },
+      {
+        "movieId": "2026/ramayana-directors-cut",
+        "cinemaId": "denpasar-cineplex",
+        "format": "Deluxe"
+      },
+      {
+        "movieId": "2026/ramayana-directors-cut",
+        "cinemaId": "park-23-xxi",
+        "format": "Reguler 2D"
+      },
+      {
+        "movieId": "2026/ramayana-directors-cut",
+        "cinemaId": "tsm-xxi",
+        "format": "Reguler 2D"
+      },
+      {
+        "movieId": "2026/ratu-petaka",
+        "cinemaId": "cinemaxx-sidewalk-jimbaran",
+        "format": "Regular 2D"
+      },
+      {
+        "movieId": "2026/the-adventures-of-cliff-booth",
+        "cinemaId": "icon-bali-xxi",
+        "format": "IMAX 2D"
+      },
+      {
+        "movieId": "2026/the-hunger-games-sunrise-on-the-reaping",
+        "cinemaId": "cinemaxx-sidewalk-jimbaran",
+        "format": "Regular 2D"
+      },
+      {
+        "movieId": "2026/the-hunger-games-sunrise-on-the-reaping",
+        "cinemaId": "icon-bali-xxi",
+        "format": "IMAX 2D"
+      },
+      {
+        "movieId": "2026/the-hunger-games-sunrise-on-the-reaping",
+        "cinemaId": "lippo-plaza-sunset",
+        "format": "Regular 2D"
+      },
+      {
+        "movieId": "2026/violent-night-2",
+        "cinemaId": "cinemaxx-lippo-mall-kuta",
+        "format": "VIP 2D"
+      },
+      {
+        "movieId": "2026/wicker",
+        "cinemaId": "cinemaxx-sidewalk-jimbaran",
+        "format": "Regular 2D"
+      },
+      {
+        "movieId": "2026/your-name",
+        "cinemaId": "cinemaxx-sidewalk-jimbaran",
+        "format": "Regular 2D"
+      }
+    ],
+    "returnedListings": [
+      {
+        "movieId": "2026/ghost-soldier",
+        "cinemaId": "cinemaxx-lippo-mall-kuta",
+        "format": "VIP 2D"
+      },
+      {
+        "movieId": "2026/pulang-kampung",
+        "cinemaId": "cinemaxx-plaza-renon",
+        "format": "Regular 2D"
+      },
+      {
+        "movieId": "2026/ramayana-directors-cut",
+        "cinemaId": "cinemaxx-lippo-mall-kuta",
+        "format": "VIP 2D"
       },
       {
         "movieId": "2026/ramayana-directors-cut",
@@ -476,13 +654,6 @@
       {
         "movieId": "2026/your-name",
         "cinemaId": "cinemaxx-plaza-renon",
-        "format": "Regular 2D"
-      }
-    ],
-    "returnedListings": [
-      {
-        "movieId": "2026/kuasa-gelap-2",
-        "cinemaId": "cinemaxx-lippo-mall-kuta",
         "format": "Regular 2D"
       }
     ],
@@ -492,154 +663,56 @@
         "cinemaId": "cinemaxx-plaza-renon",
         "format": "Regular 2D",
         "before": [
-          42000
-        ],
-        "after": [
           25000
         ],
-        "previousSeenAt": "2026-12-07T12:15:42+08:00",
-        "previousScheduleDate": "2026-12-07",
-        "scheduleDate": "2026-12-08"
+        "after": [
+          42000
+        ],
+        "previousSeenAt": "2026-12-08T16:11:46+08:00",
+        "previousScheduleDate": "2026-12-08",
+        "scheduleDate": "2026-12-09"
       },
       {
         "movieId": "2026/3726-mdpl",
         "cinemaId": "cinemaxx-sidewalk-jimbaran",
         "format": "Regular 2D",
         "before": [
+          25000
+        ],
+        "after": [
           40000
         ],
-        "after": [
-          25000
-        ],
-        "previousSeenAt": "2026-12-07T12:15:42+08:00",
-        "previousScheduleDate": "2026-12-07",
-        "scheduleDate": "2026-12-08"
+        "previousSeenAt": "2026-12-08T16:11:46+08:00",
+        "previousScheduleDate": "2026-12-08",
+        "scheduleDate": "2026-12-09"
       },
       {
-        "movieId": "2026/hexed",
-        "cinemaId": "cinemaxx-sidewalk-jimbaran",
-        "format": "Regular 2D",
+        "movieId": "2026/ghost-soldier",
+        "cinemaId": "cinemaxx-lippo-mall-kuta",
+        "format": "VIP 2D",
         "before": [
-          40000
+          150000
         ],
         "after": [
-          25000
+          75000
         ],
-        "previousSeenAt": "2026-12-07T12:15:42+08:00",
-        "previousScheduleDate": "2026-12-07",
-        "scheduleDate": "2026-12-08"
-      },
-      {
-        "movieId": "2026/pulang-kampung",
-        "cinemaId": "cinemaxx-sidewalk-jimbaran",
-        "format": "Regular 2D",
-        "before": [
-          40000
-        ],
-        "after": [
-          25000
-        ],
-        "previousSeenAt": "2026-12-07T12:15:42+08:00",
-        "previousScheduleDate": "2026-12-07",
-        "scheduleDate": "2026-12-08"
-      },
-      {
-        "movieId": "2026/ramayana-directors-cut",
-        "cinemaId": "cinemaxx-plaza-renon",
-        "format": "Regular 2D",
-        "before": [
-          42000
-        ],
-        "after": [
-          25000
-        ],
-        "previousSeenAt": "2026-12-07T12:15:42+08:00",
-        "previousScheduleDate": "2026-12-07",
-        "scheduleDate": "2026-12-08"
-      },
-      {
-        "movieId": "2026/ratu-petaka",
-        "cinemaId": "cinemaxx-sidewalk-jimbaran",
-        "format": "Regular 2D",
-        "before": [
-          40000
-        ],
-        "after": [
-          25000
-        ],
-        "previousSeenAt": "2026-12-07T12:15:42+08:00",
-        "previousScheduleDate": "2026-12-07",
-        "scheduleDate": "2026-12-08"
+        "previousSeenAt": "2026-12-06T22:23:16+08:00",
+        "previousScheduleDate": "2026-12-06",
+        "scheduleDate": "2026-12-09"
       },
       {
         "movieId": "2026/the-hunger-games-sunrise-on-the-reaping",
         "cinemaId": "cinemaxx-lippo-mall-kuta",
         "format": "VIP 2D",
         "before": [
+          40000
+        ],
+        "after": [
           75000
         ],
-        "after": [
-          40000
-        ],
-        "previousSeenAt": "2026-12-07T12:15:42+08:00",
-        "previousScheduleDate": "2026-12-07",
-        "scheduleDate": "2026-12-08"
-      },
-      {
-        "movieId": "2026/the-hunger-games-sunrise-on-the-reaping",
-        "cinemaId": "cinemaxx-sidewalk-jimbaran",
-        "format": "Regular 2D",
-        "before": [
-          40000
-        ],
-        "after": [
-          25000
-        ],
-        "previousSeenAt": "2026-12-07T12:15:42+08:00",
-        "previousScheduleDate": "2026-12-07",
-        "scheduleDate": "2026-12-08"
-      },
-      {
-        "movieId": "2026/violent-night-2",
-        "cinemaId": "cinemaxx-lippo-mall-kuta",
-        "format": "VIP 2D",
-        "before": [
-          75000
-        ],
-        "after": [
-          40000
-        ],
-        "previousSeenAt": "2026-12-07T12:15:42+08:00",
-        "previousScheduleDate": "2026-12-07",
-        "scheduleDate": "2026-12-08"
-      },
-      {
-        "movieId": "2026/wicker",
-        "cinemaId": "cinemaxx-sidewalk-jimbaran",
-        "format": "Regular 2D",
-        "before": [
-          40000
-        ],
-        "after": [
-          25000
-        ],
-        "previousSeenAt": "2026-12-07T12:15:42+08:00",
-        "previousScheduleDate": "2026-12-07",
-        "scheduleDate": "2026-12-08"
-      },
-      {
-        "movieId": "2026/your-name",
-        "cinemaId": "cinemaxx-sidewalk-jimbaran",
-        "format": "Regular 2D",
-        "before": [
-          40000
-        ],
-        "after": [
-          25000
-        ],
-        "previousSeenAt": "2026-12-07T12:15:42+08:00",
-        "previousScheduleDate": "2026-12-07",
-        "scheduleDate": "2026-12-08"
+        "previousSeenAt": "2026-12-08T16:11:46+08:00",
+        "previousScheduleDate": "2026-12-08",
+        "scheduleDate": "2026-12-09"
       }
     ],
     "availabilityChanges": [
@@ -648,59 +721,20 @@
         "before": {
           "cinemaCount": 11,
           "formatListingCount": 11,
-          "showtimeCount": 101
+          "showtimeCount": 102
         },
         "after": {
           "cinemaCount": 11,
           "formatListingCount": 11,
-          "showtimeCount": 102
+          "showtimeCount": 80
         }
       },
       {
-        "movieId": "2026/ghost-soldier",
+        "movieId": "2026/focker-in-law",
         "before": {
-          "cinemaCount": 5,
-          "formatListingCount": 5,
-          "showtimeCount": 12
-        },
-        "after": {
-          "cinemaCount": 4,
-          "formatListingCount": 4,
-          "showtimeCount": 10
-        }
-      },
-      {
-        "movieId": "2026/hajatan-setan",
-        "before": {
-          "cinemaCount": 4,
-          "formatListingCount": 4,
-          "showtimeCount": 12
-        },
-        "after": {
-          "cinemaCount": 3,
-          "formatListingCount": 3,
-          "showtimeCount": 13
-        }
-      },
-      {
-        "movieId": "2026/hexed",
-        "before": {
-          "cinemaCount": 4,
-          "formatListingCount": 4,
-          "showtimeCount": 7
-        },
-        "after": {
-          "cinemaCount": 3,
-          "formatListingCount": 3,
-          "showtimeCount": 4
-        }
-      },
-      {
-        "movieId": "2026/kuasa-gelap-2",
-        "before": {
-          "cinemaCount": 0,
-          "formatListingCount": 0,
-          "showtimeCount": 0
+          "cinemaCount": 1,
+          "formatListingCount": 1,
+          "showtimeCount": 3
         },
         "after": {
           "cinemaCount": 1,
@@ -709,7 +743,46 @@
         }
       },
       {
-        "movieId": "2026/laut-bercerita",
+        "movieId": "2026/ghost-soldier",
+        "before": {
+          "cinemaCount": 4,
+          "formatListingCount": 4,
+          "showtimeCount": 10
+        },
+        "after": {
+          "cinemaCount": 4,
+          "formatListingCount": 4,
+          "showtimeCount": 9
+        }
+      },
+      {
+        "movieId": "2026/hajatan-setan",
+        "before": {
+          "cinemaCount": 3,
+          "formatListingCount": 3,
+          "showtimeCount": 13
+        },
+        "after": {
+          "cinemaCount": 3,
+          "formatListingCount": 3,
+          "showtimeCount": 10
+        }
+      },
+      {
+        "movieId": "2026/hexed",
+        "before": {
+          "cinemaCount": 3,
+          "formatListingCount": 3,
+          "showtimeCount": 4
+        },
+        "after": {
+          "cinemaCount": 1,
+          "formatListingCount": 1,
+          "showtimeCount": 1
+        }
+      },
+      {
+        "movieId": "2026/kuasa-gelap-2",
         "before": {
           "cinemaCount": 1,
           "formatListingCount": 1,
@@ -724,27 +797,66 @@
       {
         "movieId": "2026/pulang-kampung",
         "before": {
-          "cinemaCount": 6,
-          "formatListingCount": 6,
-          "showtimeCount": 16
+          "cinemaCount": 5,
+          "formatListingCount": 5,
+          "showtimeCount": 17
         },
         "after": {
           "cinemaCount": 5,
           "formatListingCount": 5,
-          "showtimeCount": 17
+          "showtimeCount": 13
         }
       },
       {
         "movieId": "2026/ramayana-directors-cut",
         "before": {
-          "cinemaCount": 11,
-          "formatListingCount": 15,
+          "cinemaCount": 10,
+          "formatListingCount": 14,
           "showtimeCount": 34
         },
         "after": {
           "cinemaCount": 10,
-          "formatListingCount": 14,
-          "showtimeCount": 34
+          "formatListingCount": 12,
+          "showtimeCount": 25
+        }
+      },
+      {
+        "movieId": "2026/ratu-petaka",
+        "before": {
+          "cinemaCount": 1,
+          "formatListingCount": 1,
+          "showtimeCount": 1
+        },
+        "after": {
+          "cinemaCount": 0,
+          "formatListingCount": 0,
+          "showtimeCount": 0
+        }
+      },
+      {
+        "movieId": "2026/sumpah-darah",
+        "before": {
+          "cinemaCount": 1,
+          "formatListingCount": 1,
+          "showtimeCount": 2
+        },
+        "after": {
+          "cinemaCount": 1,
+          "formatListingCount": 1,
+          "showtimeCount": 1
+        }
+      },
+      {
+        "movieId": "2026/the-adventures-of-cliff-booth",
+        "before": {
+          "cinemaCount": 1,
+          "formatListingCount": 1,
+          "showtimeCount": 2
+        },
+        "after": {
+          "cinemaCount": 0,
+          "formatListingCount": 0,
+          "showtimeCount": 0
         }
       },
       {
@@ -752,36 +864,111 @@
         "before": {
           "cinemaCount": 6,
           "formatListingCount": 8,
-          "showtimeCount": 19
+          "showtimeCount": 18
         },
         "after": {
-          "cinemaCount": 6,
-          "formatListingCount": 8,
-          "showtimeCount": 18
+          "cinemaCount": 4,
+          "formatListingCount": 5,
+          "showtimeCount": 12
+        }
+      },
+      {
+        "movieId": "2026/violent-night-2",
+        "before": {
+          "cinemaCount": 1,
+          "formatListingCount": 1,
+          "showtimeCount": 1
+        },
+        "after": {
+          "cinemaCount": 0,
+          "formatListingCount": 0,
+          "showtimeCount": 0
+        }
+      },
+      {
+        "movieId": "2026/wicker",
+        "before": {
+          "cinemaCount": 1,
+          "formatListingCount": 1,
+          "showtimeCount": 1
+        },
+        "after": {
+          "cinemaCount": 0,
+          "formatListingCount": 0,
+          "showtimeCount": 0
         }
       },
       {
         "movieId": "2026/your-name",
         "before": {
-          "cinemaCount": 7,
-          "formatListingCount": 7,
-          "showtimeCount": 13
+          "cinemaCount": 6,
+          "formatListingCount": 6,
+          "showtimeCount": 10
         },
         "after": {
           "cinemaCount": 6,
           "formatListingCount": 6,
-          "showtimeCount": 10
+          "showtimeCount": 11
         }
       }
     ],
-    "metadataChanges": []
+    "metadataChanges": [
+      {
+        "movieId": "2026/dune-part-two-reissue",
+        "fields": [
+          "runtimeMinutes",
+          "ageRating",
+          "genres"
+        ]
+      },
+      {
+        "movieId": "2026/home-a-loan",
+        "fields": [
+          "runtimeMinutes",
+          "ageRating",
+          "genres"
+        ]
+      },
+      {
+        "movieId": "2026/josephine",
+        "fields": [
+          "runtimeMinutes",
+          "ageRating",
+          "genres"
+        ]
+      },
+      {
+        "movieId": "2026/once-upon-a-time-in-the-middle-east",
+        "fields": [
+          "runtimeMinutes",
+          "ageRating",
+          "genres"
+        ]
+      },
+      {
+        "movieId": "2026/rascal-does-not-dream-of-a-dear-friend",
+        "fields": [
+          "runtimeMinutes",
+          "ageRating",
+          "genres"
+        ]
+      },
+      {
+        "movieId": "2026/zero-ad-the-birth-of-christ",
+        "fields": [
+          "runtimeMinutes",
+          "ageRating",
+          "genres"
+        ]
+      }
+    ]
   },
-  "completedAt": "2026-12-08T16:11:46+08:00",
-  "snapshotRefreshedAt": "2026-12-08T16:11:46+08:00",
+  "completedAt": "2026-12-09T15:40:33+08:00",
+  "snapshotRefreshedAt": "2026-12-09T15:40:33+08:00",
   "counts": {
-    "movies": 17,
+    "movies": 18,
     "cinemas": 12,
-    "formatListings": 63,
-    "showtimes": 225
+    "formatListings": 67,
+    "showtimes": 215
   }
 }
