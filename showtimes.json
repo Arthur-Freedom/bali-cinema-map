@@ -1,69 +1,80 @@
 {
-  "date": "2026-12-09",
-  "refreshedAt": "2026-12-09T15:40:33+08:00",
+  "date": "2026-12-10",
+  "refreshedAt": "2026-12-10T19:16:37+08:00",
   "sources": [
     {
       "cinemaId": "beachwalk-xxi",
       "url": "https://jadwalnonton.com/bioskop/di-bali/beachwalk-xxi-bali.html",
-      "date": "2026-12-09"
+      "date": "2026-12-10"
     },
     {
       "cinemaId": "cinemaxx-lippo-mall-kuta",
       "url": "https://jadwalnonton.com/bioskop/di-bali/cinemaxx-lippo-mall-kuta-bali.html",
-      "date": "2026-12-09"
+      "date": "2026-12-10"
     },
     {
       "cinemaId": "lippo-plaza-sunset",
       "url": "https://jadwalnonton.com/bioskop/di-bali/lippo-plaza-sunset-bali.html",
-      "date": "2026-12-09"
+      "date": "2026-12-10"
     },
     {
       "cinemaId": "cinemaxx-plaza-renon",
       "url": "https://jadwalnonton.com/bioskop/di-bali/cinemaxx-plaza-renon-bali.html",
-      "date": "2026-12-09"
+      "date": "2026-12-10"
     },
     {
       "cinemaId": "cinemaxx-sidewalk-jimbaran",
       "url": "https://jadwalnonton.com/bioskop/di-bali/cinemaxx-sidewalk-jimbaran-bali.html",
-      "date": "2026-12-09"
+      "date": "2026-12-10"
     },
     {
       "cinemaId": "denpasar-cineplex",
       "url": "https://jadwalnonton.com/bioskop/di-bali/denpasar-cineplex-bali.html",
-      "date": "2026-12-09"
+      "date": "2026-12-10"
     },
     {
       "cinemaId": "galeria-xxi",
       "url": "https://jadwalnonton.com/bioskop/di-bali/galeria-xxi-bali.html",
-      "date": "2026-12-09"
+      "date": "2026-12-10"
     },
     {
       "cinemaId": "icon-bali-xxi",
       "url": "https://jadwalnonton.com/bioskop/di-bali/icon-bali-xxi-bali.html",
-      "date": "2026-12-09"
+      "date": "2026-12-10"
     },
     {
       "cinemaId": "level-21-xxi",
       "url": "https://jadwalnonton.com/bioskop/di-bali/level-21-xxi-bali.html",
-      "date": "2026-12-09"
+      "date": "2026-12-10"
     },
     {
       "cinemaId": "living-world-denpasar-xxi",
       "url": "https://jadwalnonton.com/bioskop/di-bali/living-world-denpasar-xxi-bali.html",
-      "date": "2026-12-09"
+      "date": "2026-12-10"
     },
     {
       "cinemaId": "park-23-xxi",
       "url": "https://jadwalnonton.com/bioskop/di-bali/park-23-xxi-bali.html",
-      "date": "2026-12-09"
+      "date": "2026-12-10"
     },
     {
       "cinemaId": "tsm-xxi",
       "url": "https://jadwalnonton.com/bioskop/di-bali/tsm-xxi-bali.html",
-      "date": "2026-12-09"
+      "date": "2026-12-10"
     }
   ],
   "movies": [
+    {
+      "id": "2026/12-mile-guiding-the-archipelago",
+      "title": "12 Mile: Guiding the Archipelago",
+      "url": "https://jadwalnonton.com/film/2026/12-mile-guiding-the-archipelago/",
+      "languageInfo": {
+        "status": "unknown",
+        "codes": [],
+        "checkedAt": "2026-12-10T11:16:31+00:00"
+      },
+      "firstSeenAt": "2026-12-10T19:16:37+08:00"
+    },
     {
       "id": "2026/3726-mdpl",
       "title": "3726 MDPL",
@@ -82,6 +93,23 @@
       "firstSeenAt": "2026-12-04T19:32:33+08:00"
     },
     {
+      "id": "2026/desember-jani",
+      "title": "Desember Jani",
+      "url": "https://jadwalnonton.com/film/2026/desember-jani/",
+      "trailerYouTubeId": "eweqru9vO1Q",
+      "languageInfo": {
+        "codes": [
+          "id"
+        ],
+        "reportedLanguage": "Indonesian",
+        "sourceName": "LSF",
+        "sourceUrl": "https://lsf.go.id/en/film/desember-jani/1645",
+        "status": "verified",
+        "checkedAt": "2026-12-10T11:16:31+00:00"
+      },
+      "firstSeenAt": "2026-12-10T19:16:37+08:00"
+    },
+    {
       "id": "2026/dune-part-two-reissue",
       "title": "DUNE: PART TWO (REISSUE)",
       "url": "https://jadwalnonton.com/film/2026/dune-part-two-reissue/",
@@ -89,7 +117,7 @@
       "languageInfo": {
         "status": "unknown",
         "codes": [],
-        "checkedAt": "2026-12-09T07:40:29+00:00"
+        "checkedAt": "2026-12-10T11:16:31+00:00"
       },
       "firstSeenAt": "2026-12-09T15:40:33+08:00"
     },
@@ -126,23 +154,6 @@
         "checkedAt": "2026-12-04T11:32:11+00:00"
       },
       "firstSeenAt": "2026-12-04T19:32:33+08:00"
-    },
-    {
-      "id": "2026/godzilla-minus-zero",
-      "title": "Godzilla Minus Zero",
-      "url": "https://jadwalnonton.com/film/2026/godzilla-minus-zero/",
-      "trailerYouTubeId": "OsOdNX7wwP8",
-      "languageInfo": {
-        "codes": [
-          "ja"
-        ],
-        "reportedLanguage": "Japanese",
-        "sourceName": "LSF",
-        "sourceUrl": "https://lsf.go.id/en/film/godzilla-minus-zero/1624",
-        "status": "verified",
-        "checkedAt": "2026-12-04T11:32:11+00:00"
-      },
-      "firstSeenAt": "2026-11-04T11:00:52+08:00"
     },
     {
       "id": "2026/hajatan-setan",
@@ -213,6 +224,18 @@
       "firstSeenAt": "2026-12-09T15:40:33+08:00"
     },
     {
+      "id": "2026/look-back-live-action",
+      "title": "Look Back Live Action",
+      "url": "https://jadwalnonton.com/film/2026/look-back-live-action/",
+      "trailerYouTubeId": "PiUQ1FNp3dM",
+      "languageInfo": {
+        "status": "unknown",
+        "codes": [],
+        "checkedAt": "2026-12-10T11:16:31+00:00"
+      },
+      "firstSeenAt": "2026-11-14T11:12:19+08:00"
+    },
+    {
       "id": "2026/menang-untuk-kalah",
       "title": "Menang Untuk Kalah",
       "url": "https://jadwalnonton.com/film/2026/menang-untuk-kalah/",
@@ -220,7 +243,7 @@
       "languageInfo": {
         "status": "unknown",
         "codes": [],
-        "checkedAt": "2026-12-08T08:11:43+00:00"
+        "checkedAt": "2026-12-10T11:16:31+00:00"
       },
       "firstSeenAt": "2026-11-19T12:10:56+08:00"
     },
@@ -266,7 +289,7 @@
       "languageInfo": {
         "status": "unknown",
         "codes": [],
-        "checkedAt": "2026-12-08T08:11:43+00:00"
+        "checkedAt": "2026-12-10T11:16:31+00:00"
       },
       "firstSeenAt": "2026-11-11T10:47:10+08:00"
     },
@@ -286,6 +309,23 @@
         "checkedAt": "2026-12-09T07:40:29+00:00"
       },
       "firstSeenAt": "2026-12-09T15:40:33+08:00"
+    },
+    {
+      "id": "2026/sara",
+      "title": "SARA: PULANG UNTUK BERDAMAI",
+      "url": "https://jadwalnonton.com/film/2026/sara/",
+      "trailerYouTubeId": "mvWX5BJ6ixI",
+      "languageInfo": {
+        "codes": [
+          "id"
+        ],
+        "reportedLanguage": "Indonesian",
+        "sourceName": "LSF",
+        "sourceUrl": "https://lsf.go.id/en/film/sara-pulang-untuk-berdamai/1712",
+        "status": "verified",
+        "checkedAt": "2026-12-10T11:16:31+00:00"
+      },
+      "firstSeenAt": "2026-12-10T19:16:37+08:00"
     },
     {
       "id": "2026/sumpah-darah",
@@ -320,6 +360,23 @@
         "checkedAt": "2026-12-04T11:32:11+00:00"
       },
       "firstSeenAt": "2026-11-18T12:16:55+08:00"
+    },
+    {
+      "id": "2026/violent-night-2",
+      "title": "Violent Night 2",
+      "url": "https://jadwalnonton.com/film/2026/violent-night-2/",
+      "trailerYouTubeId": "CQSNl82skZs",
+      "languageInfo": {
+        "codes": [
+          "en"
+        ],
+        "reportedLanguage": "English",
+        "sourceName": "LSF",
+        "sourceUrl": "https://lsf.go.id/en/film/violent-night-2/1748",
+        "status": "verified",
+        "checkedAt": "2026-12-10T11:16:31+00:00"
+      },
+      "firstSeenAt": "2026-12-04T19:32:33+08:00"
     },
     {
       "id": "2026/your-name",
@@ -382,12 +439,13 @@
       ]
     },
     {
-      "movieId": "2026/ghost-soldier",
+      "movieId": "2026/once-upon-a-time-in-the-middle-east",
       "cinemaId": "beachwalk-xxi",
       "format": "Reguler 2D",
       "price": 40000,
       "times": [
-        "18:30"
+        "16:05",
+        "20:40"
       ]
     },
     {
@@ -396,7 +454,7 @@
       "format": "Reguler 2D",
       "price": 40000,
       "times": [
-        "16:30"
+        "18:40"
       ]
     },
     {
@@ -405,8 +463,7 @@
       "format": "Reguler 2D",
       "price": 40000,
       "times": [
-        "13:35",
-        "20:15"
+        "13:10"
       ]
     },
     {
@@ -415,8 +472,7 @@
       "format": "Regular 2D",
       "price": 25000,
       "times": [
-        "15:20",
-        "19:45"
+        "17:50"
       ]
     },
     {
@@ -426,7 +482,6 @@
       "price": 25000,
       "times": [
         "15:10",
-        "17:35",
         "20:00"
       ]
     },
@@ -436,6 +491,7 @@
       "format": "VIP 2D",
       "price": 75000,
       "times": [
+        "13:15",
         "15:40",
         "18:05",
         "20:30"
@@ -447,7 +503,8 @@
       "format": "Regular 2D",
       "price": 25000,
       "times": [
-        "17:15"
+        "15:20",
+        "19:45"
       ]
     },
     {
@@ -456,6 +513,7 @@
       "format": "Regular 2D",
       "price": 25000,
       "times": [
+        "12:45",
         "14:50",
         "16:55",
         "19:00",
@@ -481,12 +539,22 @@
       ]
     },
     {
-      "movieId": "2026/hexed",
+      "movieId": "2026/desember-jani",
       "cinemaId": "cinemaxx-lippo-mall-kuta",
       "format": "Regular 2D",
       "price": 25000,
       "times": [
-        "15:35"
+        "13:00",
+        "18:30"
+      ]
+    },
+    {
+      "movieId": "2026/violent-night-2",
+      "cinemaId": "cinemaxx-lippo-mall-kuta",
+      "format": "VIP 2D",
+      "price": 75000,
+      "times": [
+        "12:00"
       ]
     },
     {
@@ -495,10 +563,9 @@
       "format": "Regular 2D",
       "price": 25000,
       "times": [
+        "11:30",
         "13:55",
-        "16:20",
-        "18:45",
-        "21:10"
+        "17:35"
       ]
     },
     {
@@ -516,8 +583,9 @@
       "format": "Regular 2D",
       "price": 25000,
       "times": [
-        "17:55",
-        "20:15"
+        "11:35",
+        "16:10",
+        "20:45"
       ]
     },
     {
@@ -526,6 +594,8 @@
       "format": "Regular 2D",
       "price": 25000,
       "times": [
+        "12:20",
+        "18:45",
         "21:10"
       ]
     },
@@ -535,8 +605,12 @@
       "format": "Regular 2D",
       "price": 25000,
       "times": [
+        "11:10",
+        "13:15",
+        "13:50",
         "15:20",
         "17:25",
+        "18:15",
         "19:30",
         "21:35"
       ]
@@ -556,8 +630,17 @@
       "format": "Regular 2D",
       "price": 25000,
       "times": [
-        "17:25",
+        "15:00",
         "20:15"
+      ]
+    },
+    {
+      "movieId": "2026/look-back-live-action",
+      "cinemaId": "lippo-plaza-sunset",
+      "format": "Regular 2D",
+      "price": 40000,
+      "times": [
+        "12:50"
       ]
     },
     {
@@ -566,8 +649,9 @@
       "format": "Regular 2D",
       "price": 25000,
       "times": [
-        "15:00",
-        "15:50"
+        "11:25",
+        "17:50",
+        "20:20"
       ]
     },
     {
@@ -576,17 +660,7 @@
       "format": "Regular 2D",
       "price": 25000,
       "times": [
-        "18:45"
-      ]
-    },
-    {
-      "movieId": "2026/zero-ad-the-birth-of-christ",
-      "cinemaId": "cinemaxx-plaza-renon",
-      "format": "Regular 2D",
-      "price": 42000,
-      "times": [
-        "17:35",
-        "20:00"
+        "15:55"
       ]
     },
     {
@@ -595,6 +669,7 @@
       "format": "Regular 2D",
       "price": 42000,
       "times": [
+        "13:15",
         "15:20",
         "17:25",
         "19:30",
@@ -607,7 +682,7 @@
       "format": "Regular 2D",
       "price": 42000,
       "times": [
-        "17:50"
+        "21:05"
       ]
     },
     {
@@ -616,8 +691,8 @@
       "format": "Regular 2D",
       "price": 42000,
       "times": [
-        "15:30",
-        "20:15"
+        "16:25",
+        "18:45"
       ]
     },
     {
@@ -626,8 +701,7 @@
       "format": "Regular 2D",
       "price": 40000,
       "times": [
-        "15:15",
-        "19:00"
+        "12:30"
       ]
     },
     {
@@ -636,7 +710,7 @@
       "format": "Regular 2D",
       "price": 40000,
       "times": [
-        "17:45"
+        "20:00"
       ]
     },
     {
@@ -645,6 +719,8 @@
       "format": "Regular 2D",
       "price": 40000,
       "times": [
+        "11:10",
+        "13:15",
         "15:20",
         "17:25",
         "19:30",
@@ -658,6 +734,42 @@
       "price": 40000,
       "times": [
         "15:00"
+      ]
+    },
+    {
+      "movieId": "2026/hexed",
+      "cinemaId": "cinemaxx-sidewalk-jimbaran",
+      "format": "Regular 2D",
+      "price": 40000,
+      "times": [
+        "17:55"
+      ]
+    },
+    {
+      "movieId": "2026/pulang-kampung",
+      "cinemaId": "cinemaxx-sidewalk-jimbaran",
+      "format": "Regular 2D",
+      "price": 40000,
+      "times": [
+        "13:05"
+      ]
+    },
+    {
+      "movieId": "2026/the-hunger-games-sunrise-on-the-reaping",
+      "cinemaId": "cinemaxx-sidewalk-jimbaran",
+      "format": "Regular - (Magnify8) 2D",
+      "price": 40000,
+      "times": [
+        "20:15"
+      ]
+    },
+    {
+      "movieId": "2026/your-name",
+      "cinemaId": "cinemaxx-sidewalk-jimbaran",
+      "format": "Regular 2D",
+      "price": 40000,
+      "times": [
+        "15:35"
       ]
     },
     {
@@ -732,6 +844,19 @@
       ]
     },
     {
+      "movieId": "2026/12-mile-guiding-the-archipelago",
+      "cinemaId": "galeria-xxi",
+      "format": "Reguler 2D",
+      "price": 35000,
+      "times": [
+        "13:10",
+        "14:55",
+        "16:40",
+        "18:25",
+        "20:10"
+      ]
+    },
+    {
       "movieId": "2026/3726-mdpl",
       "cinemaId": "galeria-xxi",
       "format": "Reguler 2D",
@@ -745,7 +870,6 @@
         "16:40",
         "18:05",
         "18:35",
-        "20:00",
         "20:30"
       ]
     },
@@ -755,9 +879,7 @@
       "format": "Reguler 2D",
       "price": 35000,
       "times": [
-        "12:15",
-        "16:00",
-        "19:45"
+        "20:00"
       ]
     },
     {
@@ -767,8 +889,8 @@
       "price": 50000,
       "times": [
         "13:15",
-        "16:25",
-        "19:35"
+        "16:30",
+        "19:45"
       ]
     },
     {
@@ -809,10 +931,8 @@
       "format": "Premiere 2D",
       "price": 100000,
       "times": [
-        "12:00",
-        "14:55",
-        "17:50",
-        "20:45"
+        "13:35",
+        "19:30"
       ]
     },
     {
@@ -832,9 +952,7 @@
       "times": [
         "12:15",
         "14:25",
-        "16:35",
-        "18:45",
-        "20:55"
+        "18:40"
       ]
     },
     {
@@ -847,9 +965,7 @@
         "14:30",
         "16:25",
         "18:20",
-        "19:05",
-        "20:15",
-        "21:00"
+        "20:15"
       ]
     },
     {
@@ -871,6 +987,19 @@
         "12:15",
         "16:00",
         "19:45"
+      ]
+    },
+    {
+      "movieId": "2026/desember-jani",
+      "cinemaId": "level-21-xxi",
+      "format": "Reguler 2D",
+      "price": 50000,
+      "times": [
+        "13:00",
+        "15:00",
+        "17:00",
+        "19:00",
+        "21:00"
       ]
     },
     {
@@ -902,9 +1031,8 @@
       "format": "Reguler 2D",
       "price": 50000,
       "times": [
-        "12:50",
-        "14:55",
-        "17:00"
+        "16:35",
+        "20:50"
       ]
     },
     {
@@ -913,9 +1041,9 @@
       "format": "Reguler 2D",
       "price": 55000,
       "times": [
-        "14:25",
+        "14:20",
         "16:35",
-        "18:45"
+        "18:50"
       ]
     },
     {
@@ -924,20 +1052,20 @@
       "format": "Reguler 2D",
       "price": 55000,
       "times": [
-        "12:05",
-        "12:35",
-        "13:05",
+        "12:00",
+        "12:30",
+        "13:00",
         "14:00",
         "14:30",
         "15:00",
-        "15:55",
-        "16:25",
-        "16:55",
-        "17:50",
-        "18:20",
-        "18:50",
-        "20:15",
-        "20:45"
+        "16:00",
+        "16:30",
+        "17:00",
+        "18:00",
+        "18:30",
+        "19:00",
+        "20:30",
+        "21:00"
       ]
     },
     {
@@ -946,7 +1074,7 @@
       "format": "Reguler 2D",
       "price": 55000,
       "times": [
-        "19:45"
+        "20:00"
       ]
     },
     {
@@ -955,9 +1083,9 @@
       "format": "Premiere 2D",
       "price": 100000,
       "times": [
-        "12:20",
+        "12:15",
         "16:05",
-        "19:50"
+        "19:55"
       ]
     },
     {
@@ -966,8 +1094,8 @@
       "format": "Reguler 2D",
       "price": 55000,
       "times": [
-        "12:20",
-        "20:55"
+        "12:10",
+        "21:05"
       ]
     },
     {
@@ -1051,6 +1179,19 @@
       ]
     },
     {
+      "movieId": "2026/sara",
+      "cinemaId": "tsm-xxi",
+      "format": "Reguler 2D",
+      "price": 45000,
+      "times": [
+        "13:10",
+        "15:00",
+        "16:50",
+        "18:40",
+        "20:30"
+      ]
+    },
+    {
       "movieId": "2026/ghost-soldier",
       "cinemaId": "tsm-xxi",
       "format": "Reguler 2D",
@@ -1073,18 +1214,6 @@
         "15:00",
         "17:35",
         "20:10"
-      ]
-    },
-    {
-      "movieId": "2026/godzilla-minus-zero",
-      "cinemaId": "tsm-xxi",
-      "format": "Reguler 2D",
-      "price": 45000,
-      "times": [
-        "12:45",
-        "15:15",
-        "17:45",
-        "20:15"
       ]
     },
     {
