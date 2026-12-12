@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "trackingStartedAt": "2026-10-06T17:17:59+08:00",
-  "lastSuccessfulObservationAt": "2026-12-11T20:01:05+08:00",
+  "lastSuccessfulObservationAt": "2026-12-12T20:20:35+08:00",
   "movies": {
     "2026/agensi-rumah-tangga": {
       "title": "Agensi Rumah Tangga",
@@ -12380,32 +12380,30 @@
           "format": "Reguler 2D",
           "firstSeenAt": "2026-11-04T11:00:52+08:00",
           "firstScheduleDate": "2026-11-04",
-          "currentlyListed": false,
-          "missingSince": "2026-12-10T19:16:37+08:00",
-          "lastSeenAt": "2026-12-09T15:40:33+08:00",
-          "lastScheduleDate": "2026-12-09",
+          "currentlyListed": true,
+          "missingSince": null,
+          "lastSeenAt": "2026-12-12T20:20:35+08:00",
+          "lastScheduleDate": "2026-12-12",
           "pricesIdr": [
-            45000
+            65000
           ],
           "hasUnknownPrice": false,
           "offers": [
             {
-              "price": 45000,
+              "price": 65000,
               "times": [
-                "12:45",
-                "15:15",
-                "17:45",
-                "20:15"
+                "12:25",
+                "17:00"
               ]
             }
           ],
-          "showtimeCount": 4
+          "showtimeCount": 2
         }
       ],
-      "currentlyListed": false,
-      "missingSince": "2026-12-10T19:16:37+08:00",
-      "lastSeenAt": "2026-12-09T15:40:33+08:00",
-      "lastScheduleDate": "2026-12-09",
+      "currentlyListed": true,
+      "missingSince": null,
+      "lastSeenAt": "2026-12-12T20:20:35+08:00",
+      "lastScheduleDate": "2026-12-12",
       "details": {
         "runtimeMinutes": 135,
         "ageRating": "Remaja",
@@ -12419,11 +12417,11 @@
         "language": null,
         "subtitles": null
       },
-      "detailsObservedAt": "2026-12-09T15:40:29+08:00",
+      "detailsObservedAt": "2026-12-12T20:19:24+08:00",
       "latestCounts": {
-        "cinemaCount": 0,
-        "formatListingCount": 0,
-        "showtimeCount": 0
+        "cinemaCount": 1,
+        "formatListingCount": 1,
+        "showtimeCount": 2
       }
     },
     "2026/gak-ada-matinya": {
@@ -13984,23 +13982,22 @@
           "firstScheduleDate": "2026-12-09",
           "currentlyListed": true,
           "missingSince": null,
-          "lastSeenAt": "2026-12-11T20:01:05+08:00",
-          "lastScheduleDate": "2026-12-11",
+          "lastSeenAt": "2026-12-12T20:20:35+08:00",
+          "lastScheduleDate": "2026-12-12",
           "pricesIdr": [
-            150000
+            200000
           ],
           "hasUnknownPrice": false,
           "offers": [
             {
-              "price": 150000,
+              "price": 200000,
               "times": [
-                "12:15",
-                "16:00",
+                "14:15",
                 "19:45"
               ]
             }
           ],
-          "showtimeCount": 3
+          "showtimeCount": 2
         },
         {
           "cinemaId": "beachwalk-xxi",
@@ -14079,15 +14076,15 @@
           "firstScheduleDate": "2026-11-11",
           "currentlyListed": true,
           "missingSince": null,
-          "lastSeenAt": "2026-12-11T20:01:05+08:00",
-          "lastScheduleDate": "2026-12-11",
+          "lastSeenAt": "2026-12-12T20:20:35+08:00",
+          "lastScheduleDate": "2026-12-12",
           "pricesIdr": [
-            100000
+            150000
           ],
           "hasUnknownPrice": false,
           "offers": [
             {
-              "price": 100000,
+              "price": 150000,
               "times": [
                 "19:30"
               ]
@@ -14102,17 +14099,17 @@
           "firstScheduleDate": "2026-11-11",
           "currentlyListed": true,
           "missingSince": null,
-          "lastSeenAt": "2026-12-11T20:01:05+08:00",
-          "lastScheduleDate": "2026-12-11",
+          "lastSeenAt": "2026-12-12T20:20:35+08:00",
+          "lastScheduleDate": "2026-12-12",
           "pricesIdr": [
-            47000
+            55000
           ],
           "hasUnknownPrice": false,
           "offers": [
             {
-              "price": 47000,
+              "price": 55000,
               "times": [
-                "19:45"
+                "19:55"
               ]
             }
           ],
@@ -14125,15 +14122,15 @@
           "firstScheduleDate": "2026-11-12",
           "currentlyListed": true,
           "missingSince": null,
-          "lastSeenAt": "2026-12-11T20:01:05+08:00",
-          "lastScheduleDate": "2026-12-11",
+          "lastSeenAt": "2026-12-12T20:20:35+08:00",
+          "lastScheduleDate": "2026-12-12",
           "pricesIdr": [
-            50000
+            60000
           ],
           "hasUnknownPrice": false,
           "offers": [
             {
-              "price": 50000,
+              "price": 60000,
               "times": [
                 "16:15"
               ]
@@ -14172,8 +14169,8 @@
           "firstScheduleDate": "2026-11-11",
           "currentlyListed": true,
           "missingSince": null,
-          "lastSeenAt": "2026-12-11T20:01:05+08:00",
-          "lastScheduleDate": "2026-12-11",
+          "lastSeenAt": "2026-12-12T20:20:35+08:00",
+          "lastScheduleDate": "2026-12-12",
           "pricesIdr": [
             30000
           ],
@@ -14197,18 +14194,18 @@
           "firstScheduleDate": "2026-11-11",
           "currentlyListed": true,
           "missingSince": null,
-          "lastSeenAt": "2026-12-11T20:01:05+08:00",
-          "lastScheduleDate": "2026-12-11",
+          "lastSeenAt": "2026-12-12T20:20:35+08:00",
+          "lastScheduleDate": "2026-12-12",
           "pricesIdr": [
-            40000
+            50000
           ],
           "hasUnknownPrice": false,
           "offers": [
             {
-              "price": 40000,
+              "price": 50000,
               "times": [
-                "13:50",
-                "19:20"
+                "14:05",
+                "19:55"
               ]
             }
           ],
@@ -14271,15 +14268,15 @@
           "firstScheduleDate": "2026-11-13",
           "currentlyListed": true,
           "missingSince": null,
-          "lastSeenAt": "2026-12-11T20:01:05+08:00",
-          "lastScheduleDate": "2026-12-11",
+          "lastSeenAt": "2026-12-12T20:20:35+08:00",
+          "lastScheduleDate": "2026-12-12",
           "pricesIdr": [
-            55000
+            65000
           ],
           "hasUnknownPrice": false,
           "offers": [
             {
-              "price": 55000,
+              "price": 65000,
               "times": [
                 "14:00",
                 "19:30"
@@ -14295,19 +14292,19 @@
           "firstScheduleDate": "2026-11-12",
           "currentlyListed": true,
           "missingSince": null,
-          "lastSeenAt": "2026-12-11T20:01:05+08:00",
-          "lastScheduleDate": "2026-12-11",
+          "lastSeenAt": "2026-12-12T20:20:35+08:00",
+          "lastScheduleDate": "2026-12-12",
           "pricesIdr": [
-            150000
+            200000
           ],
           "hasUnknownPrice": false,
           "offers": [
             {
-              "price": 150000,
+              "price": 200000,
               "times": [
-                "12:15",
-                "16:00",
-                "19:45"
+                "12:30",
+                "16:15",
+                "20:00"
               ]
             }
           ],
@@ -14320,30 +14317,31 @@
           "firstScheduleDate": "2026-11-11",
           "currentlyListed": true,
           "missingSince": null,
-          "lastSeenAt": "2026-12-11T20:01:05+08:00",
-          "lastScheduleDate": "2026-12-11",
+          "lastSeenAt": "2026-12-12T20:20:35+08:00",
+          "lastScheduleDate": "2026-12-12",
           "pricesIdr": [
-            60000
+            70000
           ],
           "hasUnknownPrice": false,
           "offers": [
             {
-              "price": 60000,
+              "price": 70000,
               "times": [
-                "15:30",
-                "19:15"
+                "12:15",
+                "16:00",
+                "19:45"
               ]
             }
           ],
-          "showtimeCount": 2
+          "showtimeCount": 3
         },
         {
           "cinemaId": "lippo-plaza-sunset",
           "format": "Regular 2D",
           "firstSeenAt": "2026-11-11T10:47:10+08:00",
           "firstScheduleDate": "2026-11-11",
-          "currentlyListed": true,
-          "missingSince": null,
+          "currentlyListed": false,
+          "missingSince": "2026-12-12T20:20:35+08:00",
           "lastSeenAt": "2026-12-11T20:01:05+08:00",
           "lastScheduleDate": "2026-12-11",
           "pricesIdr": [
@@ -14367,15 +14365,15 @@
           "firstScheduleDate": "2026-11-12",
           "currentlyListed": true,
           "missingSince": null,
-          "lastSeenAt": "2026-12-11T20:01:05+08:00",
-          "lastScheduleDate": "2026-12-11",
+          "lastSeenAt": "2026-12-12T20:20:35+08:00",
+          "lastScheduleDate": "2026-12-12",
           "pricesIdr": [
-            150000
+            200000
           ],
           "hasUnknownPrice": false,
           "offers": [
             {
-              "price": 150000,
+              "price": 200000,
               "times": [
                 "12:15",
                 "16:05",
@@ -14392,15 +14390,15 @@
           "firstScheduleDate": "2026-11-18",
           "currentlyListed": true,
           "missingSince": null,
-          "lastSeenAt": "2026-12-11T20:01:05+08:00",
-          "lastScheduleDate": "2026-12-11",
+          "lastSeenAt": "2026-12-12T20:20:35+08:00",
+          "lastScheduleDate": "2026-12-12",
           "pricesIdr": [
-            65000
+            75000
           ],
           "hasUnknownPrice": false,
           "offers": [
             {
-              "price": 65000,
+              "price": 75000,
               "times": [
                 "14:20",
                 "20:25"
@@ -14465,18 +14463,18 @@
           "firstScheduleDate": "2026-11-13",
           "currentlyListed": true,
           "missingSince": null,
-          "lastSeenAt": "2026-12-11T20:01:05+08:00",
-          "lastScheduleDate": "2026-12-11",
+          "lastSeenAt": "2026-12-12T20:20:35+08:00",
+          "lastScheduleDate": "2026-12-12",
           "pricesIdr": [
-            55000
+            65000
           ],
           "hasUnknownPrice": false,
           "offers": [
             {
-              "price": 55000,
+              "price": 65000,
               "times": [
-                "14:00",
-                "19:35"
+                "13:15",
+                "19:30"
               ]
             }
           ],
@@ -14485,8 +14483,8 @@
       ],
       "currentlyListed": true,
       "missingSince": null,
-      "lastSeenAt": "2026-12-11T20:01:05+08:00",
-      "lastScheduleDate": "2026-12-11",
+      "lastSeenAt": "2026-12-12T20:20:35+08:00",
+      "lastScheduleDate": "2026-12-12",
       "details": {
         "runtimeMinutes": 208,
         "ageRating": "Remaja",
@@ -14500,11 +14498,11 @@
         "language": null,
         "subtitles": null
       },
-      "detailsObservedAt": "2026-12-11T20:00:44+08:00",
+      "detailsObservedAt": "2026-12-12T20:19:14+08:00",
       "latestCounts": {
-        "cinemaCount": 11,
-        "formatListingCount": 13,
-        "showtimeCount": 26
+        "cinemaCount": 10,
+        "formatListingCount": 12,
+        "showtimeCount": 25
       }
     },
     "2026/ramayana-part-1": {
@@ -15448,8 +15446,8 @@
           "format": "Regular 2D",
           "firstSeenAt": "2026-11-27T13:02:18+08:00",
           "firstScheduleDate": "2026-11-27",
-          "currentlyListed": true,
-          "missingSince": null,
+          "currentlyListed": false,
+          "missingSince": "2026-12-12T20:20:35+08:00",
           "lastSeenAt": "2026-12-11T20:01:05+08:00",
           "lastScheduleDate": "2026-12-11",
           "pricesIdr": [
@@ -15467,8 +15465,8 @@
           "showtimeCount": 1
         }
       ],
-      "currentlyListed": true,
-      "missingSince": null,
+      "currentlyListed": false,
+      "missingSince": "2026-12-12T20:20:35+08:00",
       "lastSeenAt": "2026-12-11T20:01:05+08:00",
       "lastScheduleDate": "2026-12-11",
       "details": {
@@ -15483,9 +15481,9 @@
       },
       "detailsObservedAt": "2026-12-11T20:00:49+08:00",
       "latestCounts": {
-        "cinemaCount": 1,
-        "formatListingCount": 1,
-        "showtimeCount": 1
+        "cinemaCount": 0,
+        "formatListingCount": 0,
+        "showtimeCount": 0
       }
     },
     "2026/pulang-kampung": {
@@ -15501,33 +15499,31 @@
           "firstScheduleDate": "2026-11-26",
           "currentlyListed": true,
           "missingSince": null,
-          "lastSeenAt": "2026-12-11T20:01:05+08:00",
-          "lastScheduleDate": "2026-12-11",
+          "lastSeenAt": "2026-12-12T20:20:35+08:00",
+          "lastScheduleDate": "2026-12-12",
           "pricesIdr": [
-            30000
+            42000
           ],
           "hasUnknownPrice": false,
           "offers": [
             {
-              "price": 30000,
+              "price": 42000,
               "times": [
-                "11:30",
-                "13:55",
                 "16:20",
                 "18:45",
                 "21:10"
               ]
             }
           ],
-          "showtimeCount": 5
+          "showtimeCount": 3
         },
         {
           "cinemaId": "cinemaxx-plaza-renon",
           "format": "Regular 2D",
           "firstSeenAt": "2026-11-26T13:00:44+08:00",
           "firstScheduleDate": "2026-11-26",
-          "currentlyListed": true,
-          "missingSince": null,
+          "currentlyListed": false,
+          "missingSince": "2026-12-12T20:20:35+08:00",
           "lastSeenAt": "2026-12-11T20:01:05+08:00",
           "lastScheduleDate": "2026-12-11",
           "pricesIdr": [
@@ -15549,8 +15545,8 @@
           "format": "Regular 2D",
           "firstSeenAt": "2026-11-26T13:00:44+08:00",
           "firstScheduleDate": "2026-11-26",
-          "currentlyListed": true,
-          "missingSince": null,
+          "currentlyListed": false,
+          "missingSince": "2026-12-12T20:20:35+08:00",
           "lastSeenAt": "2026-12-11T20:01:05+08:00",
           "lastScheduleDate": "2026-12-11",
           "pricesIdr": [
@@ -15597,15 +15593,15 @@
           "firstScheduleDate": "2026-11-15",
           "currentlyListed": true,
           "missingSince": null,
-          "lastSeenAt": "2026-12-11T20:01:05+08:00",
-          "lastScheduleDate": "2026-12-11",
+          "lastSeenAt": "2026-12-12T20:20:35+08:00",
+          "lastScheduleDate": "2026-12-12",
           "pricesIdr": [
-            60000
+            70000
           ],
           "hasUnknownPrice": false,
           "offers": [
             {
-              "price": 60000,
+              "price": 70000,
               "times": [
                 "12:05",
                 "14:20",
@@ -15624,8 +15620,8 @@
           "firstScheduleDate": "2026-11-26",
           "currentlyListed": true,
           "missingSince": null,
-          "lastSeenAt": "2026-12-11T20:01:05+08:00",
-          "lastScheduleDate": "2026-12-11",
+          "lastSeenAt": "2026-12-12T20:20:35+08:00",
+          "lastScheduleDate": "2026-12-12",
           "pricesIdr": [
             25000
           ],
@@ -15634,7 +15630,7 @@
             {
               "price": 25000,
               "times": [
-                "15:15",
+                "17:35",
                 "20:00"
               ]
             }
@@ -15714,8 +15710,8 @@
       ],
       "currentlyListed": true,
       "missingSince": null,
-      "lastSeenAt": "2026-12-11T20:01:05+08:00",
-      "lastScheduleDate": "2026-12-11",
+      "lastSeenAt": "2026-12-12T20:20:35+08:00",
+      "lastScheduleDate": "2026-12-12",
       "details": {
         "runtimeMinutes": 114,
         "ageRating": "Semua Umur",
@@ -15727,11 +15723,11 @@
         "language": null,
         "subtitles": null
       },
-      "detailsObservedAt": "2026-12-11T20:00:49+08:00",
+      "detailsObservedAt": "2026-12-12T20:19:18+08:00",
       "latestCounts": {
-        "cinemaCount": 5,
-        "formatListingCount": 5,
-        "showtimeCount": 14
+        "cinemaCount": 3,
+        "formatListingCount": 3,
+        "showtimeCount": 10
       }
     },
     "2026/the-hunger-games-sunrise-on-the-reaping": {
@@ -15773,15 +15769,15 @@
           "firstScheduleDate": "2026-11-18",
           "currentlyListed": true,
           "missingSince": null,
-          "lastSeenAt": "2026-12-11T20:01:05+08:00",
-          "lastScheduleDate": "2026-12-11",
+          "lastSeenAt": "2026-12-12T20:20:35+08:00",
+          "lastScheduleDate": "2026-12-12",
           "pricesIdr": [
-            50000
+            60000
           ],
           "hasUnknownPrice": false,
           "offers": [
             {
-              "price": 50000,
+              "price": 60000,
               "times": [
                 "12:20",
                 "17:50"
@@ -15820,15 +15816,15 @@
           "firstScheduleDate": "2026-11-18",
           "currentlyListed": true,
           "missingSince": null,
-          "lastSeenAt": "2026-12-11T20:01:05+08:00",
-          "lastScheduleDate": "2026-12-11",
+          "lastSeenAt": "2026-12-12T20:20:35+08:00",
+          "lastScheduleDate": "2026-12-12",
           "pricesIdr": [
-            100000
+            150000
           ],
           "hasUnknownPrice": false,
           "offers": [
             {
-              "price": 100000,
+              "price": 150000,
               "times": [
                 "16:20"
               ]
@@ -15866,15 +15862,15 @@
           "firstScheduleDate": "2026-12-10",
           "currentlyListed": true,
           "missingSince": null,
-          "lastSeenAt": "2026-12-11T20:01:05+08:00",
-          "lastScheduleDate": "2026-12-11",
+          "lastSeenAt": "2026-12-12T20:20:35+08:00",
+          "lastScheduleDate": "2026-12-12",
           "pricesIdr": [
-            50000
+            60000
           ],
           "hasUnknownPrice": false,
           "offers": [
             {
-              "price": 50000,
+              "price": 60000,
               "times": [
                 "20:15"
               ]
@@ -15984,24 +15980,22 @@
           "firstScheduleDate": "2026-11-18",
           "currentlyListed": true,
           "missingSince": null,
-          "lastSeenAt": "2026-12-11T20:01:05+08:00",
-          "lastScheduleDate": "2026-12-11",
+          "lastSeenAt": "2026-12-12T20:20:35+08:00",
+          "lastScheduleDate": "2026-12-12",
           "pricesIdr": [
-            150000
+            200000
           ],
           "hasUnknownPrice": false,
           "offers": [
             {
-              "price": 150000,
+              "price": 200000,
               "times": [
-                "12:05",
-                "15:00",
-                "17:55",
-                "20:50"
+                "16:45",
+                "19:40"
               ]
             }
           ],
-          "showtimeCount": 4
+          "showtimeCount": 2
         },
         {
           "cinemaId": "icon-bali-xxi",
@@ -16176,15 +16170,15 @@
           "firstScheduleDate": "2026-11-18",
           "currentlyListed": true,
           "missingSince": null,
-          "lastSeenAt": "2026-12-11T20:01:05+08:00",
-          "lastScheduleDate": "2026-12-11",
+          "lastSeenAt": "2026-12-12T20:20:35+08:00",
+          "lastScheduleDate": "2026-12-12",
           "pricesIdr": [
-            150000
+            200000
           ],
           "hasUnknownPrice": false,
           "offers": [
             {
-              "price": 150000,
+              "price": 200000,
               "times": [
                 "12:05",
                 "15:00",
@@ -16202,15 +16196,15 @@
           "firstScheduleDate": "2026-11-18",
           "currentlyListed": true,
           "missingSince": null,
-          "lastSeenAt": "2026-12-11T20:01:05+08:00",
-          "lastScheduleDate": "2026-12-11",
+          "lastSeenAt": "2026-12-12T20:20:35+08:00",
+          "lastScheduleDate": "2026-12-12",
           "pricesIdr": [
-            55000
+            65000
           ],
           "hasUnknownPrice": false,
           "offers": [
             {
-              "price": 55000,
+              "price": 65000,
               "times": [
                 "12:00",
                 "14:55",
@@ -16224,8 +16218,8 @@
       ],
       "currentlyListed": true,
       "missingSince": null,
-      "lastSeenAt": "2026-12-11T20:01:05+08:00",
-      "lastScheduleDate": "2026-12-11",
+      "lastSeenAt": "2026-12-12T20:20:35+08:00",
+      "lastScheduleDate": "2026-12-12",
       "details": {
         "runtimeMinutes": 158,
         "ageRating": "Remaja",
@@ -16240,11 +16234,11 @@
         "language": null,
         "subtitles": null
       },
-      "detailsObservedAt": "2026-12-11T20:00:46+08:00",
+      "detailsObservedAt": "2026-12-12T20:19:16+08:00",
       "latestCounts": {
         "cinemaCount": 5,
         "formatListingCount": 6,
-        "showtimeCount": 16
+        "showtimeCount": 14
       }
     },
     "2026/hamka-awal-mula-vol-3": {
@@ -16501,17 +16495,17 @@
           "firstScheduleDate": "2026-11-26",
           "currentlyListed": true,
           "missingSince": null,
-          "lastSeenAt": "2026-12-11T20:01:05+08:00",
-          "lastScheduleDate": "2026-12-11",
+          "lastSeenAt": "2026-12-12T20:20:35+08:00",
+          "lastScheduleDate": "2026-12-12",
           "pricesIdr": [
-            30000
+            40000
           ],
           "hasUnknownPrice": false,
           "offers": [
             {
-              "price": 30000,
+              "price": 40000,
               "times": [
-                "20:00"
+                "12:40"
               ]
             }
           ],
@@ -16545,8 +16539,8 @@
       ],
       "currentlyListed": true,
       "missingSince": null,
-      "lastSeenAt": "2026-12-11T20:01:05+08:00",
-      "lastScheduleDate": "2026-12-11",
+      "lastSeenAt": "2026-12-12T20:20:35+08:00",
+      "lastScheduleDate": "2026-12-12",
       "details": {
         "runtimeMinutes": 116,
         "ageRating": "Dewasa 17+",
@@ -16558,7 +16552,7 @@
         "language": null,
         "subtitles": null
       },
-      "detailsObservedAt": "2026-12-11T20:00:53+08:00",
+      "detailsObservedAt": "2026-12-12T20:19:23+08:00",
       "latestCounts": {
         "cinemaCount": 1,
         "formatListingCount": 1,
@@ -17199,15 +17193,15 @@
           "firstScheduleDate": "2026-11-28",
           "currentlyListed": true,
           "missingSince": null,
-          "lastSeenAt": "2026-12-11T20:01:05+08:00",
-          "lastScheduleDate": "2026-12-11",
+          "lastSeenAt": "2026-12-12T20:20:35+08:00",
+          "lastScheduleDate": "2026-12-12",
           "pricesIdr": [
-            50000
+            60000
           ],
           "hasUnknownPrice": false,
           "offers": [
             {
-              "price": 50000,
+              "price": 60000,
               "times": [
                 "12:30",
                 "14:30"
@@ -17384,8 +17378,8 @@
       ],
       "currentlyListed": true,
       "missingSince": null,
-      "lastSeenAt": "2026-12-11T20:01:05+08:00",
-      "lastScheduleDate": "2026-12-11",
+      "lastSeenAt": "2026-12-12T20:20:35+08:00",
+      "lastScheduleDate": "2026-12-12",
       "details": {
         "runtimeMinutes": 105,
         "ageRating": "Remaja",
@@ -17397,7 +17391,7 @@
         "language": null,
         "subtitles": null
       },
-      "detailsObservedAt": "2026-12-11T20:00:45+08:00",
+      "detailsObservedAt": "2026-12-12T20:19:16+08:00",
       "latestCounts": {
         "cinemaCount": 1,
         "formatListingCount": 1,
@@ -18172,8 +18166,8 @@
           "format": "Regular 2D",
           "firstSeenAt": "2026-11-27T13:02:18+08:00",
           "firstScheduleDate": "2026-11-27",
-          "currentlyListed": true,
-          "missingSince": null,
+          "currentlyListed": false,
+          "missingSince": "2026-12-12T20:20:35+08:00",
           "lastSeenAt": "2026-12-11T20:01:05+08:00",
           "lastScheduleDate": "2026-12-11",
           "pricesIdr": [
@@ -18311,24 +18305,47 @@
           "format": "Reguler 2D",
           "firstSeenAt": "2026-11-27T13:02:18+08:00",
           "firstScheduleDate": "2026-11-27",
-          "currentlyListed": false,
-          "missingSince": "2026-12-09T15:40:33+08:00",
-          "lastSeenAt": "2026-12-08T16:11:46+08:00",
-          "lastScheduleDate": "2026-12-08",
+          "currentlyListed": true,
+          "missingSince": null,
+          "lastSeenAt": "2026-12-12T20:20:35+08:00",
+          "lastScheduleDate": "2026-12-12",
           "pricesIdr": [
-            35000
+            50000
           ],
           "hasUnknownPrice": false,
           "offers": [
             {
-              "price": 35000,
+              "price": 50000,
               "times": [
                 "12:00",
-                "14:05"
+                "17:50"
               ]
             }
           ],
           "showtimeCount": 2
+        },
+        {
+          "cinemaId": "icon-bali-xxi",
+          "format": "Premiere 2D",
+          "firstSeenAt": "2026-12-12T20:20:35+08:00",
+          "firstScheduleDate": "2026-12-12",
+          "currentlyListed": true,
+          "missingSince": null,
+          "lastSeenAt": "2026-12-12T20:20:35+08:00",
+          "lastScheduleDate": "2026-12-12",
+          "pricesIdr": [
+            200000
+          ],
+          "hasUnknownPrice": false,
+          "offers": [
+            {
+              "price": 200000,
+              "times": [
+                "12:25"
+              ]
+            }
+          ],
+          "showtimeCount": 1
         },
         {
           "cinemaId": "level-21-xxi",
@@ -18454,8 +18471,8 @@
       ],
       "currentlyListed": true,
       "missingSince": null,
-      "lastSeenAt": "2026-12-11T20:01:05+08:00",
-      "lastScheduleDate": "2026-12-11",
+      "lastSeenAt": "2026-12-12T20:20:35+08:00",
+      "lastScheduleDate": "2026-12-12",
       "details": {
         "runtimeMinutes": 109,
         "ageRating": "Semua Umur",
@@ -18470,11 +18487,11 @@
         "language": null,
         "subtitles": null
       },
-      "detailsObservedAt": "2026-12-11T20:00:48+08:00",
+      "detailsObservedAt": "2026-12-12T20:19:21+08:00",
       "latestCounts": {
-        "cinemaCount": 1,
-        "formatListingCount": 1,
-        "showtimeCount": 1
+        "cinemaCount": 2,
+        "formatListingCount": 2,
+        "showtimeCount": 3
       }
     },
     "2026/you-like-a-star": {
@@ -18588,8 +18605,8 @@
           "firstScheduleDate": "2026-12-04",
           "currentlyListed": true,
           "missingSince": null,
-          "lastSeenAt": "2026-12-11T20:01:05+08:00",
-          "lastScheduleDate": "2026-12-11",
+          "lastSeenAt": "2026-12-12T20:20:35+08:00",
+          "lastScheduleDate": "2026-12-12",
           "pricesIdr": [
             25000
           ],
@@ -18638,27 +18655,30 @@
           "firstScheduleDate": "2026-12-04",
           "currentlyListed": true,
           "missingSince": null,
-          "lastSeenAt": "2026-12-11T20:01:05+08:00",
-          "lastScheduleDate": "2026-12-11",
+          "lastSeenAt": "2026-12-12T20:20:35+08:00",
+          "lastScheduleDate": "2026-12-12",
           "pricesIdr": [
-            30000
+            40000
           ],
           "hasUnknownPrice": false,
           "offers": [
             {
-              "price": 30000,
+              "price": 40000,
               "times": [
-                "18:05"
+                "15:00",
+                "16:55",
+                "18:50",
+                "20:45"
               ]
             }
           ],
-          "showtimeCount": 1
+          "showtimeCount": 4
         }
       ],
       "currentlyListed": true,
       "missingSince": null,
-      "lastSeenAt": "2026-12-11T20:01:05+08:00",
-      "lastScheduleDate": "2026-12-11",
+      "lastSeenAt": "2026-12-12T20:20:35+08:00",
+      "lastScheduleDate": "2026-12-12",
       "details": {
         "runtimeMinutes": 90,
         "ageRating": "Dewasa 17+",
@@ -18671,11 +18691,11 @@
         "language": null,
         "subtitles": null
       },
-      "detailsObservedAt": "2026-12-11T20:00:52+08:00",
+      "detailsObservedAt": "2026-12-12T20:19:21+08:00",
       "latestCounts": {
         "cinemaCount": 2,
         "formatListingCount": 2,
-        "showtimeCount": 5
+        "showtimeCount": 8
       }
     },
     "2026/3726-mdpl": {
@@ -18716,25 +18736,23 @@
           "firstScheduleDate": "2026-12-04",
           "currentlyListed": true,
           "missingSince": null,
-          "lastSeenAt": "2026-12-11T20:01:05+08:00",
-          "lastScheduleDate": "2026-12-11",
+          "lastSeenAt": "2026-12-12T20:20:35+08:00",
+          "lastScheduleDate": "2026-12-12",
           "pricesIdr": [
-            30000
+            42000
           ],
           "hasUnknownPrice": false,
           "offers": [
             {
-              "price": 30000,
+              "price": 42000,
               "times": [
-                "12:45",
-                "14:50",
                 "16:55",
                 "19:00",
                 "21:05"
               ]
             }
           ],
-          "showtimeCount": 5
+          "showtimeCount": 3
         },
         {
           "cinemaId": "cinemaxx-lippo-mall-kuta",
@@ -18767,20 +18785,18 @@
           "firstScheduleDate": "2026-12-04",
           "currentlyListed": true,
           "missingSince": null,
-          "lastSeenAt": "2026-12-11T20:01:05+08:00",
-          "lastScheduleDate": "2026-12-11",
+          "lastSeenAt": "2026-12-12T20:20:35+08:00",
+          "lastScheduleDate": "2026-12-12",
           "pricesIdr": [
-            47000
+            55000
           ],
           "hasUnknownPrice": false,
           "offers": [
             {
-              "price": 47000,
+              "price": 55000,
               "times": [
-                "11:00",
-                "11:45",
-                "13:15",
                 "15:20",
+                "15:55",
                 "17:25",
                 "18:00",
                 "19:30",
@@ -18788,7 +18804,7 @@
               ]
             }
           ],
-          "showtimeCount": 8
+          "showtimeCount": 6
         },
         {
           "cinemaId": "cinemaxx-sidewalk-jimbaran",
@@ -18797,25 +18813,23 @@
           "firstScheduleDate": "2026-12-04",
           "currentlyListed": true,
           "missingSince": null,
-          "lastSeenAt": "2026-12-11T20:01:05+08:00",
-          "lastScheduleDate": "2026-12-11",
+          "lastSeenAt": "2026-12-12T20:20:35+08:00",
+          "lastScheduleDate": "2026-12-12",
           "pricesIdr": [
-            50000
+            60000
           ],
           "hasUnknownPrice": false,
           "offers": [
             {
-              "price": 50000,
+              "price": 60000,
               "times": [
-                "12:15",
-                "14:20",
                 "16:25",
                 "18:30",
                 "20:35"
               ]
             }
           ],
-          "showtimeCount": 5
+          "showtimeCount": 3
         },
         {
           "cinemaId": "denpasar-cineplex",
@@ -18824,8 +18838,8 @@
           "firstScheduleDate": "2026-12-04",
           "currentlyListed": true,
           "missingSince": null,
-          "lastSeenAt": "2026-12-11T20:01:05+08:00",
-          "lastScheduleDate": "2026-12-11",
+          "lastSeenAt": "2026-12-12T20:20:35+08:00",
+          "lastScheduleDate": "2026-12-12",
           "pricesIdr": [
             25000
           ],
@@ -18854,15 +18868,15 @@
           "firstScheduleDate": "2026-12-04",
           "currentlyListed": true,
           "missingSince": null,
-          "lastSeenAt": "2026-12-11T20:01:05+08:00",
-          "lastScheduleDate": "2026-12-11",
+          "lastSeenAt": "2026-12-12T20:20:35+08:00",
+          "lastScheduleDate": "2026-12-12",
           "pricesIdr": [
-            40000
+            50000
           ],
           "hasUnknownPrice": false,
           "offers": [
             {
-              "price": 40000,
+              "price": 50000,
               "times": [
                 "12:50",
                 "13:20",
@@ -18886,15 +18900,15 @@
           "firstScheduleDate": "2026-12-04",
           "currentlyListed": true,
           "missingSince": null,
-          "lastSeenAt": "2026-12-11T20:01:05+08:00",
-          "lastScheduleDate": "2026-12-11",
+          "lastSeenAt": "2026-12-12T20:20:35+08:00",
+          "lastScheduleDate": "2026-12-12",
           "pricesIdr": [
-            55000
+            65000
           ],
           "hasUnknownPrice": false,
           "offers": [
             {
-              "price": 55000,
+              "price": 65000,
               "times": [
                 "13:05",
                 "15:00",
@@ -18913,15 +18927,15 @@
           "firstScheduleDate": "2026-12-04",
           "currentlyListed": true,
           "missingSince": null,
-          "lastSeenAt": "2026-12-11T20:01:05+08:00",
-          "lastScheduleDate": "2026-12-11",
+          "lastSeenAt": "2026-12-12T20:20:35+08:00",
+          "lastScheduleDate": "2026-12-12",
           "pricesIdr": [
-            60000
+            70000
           ],
           "hasUnknownPrice": false,
           "offers": [
             {
-              "price": 60000,
+              "price": 70000,
               "times": [
                 "12:35",
                 "14:30",
@@ -18940,8 +18954,8 @@
           "firstScheduleDate": "2026-12-04",
           "currentlyListed": true,
           "missingSince": null,
-          "lastSeenAt": "2026-12-11T20:01:05+08:00",
-          "lastScheduleDate": "2026-12-11",
+          "lastSeenAt": "2026-12-12T20:20:35+08:00",
+          "lastScheduleDate": "2026-12-12",
           "pricesIdr": [
             25000
           ],
@@ -18950,9 +18964,6 @@
             {
               "price": 25000,
               "times": [
-                "12:15",
-                "13:15",
-                "14:20",
                 "15:20",
                 "16:25",
                 "17:25",
@@ -18963,7 +18974,7 @@
               ]
             }
           ],
-          "showtimeCount": 10
+          "showtimeCount": 7
         },
         {
           "cinemaId": "living-world-denpasar-xxi",
@@ -18999,15 +19010,15 @@
           "firstScheduleDate": "2026-12-04",
           "currentlyListed": true,
           "missingSince": null,
-          "lastSeenAt": "2026-12-11T20:01:05+08:00",
-          "lastScheduleDate": "2026-12-11",
+          "lastSeenAt": "2026-12-12T20:20:35+08:00",
+          "lastScheduleDate": "2026-12-12",
           "pricesIdr": [
-            65000
+            75000
           ],
           "hasUnknownPrice": false,
           "offers": [
             {
-              "price": 65000,
+              "price": 75000,
               "times": [
                 "12:00",
                 "12:30",
@@ -19036,23 +19047,20 @@
           "firstScheduleDate": "2026-12-04",
           "currentlyListed": true,
           "missingSince": null,
-          "lastSeenAt": "2026-12-11T20:01:05+08:00",
-          "lastScheduleDate": "2026-12-11",
+          "lastSeenAt": "2026-12-12T20:20:35+08:00",
+          "lastScheduleDate": "2026-12-12",
           "pricesIdr": [
-            30000
+            40000
           ],
           "hasUnknownPrice": false,
           "offers": [
             {
-              "price": 30000,
+              "price": 40000,
               "times": [
-                "12:20",
                 "12:50",
                 "13:20",
-                "14:15",
                 "14:45",
                 "15:15",
-                "16:10",
                 "16:40",
                 "17:10",
                 "18:35",
@@ -19062,7 +19070,7 @@
               ]
             }
           ],
-          "showtimeCount": 13
+          "showtimeCount": 10
         },
         {
           "cinemaId": "tsm-xxi",
@@ -19095,15 +19103,15 @@
           "firstScheduleDate": "2026-12-04",
           "currentlyListed": true,
           "missingSince": null,
-          "lastSeenAt": "2026-12-11T20:01:05+08:00",
-          "lastScheduleDate": "2026-12-11",
+          "lastSeenAt": "2026-12-12T20:20:35+08:00",
+          "lastScheduleDate": "2026-12-12",
           "pricesIdr": [
-            55000
+            65000
           ],
           "hasUnknownPrice": false,
           "offers": [
             {
-              "price": 55000,
+              "price": 65000,
               "times": [
                 "12:50",
                 "14:45",
@@ -19118,8 +19126,8 @@
       ],
       "currentlyListed": true,
       "missingSince": null,
-      "lastSeenAt": "2026-12-11T20:01:05+08:00",
-      "lastScheduleDate": "2026-12-11",
+      "lastSeenAt": "2026-12-12T20:20:35+08:00",
+      "lastScheduleDate": "2026-12-12",
       "details": {
         "runtimeMinutes": 94,
         "ageRating": "Remaja",
@@ -19132,11 +19140,11 @@
         "language": null,
         "subtitles": null
       },
-      "detailsObservedAt": "2026-12-11T20:00:47+08:00",
+      "detailsObservedAt": "2026-12-12T20:19:17+08:00",
       "latestCounts": {
         "cinemaCount": 11,
         "formatListingCount": 11,
-        "showtimeCount": 89
+        "showtimeCount": 77
       }
     },
     "2026/baby-shark-christmas-special-the-santa-contest": {
@@ -19245,6 +19253,30 @@
       "listings": [
         {
           "cinemaId": "beachwalk-xxi",
+          "format": "Premiere 2D",
+          "firstSeenAt": "2026-12-12T20:20:35+08:00",
+          "firstScheduleDate": "2026-12-12",
+          "currentlyListed": true,
+          "missingSince": null,
+          "lastSeenAt": "2026-12-12T20:20:35+08:00",
+          "lastScheduleDate": "2026-12-12",
+          "pricesIdr": [
+            200000
+          ],
+          "hasUnknownPrice": false,
+          "offers": [
+            {
+              "price": 200000,
+              "times": [
+                "12:30",
+                "18:00"
+              ]
+            }
+          ],
+          "showtimeCount": 2
+        },
+        {
+          "cinemaId": "beachwalk-xxi",
           "format": "Reguler 2D",
           "firstSeenAt": "2026-12-08T16:11:46+08:00",
           "firstScheduleDate": "2026-12-08",
@@ -19294,8 +19326,8 @@
           "format": "VIP 2D",
           "firstSeenAt": "2026-12-05T12:20:50+08:00",
           "firstScheduleDate": "2026-12-05",
-          "currentlyListed": true,
-          "missingSince": null,
+          "currentlyListed": false,
+          "missingSince": "2026-12-12T20:20:35+08:00",
           "lastSeenAt": "2026-12-11T20:01:05+08:00",
           "lastScheduleDate": "2026-12-11",
           "pricesIdr": [
@@ -19343,15 +19375,15 @@
           "firstScheduleDate": "2026-12-04",
           "currentlyListed": true,
           "missingSince": null,
-          "lastSeenAt": "2026-12-11T20:01:05+08:00",
-          "lastScheduleDate": "2026-12-11",
+          "lastSeenAt": "2026-12-12T20:20:35+08:00",
+          "lastScheduleDate": "2026-12-12",
           "pricesIdr": [
-            55000
+            65000
           ],
           "hasUnknownPrice": false,
           "offers": [
             {
-              "price": 55000,
+              "price": 65000,
               "times": [
                 "12:15",
                 "17:45"
@@ -19415,31 +19447,29 @@
           "firstScheduleDate": "2026-12-07",
           "currentlyListed": true,
           "missingSince": null,
-          "lastSeenAt": "2026-12-11T20:01:05+08:00",
-          "lastScheduleDate": "2026-12-11",
+          "lastSeenAt": "2026-12-12T20:20:35+08:00",
+          "lastScheduleDate": "2026-12-12",
           "pricesIdr": [
-            55000
+            65000
           ],
           "hasUnknownPrice": false,
           "offers": [
             {
-              "price": 55000,
+              "price": 65000,
               "times": [
-                "13:00",
-                "14:45",
-                "16:30",
-                "18:15",
-                "20:00"
+                "14:50",
+                "18:25",
+                "20:10"
               ]
             }
           ],
-          "showtimeCount": 5
+          "showtimeCount": 3
         }
       ],
       "currentlyListed": true,
       "missingSince": null,
-      "lastSeenAt": "2026-12-11T20:01:05+08:00",
-      "lastScheduleDate": "2026-12-11",
+      "lastSeenAt": "2026-12-12T20:20:35+08:00",
+      "lastScheduleDate": "2026-12-12",
       "details": {
         "runtimeMinutes": 90,
         "ageRating": "Remaja",
@@ -19452,11 +19482,11 @@
         "language": null,
         "subtitles": null
       },
-      "detailsObservedAt": "2026-12-11T20:00:47+08:00",
+      "detailsObservedAt": "2026-12-12T20:19:14+08:00",
       "latestCounts": {
         "cinemaCount": 3,
         "formatListingCount": 3,
-        "showtimeCount": 8
+        "showtimeCount": 7
       }
     },
     "2026/meja-tanpa-laci": {
@@ -19618,8 +19648,8 @@
           "format": "VIP 2D",
           "firstSeenAt": "2026-12-07T12:15:42+08:00",
           "firstScheduleDate": "2026-12-07",
-          "currentlyListed": true,
-          "missingSince": null,
+          "currentlyListed": false,
+          "missingSince": "2026-12-12T20:20:35+08:00",
           "lastSeenAt": "2026-12-11T20:01:05+08:00",
           "lastScheduleDate": "2026-12-11",
           "pricesIdr": [
@@ -19683,8 +19713,8 @@
           "showtimeCount": 1
         }
       ],
-      "currentlyListed": true,
-      "missingSince": null,
+      "currentlyListed": false,
+      "missingSince": "2026-12-12T20:20:35+08:00",
       "lastSeenAt": "2026-12-11T20:01:05+08:00",
       "lastScheduleDate": "2026-12-11",
       "details": {
@@ -19700,9 +19730,9 @@
       },
       "detailsObservedAt": "2026-12-11T20:00:48+08:00",
       "latestCounts": {
-        "cinemaCount": 1,
-        "formatListingCount": 1,
-        "showtimeCount": 1
+        "cinemaCount": 0,
+        "formatListingCount": 0,
+        "showtimeCount": 0
       }
     },
     "2026/wicker": {
@@ -19871,17 +19901,17 @@
           "firstScheduleDate": "2026-12-04",
           "currentlyListed": true,
           "missingSince": null,
-          "lastSeenAt": "2026-12-11T20:01:05+08:00",
-          "lastScheduleDate": "2026-12-11",
+          "lastSeenAt": "2026-12-12T20:20:35+08:00",
+          "lastScheduleDate": "2026-12-12",
           "pricesIdr": [
-            30000
+            42000
           ],
           "hasUnknownPrice": false,
           "offers": [
             {
-              "price": 30000,
+              "price": 42000,
               "times": [
-                "15:25"
+                "17:40"
               ]
             }
           ],
@@ -19919,17 +19949,17 @@
           "firstScheduleDate": "2026-12-04",
           "currentlyListed": true,
           "missingSince": null,
-          "lastSeenAt": "2026-12-11T20:01:05+08:00",
-          "lastScheduleDate": "2026-12-11",
+          "lastSeenAt": "2026-12-12T20:20:35+08:00",
+          "lastScheduleDate": "2026-12-12",
           "pricesIdr": [
-            47000
+            55000
           ],
           "hasUnknownPrice": false,
           "offers": [
             {
-              "price": 47000,
+              "price": 55000,
               "times": [
-                "20:00"
+                "20:10"
               ]
             }
           ],
@@ -19940,8 +19970,8 @@
           "format": "Regular 2D",
           "firstSeenAt": "2026-12-04T19:32:33+08:00",
           "firstScheduleDate": "2026-12-04",
-          "currentlyListed": true,
-          "missingSince": null,
+          "currentlyListed": false,
+          "missingSince": "2026-12-12T20:20:35+08:00",
           "lastSeenAt": "2026-12-11T20:01:05+08:00",
           "lastScheduleDate": "2026-12-11",
           "pricesIdr": [
@@ -20011,21 +20041,22 @@
           "firstScheduleDate": "2026-12-04",
           "currentlyListed": true,
           "missingSince": null,
-          "lastSeenAt": "2026-12-11T20:01:05+08:00",
-          "lastScheduleDate": "2026-12-11",
+          "lastSeenAt": "2026-12-12T20:20:35+08:00",
+          "lastScheduleDate": "2026-12-12",
           "pricesIdr": [
-            60000
+            70000
           ],
           "hasUnknownPrice": false,
           "offers": [
             {
-              "price": 60000,
+              "price": 70000,
               "times": [
-                "13:25"
+                "14:45",
+                "19:00"
               ]
             }
           ],
-          "showtimeCount": 1
+          "showtimeCount": 2
         },
         {
           "cinemaId": "lippo-plaza-sunset",
@@ -20034,8 +20065,8 @@
           "firstScheduleDate": "2026-12-04",
           "currentlyListed": true,
           "missingSince": null,
-          "lastSeenAt": "2026-12-11T20:01:05+08:00",
-          "lastScheduleDate": "2026-12-11",
+          "lastSeenAt": "2026-12-12T20:20:35+08:00",
+          "lastScheduleDate": "2026-12-12",
           "pricesIdr": [
             25000
           ],
@@ -20044,12 +20075,11 @@
             {
               "price": 25000,
               "times": [
-                "12:45",
-                "17:40"
+                "15:45"
               ]
             }
           ],
-          "showtimeCount": 2
+          "showtimeCount": 1
         },
         {
           "cinemaId": "living-world-denpasar-xxi",
@@ -20126,8 +20156,8 @@
       ],
       "currentlyListed": true,
       "missingSince": null,
-      "lastSeenAt": "2026-12-11T20:01:05+08:00",
-      "lastScheduleDate": "2026-12-11",
+      "lastSeenAt": "2026-12-12T20:20:35+08:00",
+      "lastScheduleDate": "2026-12-12",
       "details": {
         "runtimeMinutes": 109,
         "ageRating": "Remaja",
@@ -20138,11 +20168,11 @@
         "language": null,
         "subtitles": null
       },
-      "detailsObservedAt": "2026-12-11T20:00:50+08:00",
+      "detailsObservedAt": "2026-12-12T20:19:19+08:00",
       "latestCounts": {
-        "cinemaCount": 5,
-        "formatListingCount": 5,
-        "showtimeCount": 6
+        "cinemaCount": 4,
+        "formatListingCount": 4,
+        "showtimeCount": 5
       }
     },
     "2026/dune-part-two-reissue": {
@@ -20158,15 +20188,15 @@
           "firstScheduleDate": "2026-12-09",
           "currentlyListed": true,
           "missingSince": null,
-          "lastSeenAt": "2026-12-11T20:01:05+08:00",
-          "lastScheduleDate": "2026-12-11",
+          "lastSeenAt": "2026-12-12T20:20:35+08:00",
+          "lastScheduleDate": "2026-12-12",
           "pricesIdr": [
-            65000
+            75000
           ],
           "hasUnknownPrice": false,
           "offers": [
             {
-              "price": 65000,
+              "price": 75000,
               "times": [
                 "13:15",
                 "16:30",
@@ -20179,8 +20209,8 @@
       ],
       "currentlyListed": true,
       "missingSince": null,
-      "lastSeenAt": "2026-12-11T20:01:05+08:00",
-      "lastScheduleDate": "2026-12-11",
+      "lastSeenAt": "2026-12-12T20:20:35+08:00",
+      "lastScheduleDate": "2026-12-12",
       "details": {
         "runtimeMinutes": 166,
         "ageRating": "Remaja",
@@ -20191,7 +20221,7 @@
         "language": null,
         "subtitles": null
       },
-      "detailsObservedAt": "2026-12-11T20:00:53+08:00",
+      "detailsObservedAt": "2026-12-12T20:19:23+08:00",
       "latestCounts": {
         "cinemaCount": 1,
         "formatListingCount": 1,
@@ -20211,15 +20241,15 @@
           "firstScheduleDate": "2026-12-09",
           "currentlyListed": true,
           "missingSince": null,
-          "lastSeenAt": "2026-12-11T20:01:05+08:00",
-          "lastScheduleDate": "2026-12-11",
+          "lastSeenAt": "2026-12-12T20:20:35+08:00",
+          "lastScheduleDate": "2026-12-12",
           "pricesIdr": [
-            30000
+            42000
           ],
           "hasUnknownPrice": false,
           "offers": [
             {
-              "price": 30000,
+              "price": 42000,
               "times": [
                 "19:45"
               ]
@@ -20230,8 +20260,8 @@
       ],
       "currentlyListed": true,
       "missingSince": null,
-      "lastSeenAt": "2026-12-11T20:01:05+08:00",
-      "lastScheduleDate": "2026-12-11",
+      "lastSeenAt": "2026-12-12T20:20:35+08:00",
+      "lastScheduleDate": "2026-12-12",
       "details": {
         "runtimeMinutes": 84,
         "ageRating": "Remaja",
@@ -20242,7 +20272,7 @@
         "language": null,
         "subtitles": null
       },
-      "detailsObservedAt": "2026-12-11T20:00:46+08:00",
+      "detailsObservedAt": "2026-12-12T20:19:17+08:00",
       "latestCounts": {
         "cinemaCount": 1,
         "formatListingCount": 1,
@@ -20260,8 +20290,8 @@
           "format": "Regular 2D",
           "firstSeenAt": "2026-12-09T15:40:33+08:00",
           "firstScheduleDate": "2026-12-09",
-          "currentlyListed": true,
-          "missingSince": null,
+          "currentlyListed": false,
+          "missingSince": "2026-12-12T20:20:35+08:00",
           "lastSeenAt": "2026-12-11T20:01:05+08:00",
           "lastScheduleDate": "2026-12-11",
           "pricesIdr": [
@@ -20279,8 +20309,8 @@
           "showtimeCount": 1
         }
       ],
-      "currentlyListed": true,
-      "missingSince": null,
+      "currentlyListed": false,
+      "missingSince": "2026-12-12T20:20:35+08:00",
       "lastSeenAt": "2026-12-11T20:01:05+08:00",
       "lastScheduleDate": "2026-12-11",
       "details": {
@@ -20297,9 +20327,9 @@
       },
       "detailsObservedAt": "2026-12-11T20:00:51+08:00",
       "latestCounts": {
-        "cinemaCount": 1,
-        "formatListingCount": 1,
-        "showtimeCount": 1
+        "cinemaCount": 0,
+        "formatListingCount": 0,
+        "showtimeCount": 0
       }
     },
     "2026/once-upon-a-time-in-the-middle-east": {
@@ -20315,15 +20345,15 @@
           "firstScheduleDate": "2026-12-10",
           "currentlyListed": true,
           "missingSince": null,
-          "lastSeenAt": "2026-12-11T20:01:05+08:00",
-          "lastScheduleDate": "2026-12-11",
+          "lastSeenAt": "2026-12-12T20:20:35+08:00",
+          "lastScheduleDate": "2026-12-12",
           "pricesIdr": [
-            50000
+            60000
           ],
           "hasUnknownPrice": false,
           "offers": [
             {
-              "price": 50000,
+              "price": 60000,
               "times": [
                 "15:15",
                 "20:45"
@@ -20339,8 +20369,8 @@
           "firstScheduleDate": "2026-12-09",
           "currentlyListed": true,
           "missingSince": null,
-          "lastSeenAt": "2026-12-11T20:01:05+08:00",
-          "lastScheduleDate": "2026-12-11",
+          "lastSeenAt": "2026-12-12T20:20:35+08:00",
+          "lastScheduleDate": "2026-12-12",
           "pricesIdr": [
             25000
           ],
@@ -20362,30 +20392,29 @@
           "firstScheduleDate": "2026-12-09",
           "currentlyListed": true,
           "missingSince": null,
-          "lastSeenAt": "2026-12-11T20:01:05+08:00",
-          "lastScheduleDate": "2026-12-11",
+          "lastSeenAt": "2026-12-12T20:20:35+08:00",
+          "lastScheduleDate": "2026-12-12",
           "pricesIdr": [
-            55000
+            65000
           ],
           "hasUnknownPrice": false,
           "offers": [
             {
-              "price": 55000,
+              "price": 65000,
               "times": [
-                "12:25",
-                "15:00",
-                "17:35",
-                "20:10"
+                "14:55",
+                "17:30",
+                "20:05"
               ]
             }
           ],
-          "showtimeCount": 4
+          "showtimeCount": 3
         }
       ],
       "currentlyListed": true,
       "missingSince": null,
-      "lastSeenAt": "2026-12-11T20:01:05+08:00",
-      "lastScheduleDate": "2026-12-11",
+      "lastSeenAt": "2026-12-12T20:20:35+08:00",
+      "lastScheduleDate": "2026-12-12",
       "details": {
         "runtimeMinutes": 141,
         "ageRating": "Dewasa 17+",
@@ -20397,11 +20426,11 @@
         "language": null,
         "subtitles": null
       },
-      "detailsObservedAt": "2026-12-11T20:00:44+08:00",
+      "detailsObservedAt": "2026-12-12T20:19:16+08:00",
       "latestCounts": {
         "cinemaCount": 3,
         "formatListingCount": 3,
-        "showtimeCount": 7
+        "showtimeCount": 6
       }
     },
     "2026/rascal-does-not-dream-of-a-dear-friend": {
@@ -20417,28 +20446,27 @@
           "firstScheduleDate": "2026-12-09",
           "currentlyListed": true,
           "missingSince": null,
-          "lastSeenAt": "2026-12-11T20:01:05+08:00",
-          "lastScheduleDate": "2026-12-11",
+          "lastSeenAt": "2026-12-12T20:20:35+08:00",
+          "lastScheduleDate": "2026-12-12",
           "pricesIdr": [
-            30000
+            42000
           ],
           "hasUnknownPrice": false,
           "offers": [
             {
-              "price": 30000,
+              "price": 42000,
               "times": [
-                "12:25",
                 "17:15"
               ]
             }
           ],
-          "showtimeCount": 2
+          "showtimeCount": 1
         }
       ],
       "currentlyListed": true,
       "missingSince": null,
-      "lastSeenAt": "2026-12-11T20:01:05+08:00",
-      "lastScheduleDate": "2026-12-11",
+      "lastSeenAt": "2026-12-12T20:20:35+08:00",
+      "lastScheduleDate": "2026-12-12",
       "details": {
         "runtimeMinutes": 118,
         "ageRating": "Remaja",
@@ -20451,11 +20479,11 @@
         "language": null,
         "subtitles": null
       },
-      "detailsObservedAt": "2026-12-11T20:00:47+08:00",
+      "detailsObservedAt": "2026-12-12T20:19:17+08:00",
       "latestCounts": {
         "cinemaCount": 1,
         "formatListingCount": 1,
-        "showtimeCount": 2
+        "showtimeCount": 1
       }
     },
     "2026/zero-ad-the-birth-of-christ": {
@@ -20471,15 +20499,15 @@
           "firstScheduleDate": "2026-12-09",
           "currentlyListed": true,
           "missingSince": null,
-          "lastSeenAt": "2026-12-11T20:01:05+08:00",
-          "lastScheduleDate": "2026-12-11",
+          "lastSeenAt": "2026-12-12T20:20:35+08:00",
+          "lastScheduleDate": "2026-12-12",
           "pricesIdr": [
-            50000
+            60000
           ],
           "hasUnknownPrice": false,
           "offers": [
             {
-              "price": 50000,
+              "price": 60000,
               "times": [
                 "16:30",
                 "18:40",
@@ -20496,15 +20524,15 @@
           "firstScheduleDate": "2026-12-09",
           "currentlyListed": true,
           "missingSince": null,
-          "lastSeenAt": "2026-12-11T20:01:05+08:00",
-          "lastScheduleDate": "2026-12-11",
+          "lastSeenAt": "2026-12-12T20:20:35+08:00",
+          "lastScheduleDate": "2026-12-12",
           "pricesIdr": [
-            30000
+            42000
           ],
           "hasUnknownPrice": false,
           "offers": [
             {
-              "price": 30000,
+              "price": 42000,
               "times": [
                 "20:00"
               ]
@@ -20519,24 +20547,23 @@
           "firstScheduleDate": "2026-12-09",
           "currentlyListed": true,
           "missingSince": null,
-          "lastSeenAt": "2026-12-11T20:01:05+08:00",
-          "lastScheduleDate": "2026-12-11",
+          "lastSeenAt": "2026-12-12T20:20:35+08:00",
+          "lastScheduleDate": "2026-12-12",
           "pricesIdr": [
-            100000
+            150000
           ],
           "hasUnknownPrice": false,
           "offers": [
             {
-              "price": 100000,
+              "price": 150000,
               "times": [
-                "13:15",
                 "15:40",
                 "18:05",
                 "20:30"
               ]
             }
           ],
-          "showtimeCount": 4
+          "showtimeCount": 3
         },
         {
           "cinemaId": "cinemaxx-plaza-renon",
@@ -20545,17 +20572,17 @@
           "firstScheduleDate": "2026-12-09",
           "currentlyListed": true,
           "missingSince": null,
-          "lastSeenAt": "2026-12-11T20:01:05+08:00",
-          "lastScheduleDate": "2026-12-11",
+          "lastSeenAt": "2026-12-12T20:20:35+08:00",
+          "lastScheduleDate": "2026-12-12",
           "pricesIdr": [
-            47000
+            55000
           ],
           "hasUnknownPrice": false,
           "offers": [
             {
-              "price": 47000,
+              "price": 55000,
               "times": [
-                "17:20"
+                "17:30"
               ]
             }
           ],
@@ -20568,17 +20595,17 @@
           "firstScheduleDate": "2026-12-09",
           "currentlyListed": true,
           "missingSince": null,
-          "lastSeenAt": "2026-12-11T20:01:05+08:00",
-          "lastScheduleDate": "2026-12-11",
+          "lastSeenAt": "2026-12-12T20:20:35+08:00",
+          "lastScheduleDate": "2026-12-12",
           "pricesIdr": [
-            50000
+            60000
           ],
           "hasUnknownPrice": false,
           "offers": [
             {
-              "price": 50000,
+              "price": 60000,
               "times": [
-                "17:35"
+                "17:20"
               ]
             }
           ],
@@ -20591,8 +20618,8 @@
           "firstScheduleDate": "2026-12-09",
           "currentlyListed": true,
           "missingSince": null,
-          "lastSeenAt": "2026-12-11T20:01:05+08:00",
-          "lastScheduleDate": "2026-12-11",
+          "lastSeenAt": "2026-12-12T20:20:35+08:00",
+          "lastScheduleDate": "2026-12-12",
           "pricesIdr": [
             25000
           ],
@@ -20615,25 +20642,28 @@
           "firstScheduleDate": "2026-12-09",
           "currentlyListed": true,
           "missingSince": null,
-          "lastSeenAt": "2026-12-11T20:01:05+08:00",
-          "lastScheduleDate": "2026-12-11",
+          "lastSeenAt": "2026-12-12T20:20:35+08:00",
+          "lastScheduleDate": "2026-12-12",
           "pricesIdr": [
-            60000
+            70000
           ],
           "hasUnknownPrice": false,
           "offers": [
             {
-              "price": 60000,
+              "price": 70000,
               "times": [
                 "12:10",
+                "12:35",
                 "14:20",
                 "16:30",
+                "16:50",
                 "18:40",
-                "20:50"
+                "20:50",
+                "21:10"
               ]
             }
           ],
-          "showtimeCount": 5
+          "showtimeCount": 8
         },
         {
           "cinemaId": "lippo-plaza-sunset",
@@ -20642,8 +20672,8 @@
           "firstScheduleDate": "2026-12-09",
           "currentlyListed": true,
           "missingSince": null,
-          "lastSeenAt": "2026-12-11T20:01:05+08:00",
-          "lastScheduleDate": "2026-12-11",
+          "lastSeenAt": "2026-12-12T20:20:35+08:00",
+          "lastScheduleDate": "2026-12-12",
           "pricesIdr": [
             25000
           ],
@@ -20665,15 +20695,15 @@
           "firstScheduleDate": "2026-12-09",
           "currentlyListed": true,
           "missingSince": null,
-          "lastSeenAt": "2026-12-11T20:01:05+08:00",
-          "lastScheduleDate": "2026-12-11",
+          "lastSeenAt": "2026-12-12T20:20:35+08:00",
+          "lastScheduleDate": "2026-12-12",
           "pricesIdr": [
-            65000
+            75000
           ],
           "hasUnknownPrice": false,
           "offers": [
             {
-              "price": 65000,
+              "price": 75000,
               "times": [
                 "12:05",
                 "18:10"
@@ -20689,25 +20719,23 @@
           "firstScheduleDate": "2026-12-11",
           "currentlyListed": true,
           "missingSince": null,
-          "lastSeenAt": "2026-12-11T20:01:05+08:00",
-          "lastScheduleDate": "2026-12-11",
+          "lastSeenAt": "2026-12-12T20:20:35+08:00",
+          "lastScheduleDate": "2026-12-12",
           "pricesIdr": [
-            30000
+            40000
           ],
           "hasUnknownPrice": false,
           "offers": [
             {
-              "price": 30000,
+              "price": 40000,
               "times": [
-                "12:15",
-                "14:25",
-                "16:35",
-                "18:45",
-                "20:55"
+                "14:15",
+                "18:25",
+                "20:35"
               ]
             }
           ],
-          "showtimeCount": 5
+          "showtimeCount": 3
         },
         {
           "cinemaId": "tsm-xxi",
@@ -20716,31 +20744,29 @@
           "firstScheduleDate": "2026-12-09",
           "currentlyListed": true,
           "missingSince": null,
-          "lastSeenAt": "2026-12-11T20:01:05+08:00",
-          "lastScheduleDate": "2026-12-11",
+          "lastSeenAt": "2026-12-12T20:20:35+08:00",
+          "lastScheduleDate": "2026-12-12",
           "pricesIdr": [
-            55000
+            65000
           ],
           "hasUnknownPrice": false,
           "offers": [
             {
-              "price": 55000,
+              "price": 65000,
               "times": [
-                "12:15",
-                "14:25",
-                "16:35",
+                "14:35",
                 "18:45",
                 "20:55"
               ]
             }
           ],
-          "showtimeCount": 5
+          "showtimeCount": 3
         }
       ],
       "currentlyListed": true,
       "missingSince": null,
-      "lastSeenAt": "2026-12-11T20:01:05+08:00",
-      "lastScheduleDate": "2026-12-11",
+      "lastSeenAt": "2026-12-12T20:20:35+08:00",
+      "lastScheduleDate": "2026-12-12",
       "details": {
         "runtimeMinutes": 115,
         "ageRating": "Remaja",
@@ -20752,11 +20778,11 @@
         "language": null,
         "subtitles": null
       },
-      "detailsObservedAt": "2026-12-11T20:00:44+08:00",
+      "detailsObservedAt": "2026-12-12T20:19:14+08:00",
       "latestCounts": {
         "cinemaCount": 10,
         "formatListingCount": 11,
-        "showtimeCount": 30
+        "showtimeCount": 28
       }
     },
     "2026/12-mile-guiding-the-archipelago": {
@@ -20770,8 +20796,8 @@
           "format": "Reguler 2D",
           "firstSeenAt": "2026-12-10T19:16:37+08:00",
           "firstScheduleDate": "2026-12-10",
-          "currentlyListed": true,
-          "missingSince": null,
+          "currentlyListed": false,
+          "missingSince": "2026-12-12T20:20:35+08:00",
           "lastSeenAt": "2026-12-11T20:01:05+08:00",
           "lastScheduleDate": "2026-12-11",
           "pricesIdr": [
@@ -20790,8 +20816,8 @@
           "showtimeCount": 2
         }
       ],
-      "currentlyListed": true,
-      "missingSince": null,
+      "currentlyListed": false,
+      "missingSince": "2026-12-12T20:20:35+08:00",
       "lastSeenAt": "2026-12-11T20:01:05+08:00",
       "lastScheduleDate": "2026-12-11",
       "details": {
@@ -20807,9 +20833,9 @@
       },
       "detailsObservedAt": "2026-12-11T20:00:52+08:00",
       "latestCounts": {
-        "cinemaCount": 1,
-        "formatListingCount": 1,
-        "showtimeCount": 2
+        "cinemaCount": 0,
+        "formatListingCount": 0,
+        "showtimeCount": 0
       }
     },
     "2026/desember-jani": {
@@ -20825,22 +20851,21 @@
           "firstScheduleDate": "2026-12-10",
           "currentlyListed": true,
           "missingSince": null,
-          "lastSeenAt": "2026-12-11T20:01:05+08:00",
-          "lastScheduleDate": "2026-12-11",
+          "lastSeenAt": "2026-12-12T20:20:35+08:00",
+          "lastScheduleDate": "2026-12-12",
           "pricesIdr": [
-            30000
+            42000
           ],
           "hasUnknownPrice": false,
           "offers": [
             {
-              "price": 30000,
+              "price": 42000,
               "times": [
-                "13:10",
-                "17:45"
+                "15:25"
               ]
             }
           ],
-          "showtimeCount": 2
+          "showtimeCount": 1
         },
         {
           "cinemaId": "denpasar-cineplex",
@@ -20849,8 +20874,8 @@
           "firstScheduleDate": "2026-12-11",
           "currentlyListed": true,
           "missingSince": null,
-          "lastSeenAt": "2026-12-11T20:01:05+08:00",
-          "lastScheduleDate": "2026-12-11",
+          "lastSeenAt": "2026-12-12T20:20:35+08:00",
+          "lastScheduleDate": "2026-12-12",
           "pricesIdr": [
             25000
           ],
@@ -20872,8 +20897,8 @@
           "format": "Reguler 2D",
           "firstSeenAt": "2026-12-10T19:16:37+08:00",
           "firstScheduleDate": "2026-12-10",
-          "currentlyListed": true,
-          "missingSince": null,
+          "currentlyListed": false,
+          "missingSince": "2026-12-12T20:20:35+08:00",
           "lastSeenAt": "2026-12-11T20:01:05+08:00",
           "lastScheduleDate": "2026-12-11",
           "pricesIdr": [
@@ -20893,12 +20918,60 @@
             }
           ],
           "showtimeCount": 5
+        },
+        {
+          "cinemaId": "park-23-xxi",
+          "format": "Reguler 2D",
+          "firstSeenAt": "2026-12-12T20:20:35+08:00",
+          "firstScheduleDate": "2026-12-12",
+          "currentlyListed": true,
+          "missingSince": null,
+          "lastSeenAt": "2026-12-12T20:20:35+08:00",
+          "lastScheduleDate": "2026-12-12",
+          "pricesIdr": [
+            40000
+          ],
+          "hasUnknownPrice": false,
+          "offers": [
+            {
+              "price": 40000,
+              "times": [
+                "12:15",
+                "16:25"
+              ]
+            }
+          ],
+          "showtimeCount": 2
+        },
+        {
+          "cinemaId": "tsm-xxi",
+          "format": "Reguler 2D",
+          "firstSeenAt": "2026-12-12T20:20:35+08:00",
+          "firstScheduleDate": "2026-12-12",
+          "currentlyListed": true,
+          "missingSince": null,
+          "lastSeenAt": "2026-12-12T20:20:35+08:00",
+          "lastScheduleDate": "2026-12-12",
+          "pricesIdr": [
+            65000
+          ],
+          "hasUnknownPrice": false,
+          "offers": [
+            {
+              "price": 65000,
+              "times": [
+                "12:35",
+                "16:45"
+              ]
+            }
+          ],
+          "showtimeCount": 2
         }
       ],
       "currentlyListed": true,
       "missingSince": null,
-      "lastSeenAt": "2026-12-11T20:01:05+08:00",
-      "lastScheduleDate": "2026-12-11",
+      "lastSeenAt": "2026-12-12T20:20:35+08:00",
+      "lastScheduleDate": "2026-12-12",
       "details": {
         "runtimeMinutes": 101,
         "ageRating": "Semua Umur",
@@ -20910,11 +20983,11 @@
         "language": null,
         "subtitles": null
       },
-      "detailsObservedAt": "2026-12-11T20:00:48+08:00",
+      "detailsObservedAt": "2026-12-12T20:19:19+08:00",
       "latestCounts": {
-        "cinemaCount": 3,
-        "formatListingCount": 3,
-        "showtimeCount": 10
+        "cinemaCount": 4,
+        "formatListingCount": 4,
+        "showtimeCount": 8
       }
     },
     "2026/sara": {
@@ -20928,8 +21001,8 @@
           "format": "Regular 2D",
           "firstSeenAt": "2026-12-11T20:01:05+08:00",
           "firstScheduleDate": "2026-12-11",
-          "currentlyListed": true,
-          "missingSince": null,
+          "currentlyListed": false,
+          "missingSince": "2026-12-12T20:20:35+08:00",
           "lastSeenAt": "2026-12-11T20:01:05+08:00",
           "lastScheduleDate": "2026-12-11",
           "pricesIdr": [
@@ -20953,18 +21026,18 @@
           "firstScheduleDate": "2026-12-10",
           "currentlyListed": true,
           "missingSince": null,
-          "lastSeenAt": "2026-12-11T20:01:05+08:00",
-          "lastScheduleDate": "2026-12-11",
+          "lastSeenAt": "2026-12-12T20:20:35+08:00",
+          "lastScheduleDate": "2026-12-12",
           "pricesIdr": [
-            55000
+            65000
           ],
           "hasUnknownPrice": false,
           "offers": [
             {
-              "price": 55000,
+              "price": 65000,
               "times": [
-                "12:10",
-                "17:45"
+                "13:00",
+                "16:35"
               ]
             }
           ],
@@ -20973,8 +21046,8 @@
       ],
       "currentlyListed": true,
       "missingSince": null,
-      "lastSeenAt": "2026-12-11T20:01:05+08:00",
-      "lastScheduleDate": "2026-12-11",
+      "lastSeenAt": "2026-12-12T20:20:35+08:00",
+      "lastScheduleDate": "2026-12-12",
       "details": {
         "runtimeMinutes": 99,
         "ageRating": "Dewasa 17+",
@@ -20985,11 +21058,11 @@
         "language": null,
         "subtitles": null
       },
-      "detailsObservedAt": "2026-12-11T20:00:51+08:00",
+      "detailsObservedAt": "2026-12-12T20:19:23+08:00",
       "latestCounts": {
-        "cinemaCount": 2,
-        "formatListingCount": 2,
-        "showtimeCount": 3
+        "cinemaCount": 1,
+        "formatListingCount": 1,
+        "showtimeCount": 2
       }
     },
     "2026/maatrubhumi": {
@@ -21005,28 +21078,27 @@
           "firstScheduleDate": "2026-12-11",
           "currentlyListed": true,
           "missingSince": null,
-          "lastSeenAt": "2026-12-11T20:01:05+08:00",
-          "lastScheduleDate": "2026-12-11",
+          "lastSeenAt": "2026-12-12T20:20:35+08:00",
+          "lastScheduleDate": "2026-12-12",
           "pricesIdr": [
-            50000
+            60000
           ],
           "hasUnknownPrice": false,
           "offers": [
             {
-              "price": 50000,
+              "price": 60000,
               "times": [
-                "14:30",
-                "20:00"
+                "19:45"
               ]
             }
           ],
-          "showtimeCount": 2
+          "showtimeCount": 1
         }
       ],
       "currentlyListed": true,
       "missingSince": null,
-      "lastSeenAt": "2026-12-11T20:01:05+08:00",
-      "lastScheduleDate": "2026-12-11",
+      "lastSeenAt": "2026-12-12T20:20:35+08:00",
+      "lastScheduleDate": "2026-12-12",
       "details": {
         "runtimeMinutes": 155,
         "ageRating": "Dewasa 17+",
@@ -21034,15 +21106,15 @@
           "Action",
           "Drama"
         ],
-        "sourceReleaseDate": null,
+        "sourceReleaseDate": "2026-12-11",
         "language": null,
         "subtitles": null
       },
-      "detailsObservedAt": "2026-12-11T20:00:51+08:00",
+      "detailsObservedAt": "2026-12-12T20:19:21+08:00",
       "latestCounts": {
         "cinemaCount": 1,
         "formatListingCount": 1,
-        "showtimeCount": 2
+        "showtimeCount": 1
       }
     },
     "2026/pok-ame-ame": {
@@ -21058,8 +21130,8 @@
           "firstScheduleDate": "2026-12-11",
           "currentlyListed": true,
           "missingSince": null,
-          "lastSeenAt": "2026-12-11T20:01:05+08:00",
-          "lastScheduleDate": "2026-12-11",
+          "lastSeenAt": "2026-12-12T20:20:35+08:00",
+          "lastScheduleDate": "2026-12-12",
           "pricesIdr": [
             25000
           ],
@@ -21079,8 +21151,8 @@
       ],
       "currentlyListed": true,
       "missingSince": null,
-      "lastSeenAt": "2026-12-11T20:01:05+08:00",
-      "lastScheduleDate": "2026-12-11",
+      "lastSeenAt": "2026-12-12T20:20:35+08:00",
+      "lastScheduleDate": "2026-12-12",
       "details": {
         "runtimeMinutes": 81,
         "ageRating": "Remaja",
@@ -21092,7 +21164,7 @@
         "language": null,
         "subtitles": null
       },
-      "detailsObservedAt": "2026-12-11T20:00:52+08:00",
+      "detailsObservedAt": "2026-12-12T20:19:20+08:00",
       "latestCounts": {
         "cinemaCount": 1,
         "formatListingCount": 1,

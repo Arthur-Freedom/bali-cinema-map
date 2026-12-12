@@ -1,124 +1,124 @@
 {
   "schemaVersion": 1,
-  "runId": "48778256347",
-  "startedAt": "2026-12-11T20:00:28+08:00",
-  "scheduleDate": "2026-12-11",
+  "runId": "48973305094",
+  "startedAt": "2026-12-12T20:18:56+08:00",
+  "scheduleDate": "2026-12-12",
   "status": "success",
   "scheduleChecks": [
     {
       "cinemaId": "beachwalk-xxi",
       "url": "https://jadwalnonton.com/bioskop/di-bali/beachwalk-xxi-bali.html",
-      "checkedAt": "2026-12-11T20:00:28+08:00",
+      "checkedAt": "2026-12-12T20:18:56+08:00",
       "status": "ok",
-      "sourceDate": "2026-12-11",
-      "formatListingCount": 5,
-      "showtimeCount": 12
-    },
-    {
-      "cinemaId": "cinemaxx-lippo-mall-kuta",
-      "url": "https://jadwalnonton.com/bioskop/di-bali/cinemaxx-lippo-mall-kuta-bali.html",
-      "checkedAt": "2026-12-11T20:00:30+08:00",
-      "status": "ok",
-      "sourceDate": "2026-12-11",
-      "formatListingCount": 13,
-      "showtimeCount": 26
-    },
-    {
-      "cinemaId": "lippo-plaza-sunset",
-      "url": "https://jadwalnonton.com/bioskop/di-bali/lippo-plaza-sunset-bali.html",
-      "checkedAt": "2026-12-11T20:00:31+08:00",
-      "status": "ok",
-      "sourceDate": "2026-12-11",
-      "formatListingCount": 7,
-      "showtimeCount": 18
-    },
-    {
-      "cinemaId": "cinemaxx-plaza-renon",
-      "url": "https://jadwalnonton.com/bioskop/di-bali/cinemaxx-plaza-renon-bali.html",
-      "checkedAt": "2026-12-11T20:00:32+08:00",
-      "status": "ok",
-      "sourceDate": "2026-12-11",
+      "sourceDate": "2026-12-12",
       "formatListingCount": 6,
       "showtimeCount": 13
     },
     {
+      "cinemaId": "cinemaxx-lippo-mall-kuta",
+      "url": "https://jadwalnonton.com/bioskop/di-bali/cinemaxx-lippo-mall-kuta-bali.html",
+      "checkedAt": "2026-12-12T20:18:57+08:00",
+      "status": "ok",
+      "sourceDate": "2026-12-12",
+      "formatListingCount": 10,
+      "showtimeCount": 16
+    },
+    {
+      "cinemaId": "lippo-plaza-sunset",
+      "url": "https://jadwalnonton.com/bioskop/di-bali/lippo-plaza-sunset-bali.html",
+      "checkedAt": "2026-12-12T20:18:59+08:00",
+      "status": "ok",
+      "sourceDate": "2026-12-12",
+      "formatListingCount": 5,
+      "showtimeCount": 12
+    },
+    {
+      "cinemaId": "cinemaxx-plaza-renon",
+      "url": "https://jadwalnonton.com/bioskop/di-bali/cinemaxx-plaza-renon-bali.html",
+      "checkedAt": "2026-12-12T20:19:00+08:00",
+      "status": "ok",
+      "sourceDate": "2026-12-12",
+      "formatListingCount": 4,
+      "showtimeCount": 9
+    },
+    {
       "cinemaId": "cinemaxx-sidewalk-jimbaran",
       "url": "https://jadwalnonton.com/bioskop/di-bali/cinemaxx-sidewalk-jimbaran-bali.html",
-      "checkedAt": "2026-12-11T20:00:33+08:00",
+      "checkedAt": "2026-12-12T20:19:01+08:00",
       "status": "ok",
-      "sourceDate": "2026-12-11",
-      "formatListingCount": 8,
-      "showtimeCount": 13
+      "sourceDate": "2026-12-12",
+      "formatListingCount": 5,
+      "showtimeCount": 7
     },
     {
       "cinemaId": "denpasar-cineplex",
       "url": "https://jadwalnonton.com/bioskop/di-bali/denpasar-cineplex-bali.html",
-      "checkedAt": "2026-12-11T20:00:35+08:00",
+      "checkedAt": "2026-12-12T20:19:03+08:00",
       "status": "ok",
-      "sourceDate": "2026-12-11",
+      "sourceDate": "2026-12-12",
       "formatListingCount": 6,
       "showtimeCount": 23
     },
     {
       "cinemaId": "galeria-xxi",
       "url": "https://jadwalnonton.com/bioskop/di-bali/galeria-xxi-bali.html",
-      "checkedAt": "2026-12-11T20:00:36+08:00",
+      "checkedAt": "2026-12-12T20:19:04+08:00",
       "status": "ok",
-      "sourceDate": "2026-12-11",
+      "sourceDate": "2026-12-12",
       "formatListingCount": 3,
       "showtimeCount": 14
     },
     {
       "cinemaId": "icon-bali-xxi",
       "url": "https://jadwalnonton.com/bioskop/di-bali/icon-bali-xxi-bali.html",
-      "checkedAt": "2026-12-11T20:00:37+08:00",
+      "checkedAt": "2026-12-12T20:19:06+08:00",
       "status": "ok",
-      "sourceDate": "2026-12-11",
-      "formatListingCount": 5,
-      "showtimeCount": 16
+      "sourceDate": "2026-12-12",
+      "formatListingCount": 6,
+      "showtimeCount": 15
     },
     {
       "cinemaId": "level-21-xxi",
       "url": "https://jadwalnonton.com/bioskop/di-bali/level-21-xxi-bali.html",
-      "checkedAt": "2026-12-11T20:00:38+08:00",
+      "checkedAt": "2026-12-12T20:19:07+08:00",
       "status": "ok",
-      "sourceDate": "2026-12-11",
-      "formatListingCount": 7,
+      "sourceDate": "2026-12-12",
+      "formatListingCount": 6,
       "showtimeCount": 26
     },
     {
       "cinemaId": "living-world-denpasar-xxi",
       "url": "https://jadwalnonton.com/bioskop/di-bali/living-world-denpasar-xxi-bali.html",
-      "checkedAt": "2026-12-11T20:00:39+08:00",
+      "checkedAt": "2026-12-12T20:19:09+08:00",
       "status": "ok",
-      "sourceDate": "2026-12-11",
+      "sourceDate": "2026-12-12",
       "formatListingCount": 4,
       "showtimeCount": 22
     },
     {
       "cinemaId": "park-23-xxi",
       "url": "https://jadwalnonton.com/bioskop/di-bali/park-23-xxi-bali.html",
-      "checkedAt": "2026-12-11T20:00:40+08:00",
+      "checkedAt": "2026-12-12T20:19:10+08:00",
       "status": "ok",
-      "sourceDate": "2026-12-11",
-      "formatListingCount": 4,
+      "sourceDate": "2026-12-12",
+      "formatListingCount": 5,
       "showtimeCount": 20
     },
     {
       "cinemaId": "tsm-xxi",
       "url": "https://jadwalnonton.com/bioskop/di-bali/tsm-xxi-bali.html",
-      "checkedAt": "2026-12-11T20:00:42+08:00",
+      "checkedAt": "2026-12-12T20:19:11+08:00",
       "status": "ok",
-      "sourceDate": "2026-12-11",
-      "formatListingCount": 8,
-      "showtimeCount": 31
+      "sourceDate": "2026-12-12",
+      "formatListingCount": 10,
+      "showtimeCount": 30
     }
   ],
   "movieChecks": [
     {
       "movieId": "2026/zero-ad-the-birth-of-christ",
       "url": "https://jadwalnonton.com/film/2026/zero-ad-the-birth-of-christ/",
-      "checkedAt": "2026-12-11T20:00:44+08:00",
+      "checkedAt": "2026-12-12T20:19:14+08:00",
       "status": "ok",
       "details": {
         "runtimeMinutes": 115,
@@ -135,7 +135,7 @@
     {
       "movieId": "2026/ramayana-directors-cut",
       "url": "https://jadwalnonton.com/film/2026/ramayana-directors-cut/",
-      "checkedAt": "2026-12-11T20:00:44+08:00",
+      "checkedAt": "2026-12-12T20:19:14+08:00",
       "status": "ok",
       "details": {
         "runtimeMinutes": 208,
@@ -152,9 +152,27 @@
       }
     },
     {
+      "movieId": "2026/ghost-soldier",
+      "url": "https://jadwalnonton.com/film/2026/ghost-soldier/",
+      "checkedAt": "2026-12-12T20:19:14+08:00",
+      "status": "ok",
+      "details": {
+        "runtimeMinutes": 90,
+        "ageRating": "Remaja",
+        "genres": [
+          "Action",
+          "Crime",
+          "Thriller"
+        ],
+        "sourceReleaseDate": "2026-12-02",
+        "language": null,
+        "subtitles": null
+      }
+    },
+    {
       "movieId": "2026/once-upon-a-time-in-the-middle-east",
       "url": "https://jadwalnonton.com/film/2026/once-upon-a-time-in-the-middle-east/",
-      "checkedAt": "2026-12-11T20:00:44+08:00",
+      "checkedAt": "2026-12-12T20:19:16+08:00",
       "status": "ok",
       "details": {
         "runtimeMinutes": 141,
@@ -171,7 +189,7 @@
     {
       "movieId": "2026/focker-in-law",
       "url": "https://jadwalnonton.com/film/2026/focker-in-law/",
-      "checkedAt": "2026-12-11T20:00:45+08:00",
+      "checkedAt": "2026-12-12T20:19:16+08:00",
       "status": "ok",
       "details": {
         "runtimeMinutes": 105,
@@ -188,7 +206,7 @@
     {
       "movieId": "2026/the-hunger-games-sunrise-on-the-reaping",
       "url": "https://jadwalnonton.com/film/2026/the-hunger-games-sunrise-on-the-reaping/",
-      "checkedAt": "2026-12-11T20:00:46+08:00",
+      "checkedAt": "2026-12-12T20:19:16+08:00",
       "status": "ok",
       "details": {
         "runtimeMinutes": 158,
@@ -208,7 +226,7 @@
     {
       "movieId": "2026/home-a-loan",
       "url": "https://jadwalnonton.com/film/2026/home-a-loan/",
-      "checkedAt": "2026-12-11T20:00:46+08:00",
+      "checkedAt": "2026-12-12T20:19:17+08:00",
       "status": "ok",
       "details": {
         "runtimeMinutes": 84,
@@ -224,7 +242,7 @@
     {
       "movieId": "2026/rascal-does-not-dream-of-a-dear-friend",
       "url": "https://jadwalnonton.com/film/2026/rascal-does-not-dream-of-a-dear-friend/",
-      "checkedAt": "2026-12-11T20:00:47+08:00",
+      "checkedAt": "2026-12-12T20:19:17+08:00",
       "status": "ok",
       "details": {
         "runtimeMinutes": 118,
@@ -242,7 +260,7 @@
     {
       "movieId": "2026/3726-mdpl",
       "url": "https://jadwalnonton.com/film/2026/3726-mdpl/",
-      "checkedAt": "2026-12-11T20:00:47+08:00",
+      "checkedAt": "2026-12-12T20:19:17+08:00",
       "status": "ok",
       "details": {
         "runtimeMinutes": 94,
@@ -258,27 +276,9 @@
       }
     },
     {
-      "movieId": "2026/ghost-soldier",
-      "url": "https://jadwalnonton.com/film/2026/ghost-soldier/",
-      "checkedAt": "2026-12-11T20:00:47+08:00",
-      "status": "ok",
-      "details": {
-        "runtimeMinutes": 90,
-        "ageRating": "Remaja",
-        "genres": [
-          "Action",
-          "Crime",
-          "Thriller"
-        ],
-        "sourceReleaseDate": "2026-12-02",
-        "language": null,
-        "subtitles": null
-      }
-    },
-    {
       "movieId": "2026/desember-jani",
       "url": "https://jadwalnonton.com/film/2026/desember-jani/",
-      "checkedAt": "2026-12-11T20:00:48+08:00",
+      "checkedAt": "2026-12-12T20:19:19+08:00",
       "status": "ok",
       "details": {
         "runtimeMinutes": 101,
@@ -293,16 +293,32 @@
       }
     },
     {
-      "movieId": "2026/violent-night-2",
-      "url": "https://jadwalnonton.com/film/2026/violent-night-2/",
-      "checkedAt": "2026-12-11T20:00:48+08:00",
+      "movieId": "2026/pulang-kampung",
+      "url": "https://jadwalnonton.com/film/2026/pulang-kampung/",
+      "checkedAt": "2026-12-12T20:19:18+08:00",
       "status": "ok",
       "details": {
-        "runtimeMinutes": 110,
-        "ageRating": "Dewasa 17+",
+        "runtimeMinutes": 114,
+        "ageRating": "Semua Umur",
         "genres": [
-          "Action",
-          "Comedy"
+          "Comedy",
+          "Musical"
+        ],
+        "sourceReleaseDate": "2026-11-26",
+        "language": null,
+        "subtitles": null
+      }
+    },
+    {
+      "movieId": "2026/your-name",
+      "url": "https://jadwalnonton.com/film/2026/your-name/",
+      "checkedAt": "2026-12-12T20:19:19+08:00",
+      "status": "ok",
+      "details": {
+        "runtimeMinutes": 109,
+        "ageRating": "Remaja",
+        "genres": [
+          "ANIMATION"
         ],
         "sourceReleaseDate": "2026-12-02",
         "language": null,
@@ -310,9 +326,61 @@
       }
     },
     {
+      "movieId": "2026/maatrubhumi",
+      "url": "https://jadwalnonton.com/film/2026/maatrubhumi/",
+      "checkedAt": "2026-12-12T20:19:21+08:00",
+      "status": "ok",
+      "details": {
+        "runtimeMinutes": 155,
+        "ageRating": "Dewasa 17+",
+        "genres": [
+          "Action",
+          "Drama"
+        ],
+        "sourceReleaseDate": "2026-12-11",
+        "language": null,
+        "subtitles": null
+      }
+    },
+    {
+      "movieId": "2026/pok-ame-ame",
+      "url": "https://jadwalnonton.com/film/2026/pok-ame-ame/",
+      "checkedAt": "2026-12-12T20:19:20+08:00",
+      "status": "ok",
+      "details": {
+        "runtimeMinutes": 81,
+        "ageRating": "Remaja",
+        "genres": [
+          "Horror",
+          "Mystery"
+        ],
+        "sourceReleaseDate": "2026-12-10",
+        "language": null,
+        "subtitles": null
+      }
+    },
+    {
+      "movieId": "2026/hajatan-setan",
+      "url": "https://jadwalnonton.com/film/2026/hajatan-setan/",
+      "checkedAt": "2026-12-12T20:19:21+08:00",
+      "status": "ok",
+      "details": {
+        "runtimeMinutes": 90,
+        "ageRating": "Dewasa 17+",
+        "genres": [
+          "Thriller",
+          "Horror",
+          "Drama"
+        ],
+        "sourceReleaseDate": "2026-12-03",
+        "language": null,
+        "subtitles": null
+      }
+    },
+    {
       "movieId": "2026/hexed",
       "url": "https://jadwalnonton.com/film/2026/hexed/",
-      "checkedAt": "2026-12-11T20:00:48+08:00",
+      "checkedAt": "2026-12-12T20:19:21+08:00",
       "status": "ok",
       "details": {
         "runtimeMinutes": 109,
@@ -330,161 +398,9 @@
       }
     },
     {
-      "movieId": "2026/pulang-kampung",
-      "url": "https://jadwalnonton.com/film/2026/pulang-kampung/",
-      "checkedAt": "2026-12-11T20:00:49+08:00",
-      "status": "ok",
-      "details": {
-        "runtimeMinutes": 114,
-        "ageRating": "Semua Umur",
-        "genres": [
-          "Comedy",
-          "Musical"
-        ],
-        "sourceReleaseDate": "2026-11-26",
-        "language": null,
-        "subtitles": null
-      }
-    },
-    {
-      "movieId": "2026/your-name",
-      "url": "https://jadwalnonton.com/film/2026/your-name/",
-      "checkedAt": "2026-12-11T20:00:50+08:00",
-      "status": "ok",
-      "details": {
-        "runtimeMinutes": 109,
-        "ageRating": "Remaja",
-        "genres": [
-          "ANIMATION"
-        ],
-        "sourceReleaseDate": "2026-12-02",
-        "language": null,
-        "subtitles": null
-      }
-    },
-    {
-      "movieId": "2026/look-back-live-action",
-      "url": "https://jadwalnonton.com/film/2026/look-back-live-action/",
-      "checkedAt": "2026-12-11T20:00:49+08:00",
-      "status": "ok",
-      "details": {
-        "runtimeMinutes": 100,
-        "ageRating": "Semua Umur",
-        "genres": [
-          "Drama"
-        ],
-        "sourceReleaseDate": "2026-11-18",
-        "language": null,
-        "subtitles": null
-      }
-    },
-    {
-      "movieId": "2026/sara",
-      "url": "https://jadwalnonton.com/film/2026/sara/",
-      "checkedAt": "2026-12-11T20:00:51+08:00",
-      "status": "ok",
-      "details": {
-        "runtimeMinutes": 99,
-        "ageRating": "Dewasa 17+",
-        "genres": [
-          "Drama"
-        ],
-        "sourceReleaseDate": "2026-12-10",
-        "language": null,
-        "subtitles": null
-      }
-    },
-    {
-      "movieId": "2026/maatrubhumi",
-      "url": "https://jadwalnonton.com/film/2026/maatrubhumi/",
-      "checkedAt": "2026-12-11T20:00:51+08:00",
-      "status": "ok",
-      "details": {
-        "runtimeMinutes": 155,
-        "ageRating": "Dewasa 17+",
-        "genres": [
-          "Action",
-          "Drama"
-        ],
-        "sourceReleaseDate": null,
-        "language": null,
-        "subtitles": null
-      }
-    },
-    {
-      "movieId": "2026/josephine",
-      "url": "https://jadwalnonton.com/film/2026/josephine/",
-      "checkedAt": "2026-12-11T20:00:51+08:00",
-      "status": "ok",
-      "details": {
-        "runtimeMinutes": 120,
-        "ageRating": "Dewasa 17+",
-        "genres": [
-          "Thriller",
-          "Drama",
-          "Crime"
-        ],
-        "sourceReleaseDate": "2026-12-09",
-        "language": null,
-        "subtitles": null
-      }
-    },
-    {
-      "movieId": "2026/pok-ame-ame",
-      "url": "https://jadwalnonton.com/film/2026/pok-ame-ame/",
-      "checkedAt": "2026-12-11T20:00:52+08:00",
-      "status": "ok",
-      "details": {
-        "runtimeMinutes": 81,
-        "ageRating": "Remaja",
-        "genres": [
-          "Horror",
-          "Mystery"
-        ],
-        "sourceReleaseDate": "2026-12-10",
-        "language": null,
-        "subtitles": null
-      }
-    },
-    {
-      "movieId": "2026/hajatan-setan",
-      "url": "https://jadwalnonton.com/film/2026/hajatan-setan/",
-      "checkedAt": "2026-12-11T20:00:52+08:00",
-      "status": "ok",
-      "details": {
-        "runtimeMinutes": 90,
-        "ageRating": "Dewasa 17+",
-        "genres": [
-          "Thriller",
-          "Horror",
-          "Drama"
-        ],
-        "sourceReleaseDate": "2026-12-03",
-        "language": null,
-        "subtitles": null
-      }
-    },
-    {
-      "movieId": "2026/12-mile-guiding-the-archipelago",
-      "url": "https://jadwalnonton.com/film/2026/12-mile-guiding-the-archipelago/",
-      "checkedAt": "2026-12-11T20:00:52+08:00",
-      "status": "ok",
-      "details": {
-        "runtimeMinutes": 90,
-        "ageRating": "Semua Umur",
-        "genres": [
-          "Documentary",
-          "Drama"
-        ],
-        "sourceReleaseDate": "2026-12-10",
-        "language": null,
-        "subtitles": null
-      }
-    },
-    {
       "movieId": "2026/dune-part-two-reissue",
       "url": "https://jadwalnonton.com/film/2026/dune-part-two-reissue/",
-      "checkedAt": "2026-12-11T20:00:53+08:00",
+      "checkedAt": "2026-12-12T20:19:23+08:00",
       "status": "ok",
       "details": {
         "runtimeMinutes": 166,
@@ -500,7 +416,7 @@
     {
       "movieId": "2026/menang-untuk-kalah",
       "url": "https://jadwalnonton.com/film/2026/menang-untuk-kalah/",
-      "checkedAt": "2026-12-11T20:00:53+08:00",
+      "checkedAt": "2026-12-12T20:19:23+08:00",
       "status": "ok",
       "details": {
         "runtimeMinutes": 116,
@@ -513,32 +429,121 @@
         "language": null,
         "subtitles": null
       }
+    },
+    {
+      "movieId": "2026/sara",
+      "url": "https://jadwalnonton.com/film/2026/sara/",
+      "checkedAt": "2026-12-12T20:19:23+08:00",
+      "status": "ok",
+      "details": {
+        "runtimeMinutes": 99,
+        "ageRating": "Dewasa 17+",
+        "genres": [
+          "Drama"
+        ],
+        "sourceReleaseDate": "2026-12-10",
+        "language": null,
+        "subtitles": null
+      }
+    },
+    {
+      "movieId": "2026/godzilla-minus-zero",
+      "url": "https://jadwalnonton.com/film/2026/godzilla-minus-zero/",
+      "checkedAt": "2026-12-12T20:19:24+08:00",
+      "status": "ok",
+      "details": {
+        "runtimeMinutes": 135,
+        "ageRating": "Remaja",
+        "genres": [
+          "Action",
+          "Thriller",
+          "Horror",
+          "Sci-fi"
+        ],
+        "sourceReleaseDate": "2026-11-04",
+        "language": null,
+        "subtitles": null
+      }
     }
   ],
   "changes": {
-    "newMovies": [
-      "2026/maatrubhumi",
-      "2026/pok-ame-ame"
-    ],
+    "newMovies": [],
     "missingMovies": [
-      "2026/sumpah-darah"
+      "2026/12-mile-guiding-the-archipelago",
+      "2026/josephine",
+      "2026/look-back-live-action",
+      "2026/violent-night-2"
     ],
-    "returnedMovies": [],
+    "returnedMovies": [
+      "2026/godzilla-minus-zero"
+    ],
     "newListings": [
       {
         "movieId": "2026/desember-jani",
-        "cinemaId": "denpasar-cineplex",
-        "format": "Deluxe"
+        "cinemaId": "park-23-xxi",
+        "format": "Reguler 2D"
       },
       {
-        "movieId": "2026/maatrubhumi",
+        "movieId": "2026/desember-jani",
+        "cinemaId": "tsm-xxi",
+        "format": "Reguler 2D"
+      },
+      {
+        "movieId": "2026/ghost-soldier",
+        "cinemaId": "beachwalk-xxi",
+        "format": "Premiere 2D"
+      },
+      {
+        "movieId": "2026/hexed",
+        "cinemaId": "icon-bali-xxi",
+        "format": "Premiere 2D"
+      }
+    ],
+    "missingListings": [
+      {
+        "movieId": "2026/12-mile-guiding-the-archipelago",
+        "cinemaId": "galeria-xxi",
+        "format": "Reguler 2D"
+      },
+      {
+        "movieId": "2026/desember-jani",
+        "cinemaId": "level-21-xxi",
+        "format": "Reguler 2D"
+      },
+      {
+        "movieId": "2026/ghost-soldier",
+        "cinemaId": "cinemaxx-lippo-mall-kuta",
+        "format": "VIP 2D"
+      },
+      {
+        "movieId": "2026/hexed",
+        "cinemaId": "cinemaxx-lippo-mall-kuta",
+        "format": "Regular 2D"
+      },
+      {
+        "movieId": "2026/josephine",
         "cinemaId": "cinemaxx-sidewalk-jimbaran",
         "format": "Regular 2D"
       },
       {
-        "movieId": "2026/pok-ame-ame",
-        "cinemaId": "denpasar-cineplex",
-        "format": "Deluxe"
+        "movieId": "2026/look-back-live-action",
+        "cinemaId": "lippo-plaza-sunset",
+        "format": "Regular 2D"
+      },
+      {
+        "movieId": "2026/pulang-kampung",
+        "cinemaId": "cinemaxx-plaza-renon",
+        "format": "Regular 2D"
+      },
+      {
+        "movieId": "2026/pulang-kampung",
+        "cinemaId": "cinemaxx-sidewalk-jimbaran",
+        "format": "Regular 2D"
+      },
+      {
+        "movieId": "2026/ramayana-directors-cut",
+        "cinemaId": "lippo-plaza-sunset",
+        "format": "Regular 2D"
       },
       {
         "movieId": "2026/sara",
@@ -546,186 +551,88 @@
         "format": "Regular 2D"
       },
       {
-        "movieId": "2026/zero-ad-the-birth-of-christ",
-        "cinemaId": "park-23-xxi",
-        "format": "Reguler 2D"
-      }
-    ],
-    "missingListings": [
-      {
-        "movieId": "2026/hajatan-setan",
-        "cinemaId": "level-21-xxi",
-        "format": "Reguler 2D"
+        "movieId": "2026/violent-night-2",
+        "cinemaId": "cinemaxx-lippo-mall-kuta",
+        "format": "VIP 2D"
       },
       {
-        "movieId": "2026/hexed",
+        "movieId": "2026/your-name",
         "cinemaId": "cinemaxx-sidewalk-jimbaran",
         "format": "Regular 2D"
-      },
-      {
-        "movieId": "2026/pulang-kampung",
-        "cinemaId": "denpasar-cineplex",
-        "format": "Deluxe"
-      },
-      {
-        "movieId": "2026/ramayana-directors-cut",
-        "cinemaId": "tsm-xxi",
-        "format": "Premiere 2D"
-      },
-      {
-        "movieId": "2026/sumpah-darah",
-        "cinemaId": "denpasar-cineplex",
-        "format": "Deluxe"
-      },
-      {
-        "movieId": "2026/your-name",
-        "cinemaId": "icon-bali-xxi",
-        "format": "Reguler 2D"
-      },
-      {
-        "movieId": "2026/your-name",
-        "cinemaId": "living-world-denpasar-xxi",
-        "format": "Reguler 2D"
       }
     ],
     "returnedListings": [
       {
-        "movieId": "2026/hexed",
-        "cinemaId": "cinemaxx-lippo-mall-kuta",
-        "format": "Regular 2D"
-      },
-      {
-        "movieId": "2026/ramayana-directors-cut",
-        "cinemaId": "cinemaxx-plaza-renon",
-        "format": "Regular 2D"
-      },
-      {
-        "movieId": "2026/ramayana-directors-cut",
+        "movieId": "2026/godzilla-minus-zero",
         "cinemaId": "tsm-xxi",
         "format": "Reguler 2D"
       },
       {
-        "movieId": "2026/zero-ad-the-birth-of-christ",
-        "cinemaId": "cinemaxx-plaza-renon",
-        "format": "Regular 2D"
+        "movieId": "2026/hexed",
+        "cinemaId": "galeria-xxi",
+        "format": "Reguler 2D"
       }
     ],
     "priceChanges": [
-      {
-        "movieId": "2026/12-mile-guiding-the-archipelago",
-        "cinemaId": "galeria-xxi",
-        "format": "Reguler 2D",
-        "before": [
-          35000
-        ],
-        "after": [
-          40000
-        ],
-        "previousSeenAt": "2026-12-10T19:16:37+08:00",
-        "previousScheduleDate": "2026-12-10",
-        "scheduleDate": "2026-12-11"
-      },
       {
         "movieId": "2026/3726-mdpl",
         "cinemaId": "cinemaxx-lippo-mall-kuta",
         "format": "Regular 2D",
         "before": [
-          25000
-        ],
-        "after": [
           30000
         ],
-        "previousSeenAt": "2026-12-10T19:16:37+08:00",
-        "previousScheduleDate": "2026-12-10",
-        "scheduleDate": "2026-12-11"
+        "after": [
+          42000
+        ],
+        "previousSeenAt": "2026-12-11T20:01:05+08:00",
+        "previousScheduleDate": "2026-12-11",
+        "scheduleDate": "2026-12-12"
       },
       {
         "movieId": "2026/3726-mdpl",
         "cinemaId": "cinemaxx-plaza-renon",
         "format": "Regular 2D",
         "before": [
-          42000
-        ],
-        "after": [
           47000
         ],
-        "previousSeenAt": "2026-12-10T19:16:37+08:00",
-        "previousScheduleDate": "2026-12-10",
-        "scheduleDate": "2026-12-11"
+        "after": [
+          55000
+        ],
+        "previousSeenAt": "2026-12-11T20:01:05+08:00",
+        "previousScheduleDate": "2026-12-11",
+        "scheduleDate": "2026-12-12"
       },
       {
         "movieId": "2026/3726-mdpl",
         "cinemaId": "cinemaxx-sidewalk-jimbaran",
         "format": "Regular 2D",
-        "before": [
-          40000
-        ],
-        "after": [
-          50000
-        ],
-        "previousSeenAt": "2026-12-10T19:16:37+08:00",
-        "previousScheduleDate": "2026-12-10",
-        "scheduleDate": "2026-12-11"
-      },
-      {
-        "movieId": "2026/3726-mdpl",
-        "cinemaId": "denpasar-cineplex",
-        "format": "Deluxe",
-        "before": [
-          20000
-        ],
-        "after": [
-          25000
-        ],
-        "previousSeenAt": "2026-12-10T19:16:37+08:00",
-        "previousScheduleDate": "2026-12-10",
-        "scheduleDate": "2026-12-11"
-      },
-      {
-        "movieId": "2026/3726-mdpl",
-        "cinemaId": "galeria-xxi",
-        "format": "Reguler 2D",
-        "before": [
-          35000
-        ],
-        "after": [
-          40000
-        ],
-        "previousSeenAt": "2026-12-10T19:16:37+08:00",
-        "previousScheduleDate": "2026-12-10",
-        "scheduleDate": "2026-12-11"
-      },
-      {
-        "movieId": "2026/3726-mdpl",
-        "cinemaId": "icon-bali-xxi",
-        "format": "Reguler 2D",
-        "before": [
-          45000
-        ],
-        "after": [
-          55000
-        ],
-        "previousSeenAt": "2026-12-10T19:16:37+08:00",
-        "previousScheduleDate": "2026-12-10",
-        "scheduleDate": "2026-12-11"
-      },
-      {
-        "movieId": "2026/3726-mdpl",
-        "cinemaId": "level-21-xxi",
-        "format": "Reguler 2D",
         "before": [
           50000
         ],
         "after": [
           60000
         ],
-        "previousSeenAt": "2026-12-10T19:16:37+08:00",
-        "previousScheduleDate": "2026-12-10",
-        "scheduleDate": "2026-12-11"
+        "previousSeenAt": "2026-12-11T20:01:05+08:00",
+        "previousScheduleDate": "2026-12-11",
+        "scheduleDate": "2026-12-12"
       },
       {
         "movieId": "2026/3726-mdpl",
-        "cinemaId": "living-world-denpasar-xxi",
+        "cinemaId": "galeria-xxi",
+        "format": "Reguler 2D",
+        "before": [
+          40000
+        ],
+        "after": [
+          50000
+        ],
+        "previousSeenAt": "2026-12-11T20:01:05+08:00",
+        "previousScheduleDate": "2026-12-11",
+        "scheduleDate": "2026-12-12"
+      },
+      {
+        "movieId": "2026/3726-mdpl",
+        "cinemaId": "icon-bali-xxi",
         "format": "Reguler 2D",
         "before": [
           55000
@@ -733,405 +640,223 @@
         "after": [
           65000
         ],
-        "previousSeenAt": "2026-12-10T19:16:37+08:00",
-        "previousScheduleDate": "2026-12-10",
-        "scheduleDate": "2026-12-11"
+        "previousSeenAt": "2026-12-11T20:01:05+08:00",
+        "previousScheduleDate": "2026-12-11",
+        "scheduleDate": "2026-12-12"
+      },
+      {
+        "movieId": "2026/3726-mdpl",
+        "cinemaId": "level-21-xxi",
+        "format": "Reguler 2D",
+        "before": [
+          60000
+        ],
+        "after": [
+          70000
+        ],
+        "previousSeenAt": "2026-12-11T20:01:05+08:00",
+        "previousScheduleDate": "2026-12-11",
+        "scheduleDate": "2026-12-12"
+      },
+      {
+        "movieId": "2026/3726-mdpl",
+        "cinemaId": "living-world-denpasar-xxi",
+        "format": "Reguler 2D",
+        "before": [
+          65000
+        ],
+        "after": [
+          75000
+        ],
+        "previousSeenAt": "2026-12-11T20:01:05+08:00",
+        "previousScheduleDate": "2026-12-11",
+        "scheduleDate": "2026-12-12"
       },
       {
         "movieId": "2026/3726-mdpl",
         "cinemaId": "park-23-xxi",
         "format": "Reguler 2D",
         "before": [
-          25000
-        ],
-        "after": [
           30000
         ],
-        "previousSeenAt": "2026-12-10T19:16:37+08:00",
-        "previousScheduleDate": "2026-12-10",
-        "scheduleDate": "2026-12-11"
+        "after": [
+          40000
+        ],
+        "previousSeenAt": "2026-12-11T20:01:05+08:00",
+        "previousScheduleDate": "2026-12-11",
+        "scheduleDate": "2026-12-12"
       },
       {
         "movieId": "2026/3726-mdpl",
         "cinemaId": "tsm-xxi",
         "format": "Reguler 2D",
         "before": [
-          45000
-        ],
-        "after": [
           55000
         ],
-        "previousSeenAt": "2026-12-10T19:16:37+08:00",
-        "previousScheduleDate": "2026-12-10",
-        "scheduleDate": "2026-12-11"
+        "after": [
+          65000
+        ],
+        "previousSeenAt": "2026-12-11T20:01:05+08:00",
+        "previousScheduleDate": "2026-12-11",
+        "scheduleDate": "2026-12-12"
       },
       {
         "movieId": "2026/desember-jani",
         "cinemaId": "cinemaxx-lippo-mall-kuta",
         "format": "Regular 2D",
         "before": [
-          25000
-        ],
-        "after": [
           30000
         ],
-        "previousSeenAt": "2026-12-10T19:16:37+08:00",
-        "previousScheduleDate": "2026-12-10",
-        "scheduleDate": "2026-12-11"
-      },
-      {
-        "movieId": "2026/desember-jani",
-        "cinemaId": "level-21-xxi",
-        "format": "Reguler 2D",
-        "before": [
-          50000
-        ],
         "after": [
-          60000
+          42000
         ],
-        "previousSeenAt": "2026-12-10T19:16:37+08:00",
-        "previousScheduleDate": "2026-12-10",
-        "scheduleDate": "2026-12-11"
+        "previousSeenAt": "2026-12-11T20:01:05+08:00",
+        "previousScheduleDate": "2026-12-11",
+        "scheduleDate": "2026-12-12"
       },
       {
         "movieId": "2026/dune-part-two-reissue",
         "cinemaId": "icon-bali-xxi",
         "format": "IMAX 2D",
         "before": [
-          50000
-        ],
-        "after": [
           65000
         ],
-        "previousSeenAt": "2026-12-10T19:16:37+08:00",
-        "previousScheduleDate": "2026-12-10",
-        "scheduleDate": "2026-12-11"
+        "after": [
+          75000
+        ],
+        "previousSeenAt": "2026-12-11T20:01:05+08:00",
+        "previousScheduleDate": "2026-12-11",
+        "scheduleDate": "2026-12-12"
       },
       {
         "movieId": "2026/focker-in-law",
         "cinemaId": "beachwalk-xxi",
         "format": "Reguler 2D",
         "before": [
-          40000
-        ],
-        "after": [
           50000
         ],
-        "previousSeenAt": "2026-12-10T19:16:37+08:00",
-        "previousScheduleDate": "2026-12-10",
-        "scheduleDate": "2026-12-11"
-      },
-      {
-        "movieId": "2026/ghost-soldier",
-        "cinemaId": "cinemaxx-lippo-mall-kuta",
-        "format": "VIP 2D",
-        "before": [
-          75000
-        ],
         "after": [
-          100000
+          60000
         ],
-        "previousSeenAt": "2026-12-10T19:16:37+08:00",
-        "previousScheduleDate": "2026-12-10",
-        "scheduleDate": "2026-12-11"
+        "previousSeenAt": "2026-12-11T20:01:05+08:00",
+        "previousScheduleDate": "2026-12-11",
+        "scheduleDate": "2026-12-12"
       },
       {
         "movieId": "2026/ghost-soldier",
         "cinemaId": "icon-bali-xxi",
         "format": "Reguler 2D",
         "before": [
-          45000
-        ],
-        "after": [
           55000
         ],
-        "previousSeenAt": "2026-12-10T19:16:37+08:00",
-        "previousScheduleDate": "2026-12-10",
-        "scheduleDate": "2026-12-11"
+        "after": [
+          65000
+        ],
+        "previousSeenAt": "2026-12-11T20:01:05+08:00",
+        "previousScheduleDate": "2026-12-11",
+        "scheduleDate": "2026-12-12"
       },
       {
         "movieId": "2026/ghost-soldier",
         "cinemaId": "tsm-xxi",
         "format": "Reguler 2D",
         "before": [
-          45000
-        ],
-        "after": [
           55000
         ],
-        "previousSeenAt": "2026-12-10T19:16:37+08:00",
-        "previousScheduleDate": "2026-12-10",
-        "scheduleDate": "2026-12-11"
-      },
-      {
-        "movieId": "2026/hajatan-setan",
-        "cinemaId": "denpasar-cineplex",
-        "format": "Deluxe",
-        "before": [
-          20000
-        ],
         "after": [
-          25000
+          65000
         ],
-        "previousSeenAt": "2026-12-10T19:16:37+08:00",
-        "previousScheduleDate": "2026-12-10",
-        "scheduleDate": "2026-12-11"
+        "previousSeenAt": "2026-12-11T20:01:05+08:00",
+        "previousScheduleDate": "2026-12-11",
+        "scheduleDate": "2026-12-12"
       },
       {
-        "movieId": "2026/hajatan-setan",
-        "cinemaId": "park-23-xxi",
-        "format": "Reguler 2D",
-        "before": [
-          25000
-        ],
-        "after": [
-          30000
-        ],
-        "previousSeenAt": "2026-12-10T19:16:37+08:00",
-        "previousScheduleDate": "2026-12-10",
-        "scheduleDate": "2026-12-11"
-      },
-      {
-        "movieId": "2026/hexed",
-        "cinemaId": "cinemaxx-lippo-mall-kuta",
-        "format": "Regular 2D",
-        "before": [
-          25000
-        ],
-        "after": [
-          30000
-        ],
-        "previousSeenAt": "2026-12-09T15:40:33+08:00",
-        "previousScheduleDate": "2026-12-09",
-        "scheduleDate": "2026-12-11"
-      },
-      {
-        "movieId": "2026/home-a-loan",
-        "cinemaId": "cinemaxx-lippo-mall-kuta",
-        "format": "Regular 2D",
-        "before": [
-          25000
-        ],
-        "after": [
-          30000
-        ],
-        "previousSeenAt": "2026-12-10T19:16:37+08:00",
-        "previousScheduleDate": "2026-12-10",
-        "scheduleDate": "2026-12-11"
-      },
-      {
-        "movieId": "2026/josephine",
-        "cinemaId": "cinemaxx-sidewalk-jimbaran",
-        "format": "Regular 2D",
-        "before": [
-          40000
-        ],
-        "after": [
-          50000
-        ],
-        "previousSeenAt": "2026-12-10T19:16:37+08:00",
-        "previousScheduleDate": "2026-12-10",
-        "scheduleDate": "2026-12-11"
-      },
-      {
-        "movieId": "2026/menang-untuk-kalah",
-        "cinemaId": "park-23-xxi",
-        "format": "Reguler 2D",
-        "before": [
-          25000
-        ],
-        "after": [
-          30000
-        ],
-        "previousSeenAt": "2026-12-10T19:16:37+08:00",
-        "previousScheduleDate": "2026-12-10",
-        "scheduleDate": "2026-12-11"
-      },
-      {
-        "movieId": "2026/once-upon-a-time-in-the-middle-east",
-        "cinemaId": "beachwalk-xxi",
-        "format": "Reguler 2D",
-        "before": [
-          40000
-        ],
-        "after": [
-          50000
-        ],
-        "previousSeenAt": "2026-12-10T19:16:37+08:00",
-        "previousScheduleDate": "2026-12-10",
-        "scheduleDate": "2026-12-11"
-      },
-      {
-        "movieId": "2026/once-upon-a-time-in-the-middle-east",
+        "movieId": "2026/godzilla-minus-zero",
         "cinemaId": "tsm-xxi",
         "format": "Reguler 2D",
         "before": [
           45000
         ],
         "after": [
-          55000
+          65000
         ],
-        "previousSeenAt": "2026-12-10T19:16:37+08:00",
-        "previousScheduleDate": "2026-12-10",
-        "scheduleDate": "2026-12-11"
+        "previousSeenAt": "2026-12-09T15:40:33+08:00",
+        "previousScheduleDate": "2026-12-09",
+        "scheduleDate": "2026-12-12"
       },
       {
-        "movieId": "2026/pulang-kampung",
-        "cinemaId": "cinemaxx-lippo-mall-kuta",
-        "format": "Regular 2D",
-        "before": [
-          25000
-        ],
-        "after": [
-          30000
-        ],
-        "previousSeenAt": "2026-12-10T19:16:37+08:00",
-        "previousScheduleDate": "2026-12-10",
-        "scheduleDate": "2026-12-11"
-      },
-      {
-        "movieId": "2026/pulang-kampung",
-        "cinemaId": "cinemaxx-plaza-renon",
-        "format": "Regular 2D",
-        "before": [
-          42000
-        ],
-        "after": [
-          47000
-        ],
-        "previousSeenAt": "2026-12-10T19:16:37+08:00",
-        "previousScheduleDate": "2026-12-10",
-        "scheduleDate": "2026-12-11"
-      },
-      {
-        "movieId": "2026/pulang-kampung",
-        "cinemaId": "cinemaxx-sidewalk-jimbaran",
-        "format": "Regular 2D",
-        "before": [
-          40000
-        ],
-        "after": [
-          50000
-        ],
-        "previousSeenAt": "2026-12-10T19:16:37+08:00",
-        "previousScheduleDate": "2026-12-10",
-        "scheduleDate": "2026-12-11"
-      },
-      {
-        "movieId": "2026/pulang-kampung",
-        "cinemaId": "level-21-xxi",
+        "movieId": "2026/hajatan-setan",
+        "cinemaId": "park-23-xxi",
         "format": "Reguler 2D",
         "before": [
-          50000
+          30000
         ],
         "after": [
-          60000
-        ],
-        "previousSeenAt": "2026-12-10T19:16:37+08:00",
-        "previousScheduleDate": "2026-12-10",
-        "scheduleDate": "2026-12-11"
-      },
-      {
-        "movieId": "2026/ramayana-directors-cut",
-        "cinemaId": "beachwalk-xxi",
-        "format": "Premiere 2D",
-        "before": [
-          100000
-        ],
-        "after": [
-          150000
-        ],
-        "previousSeenAt": "2026-12-10T19:16:37+08:00",
-        "previousScheduleDate": "2026-12-10",
-        "scheduleDate": "2026-12-11"
-      },
-      {
-        "movieId": "2026/ramayana-directors-cut",
-        "cinemaId": "cinemaxx-lippo-mall-kuta",
-        "format": "VIP 2D",
-        "before": [
-          75000
-        ],
-        "after": [
-          100000
-        ],
-        "previousSeenAt": "2026-12-10T19:16:37+08:00",
-        "previousScheduleDate": "2026-12-10",
-        "scheduleDate": "2026-12-11"
-      },
-      {
-        "movieId": "2026/ramayana-directors-cut",
-        "cinemaId": "cinemaxx-plaza-renon",
-        "format": "Regular 2D",
-        "before": [
-          25000
-        ],
-        "after": [
-          47000
-        ],
-        "previousSeenAt": "2026-12-08T16:11:46+08:00",
-        "previousScheduleDate": "2026-12-08",
-        "scheduleDate": "2026-12-11"
-      },
-      {
-        "movieId": "2026/ramayana-directors-cut",
-        "cinemaId": "cinemaxx-sidewalk-jimbaran",
-        "format": "Regular 2D",
-        "before": [
           40000
         ],
-        "after": [
-          50000
-        ],
-        "previousSeenAt": "2026-12-10T19:16:37+08:00",
-        "previousScheduleDate": "2026-12-10",
-        "scheduleDate": "2026-12-11"
+        "previousSeenAt": "2026-12-11T20:01:05+08:00",
+        "previousScheduleDate": "2026-12-11",
+        "scheduleDate": "2026-12-12"
       },
       {
-        "movieId": "2026/ramayana-directors-cut",
+        "movieId": "2026/hexed",
         "cinemaId": "galeria-xxi",
         "format": "Reguler 2D",
         "before": [
           35000
         ],
         "after": [
-          40000
+          50000
         ],
-        "previousSeenAt": "2026-12-10T19:16:37+08:00",
-        "previousScheduleDate": "2026-12-10",
-        "scheduleDate": "2026-12-11"
+        "previousSeenAt": "2026-12-08T16:11:46+08:00",
+        "previousScheduleDate": "2026-12-08",
+        "scheduleDate": "2026-12-12"
       },
       {
-        "movieId": "2026/ramayana-directors-cut",
-        "cinemaId": "icon-bali-xxi",
+        "movieId": "2026/home-a-loan",
+        "cinemaId": "cinemaxx-lippo-mall-kuta",
+        "format": "Regular 2D",
+        "before": [
+          30000
+        ],
+        "after": [
+          42000
+        ],
+        "previousSeenAt": "2026-12-11T20:01:05+08:00",
+        "previousScheduleDate": "2026-12-11",
+        "scheduleDate": "2026-12-12"
+      },
+      {
+        "movieId": "2026/maatrubhumi",
+        "cinemaId": "cinemaxx-sidewalk-jimbaran",
+        "format": "Regular 2D",
+        "before": [
+          50000
+        ],
+        "after": [
+          60000
+        ],
+        "previousSeenAt": "2026-12-11T20:01:05+08:00",
+        "previousScheduleDate": "2026-12-11",
+        "scheduleDate": "2026-12-12"
+      },
+      {
+        "movieId": "2026/menang-untuk-kalah",
+        "cinemaId": "park-23-xxi",
         "format": "Reguler 2D",
         "before": [
-          45000
+          30000
         ],
         "after": [
-          55000
+          40000
         ],
-        "previousSeenAt": "2026-12-10T19:16:37+08:00",
-        "previousScheduleDate": "2026-12-10",
-        "scheduleDate": "2026-12-11"
+        "previousSeenAt": "2026-12-11T20:01:05+08:00",
+        "previousScheduleDate": "2026-12-11",
+        "scheduleDate": "2026-12-12"
       },
       {
-        "movieId": "2026/ramayana-directors-cut",
-        "cinemaId": "level-21-xxi",
-        "format": "Premiere 2D",
-        "before": [
-          100000
-        ],
-        "after": [
-          150000
-        ],
-        "previousSeenAt": "2026-12-10T19:16:37+08:00",
-        "previousScheduleDate": "2026-12-10",
-        "scheduleDate": "2026-12-11"
-      },
-      {
-        "movieId": "2026/ramayana-directors-cut",
-        "cinemaId": "level-21-xxi",
+        "movieId": "2026/once-upon-a-time-in-the-middle-east",
+        "cinemaId": "beachwalk-xxi",
         "format": "Reguler 2D",
         "before": [
           50000
@@ -1139,27 +864,13 @@
         "after": [
           60000
         ],
-        "previousSeenAt": "2026-12-10T19:16:37+08:00",
-        "previousScheduleDate": "2026-12-10",
-        "scheduleDate": "2026-12-11"
+        "previousSeenAt": "2026-12-11T20:01:05+08:00",
+        "previousScheduleDate": "2026-12-11",
+        "scheduleDate": "2026-12-12"
       },
       {
-        "movieId": "2026/ramayana-directors-cut",
-        "cinemaId": "living-world-denpasar-xxi",
-        "format": "Premiere 2D",
-        "before": [
-          100000
-        ],
-        "after": [
-          150000
-        ],
-        "previousSeenAt": "2026-12-10T19:16:37+08:00",
-        "previousScheduleDate": "2026-12-10",
-        "scheduleDate": "2026-12-11"
-      },
-      {
-        "movieId": "2026/ramayana-directors-cut",
-        "cinemaId": "living-world-denpasar-xxi",
+        "movieId": "2026/once-upon-a-time-in-the-middle-east",
+        "cinemaId": "tsm-xxi",
         "format": "Reguler 2D",
         "before": [
           55000
@@ -1167,307 +878,209 @@
         "after": [
           65000
         ],
-        "previousSeenAt": "2026-12-10T19:16:37+08:00",
-        "previousScheduleDate": "2026-12-10",
-        "scheduleDate": "2026-12-11"
+        "previousSeenAt": "2026-12-11T20:01:05+08:00",
+        "previousScheduleDate": "2026-12-11",
+        "scheduleDate": "2026-12-12"
+      },
+      {
+        "movieId": "2026/pulang-kampung",
+        "cinemaId": "cinemaxx-lippo-mall-kuta",
+        "format": "Regular 2D",
+        "before": [
+          30000
+        ],
+        "after": [
+          42000
+        ],
+        "previousSeenAt": "2026-12-11T20:01:05+08:00",
+        "previousScheduleDate": "2026-12-11",
+        "scheduleDate": "2026-12-12"
+      },
+      {
+        "movieId": "2026/pulang-kampung",
+        "cinemaId": "level-21-xxi",
+        "format": "Reguler 2D",
+        "before": [
+          60000
+        ],
+        "after": [
+          70000
+        ],
+        "previousSeenAt": "2026-12-11T20:01:05+08:00",
+        "previousScheduleDate": "2026-12-11",
+        "scheduleDate": "2026-12-12"
+      },
+      {
+        "movieId": "2026/ramayana-directors-cut",
+        "cinemaId": "beachwalk-xxi",
+        "format": "Premiere 2D",
+        "before": [
+          150000
+        ],
+        "after": [
+          200000
+        ],
+        "previousSeenAt": "2026-12-11T20:01:05+08:00",
+        "previousScheduleDate": "2026-12-11",
+        "scheduleDate": "2026-12-12"
+      },
+      {
+        "movieId": "2026/ramayana-directors-cut",
+        "cinemaId": "cinemaxx-lippo-mall-kuta",
+        "format": "VIP 2D",
+        "before": [
+          100000
+        ],
+        "after": [
+          150000
+        ],
+        "previousSeenAt": "2026-12-11T20:01:05+08:00",
+        "previousScheduleDate": "2026-12-11",
+        "scheduleDate": "2026-12-12"
+      },
+      {
+        "movieId": "2026/ramayana-directors-cut",
+        "cinemaId": "cinemaxx-plaza-renon",
+        "format": "Regular 2D",
+        "before": [
+          47000
+        ],
+        "after": [
+          55000
+        ],
+        "previousSeenAt": "2026-12-11T20:01:05+08:00",
+        "previousScheduleDate": "2026-12-11",
+        "scheduleDate": "2026-12-12"
+      },
+      {
+        "movieId": "2026/ramayana-directors-cut",
+        "cinemaId": "cinemaxx-sidewalk-jimbaran",
+        "format": "Regular 2D",
+        "before": [
+          50000
+        ],
+        "after": [
+          60000
+        ],
+        "previousSeenAt": "2026-12-11T20:01:05+08:00",
+        "previousScheduleDate": "2026-12-11",
+        "scheduleDate": "2026-12-12"
+      },
+      {
+        "movieId": "2026/ramayana-directors-cut",
+        "cinemaId": "galeria-xxi",
+        "format": "Reguler 2D",
+        "before": [
+          40000
+        ],
+        "after": [
+          50000
+        ],
+        "previousSeenAt": "2026-12-11T20:01:05+08:00",
+        "previousScheduleDate": "2026-12-11",
+        "scheduleDate": "2026-12-12"
+      },
+      {
+        "movieId": "2026/ramayana-directors-cut",
+        "cinemaId": "icon-bali-xxi",
+        "format": "Reguler 2D",
+        "before": [
+          55000
+        ],
+        "after": [
+          65000
+        ],
+        "previousSeenAt": "2026-12-11T20:01:05+08:00",
+        "previousScheduleDate": "2026-12-11",
+        "scheduleDate": "2026-12-12"
+      },
+      {
+        "movieId": "2026/ramayana-directors-cut",
+        "cinemaId": "level-21-xxi",
+        "format": "Premiere 2D",
+        "before": [
+          150000
+        ],
+        "after": [
+          200000
+        ],
+        "previousSeenAt": "2026-12-11T20:01:05+08:00",
+        "previousScheduleDate": "2026-12-11",
+        "scheduleDate": "2026-12-12"
+      },
+      {
+        "movieId": "2026/ramayana-directors-cut",
+        "cinemaId": "level-21-xxi",
+        "format": "Reguler 2D",
+        "before": [
+          60000
+        ],
+        "after": [
+          70000
+        ],
+        "previousSeenAt": "2026-12-11T20:01:05+08:00",
+        "previousScheduleDate": "2026-12-11",
+        "scheduleDate": "2026-12-12"
+      },
+      {
+        "movieId": "2026/ramayana-directors-cut",
+        "cinemaId": "living-world-denpasar-xxi",
+        "format": "Premiere 2D",
+        "before": [
+          150000
+        ],
+        "after": [
+          200000
+        ],
+        "previousSeenAt": "2026-12-11T20:01:05+08:00",
+        "previousScheduleDate": "2026-12-11",
+        "scheduleDate": "2026-12-12"
+      },
+      {
+        "movieId": "2026/ramayana-directors-cut",
+        "cinemaId": "living-world-denpasar-xxi",
+        "format": "Reguler 2D",
+        "before": [
+          65000
+        ],
+        "after": [
+          75000
+        ],
+        "previousSeenAt": "2026-12-11T20:01:05+08:00",
+        "previousScheduleDate": "2026-12-11",
+        "scheduleDate": "2026-12-12"
       },
       {
         "movieId": "2026/ramayana-directors-cut",
         "cinemaId": "tsm-xxi",
         "format": "Reguler 2D",
         "before": [
-          45000
-        ],
-        "after": [
           55000
         ],
-        "previousSeenAt": "2026-12-08T16:11:46+08:00",
-        "previousScheduleDate": "2026-12-08",
-        "scheduleDate": "2026-12-11"
+        "after": [
+          65000
+        ],
+        "previousSeenAt": "2026-12-11T20:01:05+08:00",
+        "previousScheduleDate": "2026-12-11",
+        "scheduleDate": "2026-12-12"
       },
       {
         "movieId": "2026/rascal-does-not-dream-of-a-dear-friend",
         "cinemaId": "cinemaxx-lippo-mall-kuta",
         "format": "Regular 2D",
         "before": [
-          25000
-        ],
-        "after": [
           30000
         ],
-        "previousSeenAt": "2026-12-10T19:16:37+08:00",
-        "previousScheduleDate": "2026-12-10",
-        "scheduleDate": "2026-12-11"
+        "after": [
+          42000
+        ],
+        "previousSeenAt": "2026-12-11T20:01:05+08:00",
+        "previousScheduleDate": "2026-12-11",
+        "scheduleDate": "2026-12-12"
       },
       {
         "movieId": "2026/sara",
         "cinemaId": "tsm-xxi",
-        "format": "Reguler 2D",
-        "before": [
-          45000
-        ],
-        "after": [
-          55000
-        ],
-        "previousSeenAt": "2026-12-10T19:16:37+08:00",
-        "previousScheduleDate": "2026-12-10",
-        "scheduleDate": "2026-12-11"
-      },
-      {
-        "movieId": "2026/the-hunger-games-sunrise-on-the-reaping",
-        "cinemaId": "beachwalk-xxi",
-        "format": "Reguler 2D",
-        "before": [
-          40000
-        ],
-        "after": [
-          50000
-        ],
-        "previousSeenAt": "2026-12-10T19:16:37+08:00",
-        "previousScheduleDate": "2026-12-10",
-        "scheduleDate": "2026-12-11"
-      },
-      {
-        "movieId": "2026/the-hunger-games-sunrise-on-the-reaping",
-        "cinemaId": "cinemaxx-lippo-mall-kuta",
-        "format": "VIP 2D",
-        "before": [
-          75000
-        ],
-        "after": [
-          100000
-        ],
-        "previousSeenAt": "2026-12-10T19:16:37+08:00",
-        "previousScheduleDate": "2026-12-10",
-        "scheduleDate": "2026-12-11"
-      },
-      {
-        "movieId": "2026/the-hunger-games-sunrise-on-the-reaping",
-        "cinemaId": "cinemaxx-sidewalk-jimbaran",
-        "format": "Regular - (Magnify8) 2D",
-        "before": [
-          40000
-        ],
-        "after": [
-          50000
-        ],
-        "previousSeenAt": "2026-12-10T19:16:37+08:00",
-        "previousScheduleDate": "2026-12-10",
-        "scheduleDate": "2026-12-11"
-      },
-      {
-        "movieId": "2026/the-hunger-games-sunrise-on-the-reaping",
-        "cinemaId": "icon-bali-xxi",
-        "format": "Premiere 2D",
-        "before": [
-          100000
-        ],
-        "after": [
-          150000
-        ],
-        "previousSeenAt": "2026-12-10T19:16:37+08:00",
-        "previousScheduleDate": "2026-12-10",
-        "scheduleDate": "2026-12-11"
-      },
-      {
-        "movieId": "2026/the-hunger-games-sunrise-on-the-reaping",
-        "cinemaId": "tsm-xxi",
-        "format": "Premiere 2D",
-        "before": [
-          100000
-        ],
-        "after": [
-          150000
-        ],
-        "previousSeenAt": "2026-12-10T19:16:37+08:00",
-        "previousScheduleDate": "2026-12-10",
-        "scheduleDate": "2026-12-11"
-      },
-      {
-        "movieId": "2026/the-hunger-games-sunrise-on-the-reaping",
-        "cinemaId": "tsm-xxi",
-        "format": "Reguler 2D",
-        "before": [
-          45000
-        ],
-        "after": [
-          55000
-        ],
-        "previousSeenAt": "2026-12-10T19:16:37+08:00",
-        "previousScheduleDate": "2026-12-10",
-        "scheduleDate": "2026-12-11"
-      },
-      {
-        "movieId": "2026/violent-night-2",
-        "cinemaId": "cinemaxx-lippo-mall-kuta",
-        "format": "VIP 2D",
-        "before": [
-          75000
-        ],
-        "after": [
-          100000
-        ],
-        "previousSeenAt": "2026-12-10T19:16:37+08:00",
-        "previousScheduleDate": "2026-12-10",
-        "scheduleDate": "2026-12-11"
-      },
-      {
-        "movieId": "2026/your-name",
-        "cinemaId": "cinemaxx-lippo-mall-kuta",
-        "format": "Regular 2D",
-        "before": [
-          25000
-        ],
-        "after": [
-          30000
-        ],
-        "previousSeenAt": "2026-12-10T19:16:37+08:00",
-        "previousScheduleDate": "2026-12-10",
-        "scheduleDate": "2026-12-11"
-      },
-      {
-        "movieId": "2026/your-name",
-        "cinemaId": "cinemaxx-plaza-renon",
-        "format": "Regular 2D",
-        "before": [
-          42000
-        ],
-        "after": [
-          47000
-        ],
-        "previousSeenAt": "2026-12-10T19:16:37+08:00",
-        "previousScheduleDate": "2026-12-10",
-        "scheduleDate": "2026-12-11"
-      },
-      {
-        "movieId": "2026/your-name",
-        "cinemaId": "cinemaxx-sidewalk-jimbaran",
-        "format": "Regular 2D",
-        "before": [
-          40000
-        ],
-        "after": [
-          50000
-        ],
-        "previousSeenAt": "2026-12-10T19:16:37+08:00",
-        "previousScheduleDate": "2026-12-10",
-        "scheduleDate": "2026-12-11"
-      },
-      {
-        "movieId": "2026/your-name",
-        "cinemaId": "level-21-xxi",
-        "format": "Reguler 2D",
-        "before": [
-          50000
-        ],
-        "after": [
-          60000
-        ],
-        "previousSeenAt": "2026-12-10T19:16:37+08:00",
-        "previousScheduleDate": "2026-12-10",
-        "scheduleDate": "2026-12-11"
-      },
-      {
-        "movieId": "2026/zero-ad-the-birth-of-christ",
-        "cinemaId": "beachwalk-xxi",
-        "format": "Reguler 2D",
-        "before": [
-          40000
-        ],
-        "after": [
-          50000
-        ],
-        "previousSeenAt": "2026-12-10T19:16:37+08:00",
-        "previousScheduleDate": "2026-12-10",
-        "scheduleDate": "2026-12-11"
-      },
-      {
-        "movieId": "2026/zero-ad-the-birth-of-christ",
-        "cinemaId": "cinemaxx-lippo-mall-kuta",
-        "format": "Regular 2D",
-        "before": [
-          25000
-        ],
-        "after": [
-          30000
-        ],
-        "previousSeenAt": "2026-12-10T19:16:37+08:00",
-        "previousScheduleDate": "2026-12-10",
-        "scheduleDate": "2026-12-11"
-      },
-      {
-        "movieId": "2026/zero-ad-the-birth-of-christ",
-        "cinemaId": "cinemaxx-lippo-mall-kuta",
-        "format": "VIP 2D",
-        "before": [
-          75000
-        ],
-        "after": [
-          100000
-        ],
-        "previousSeenAt": "2026-12-10T19:16:37+08:00",
-        "previousScheduleDate": "2026-12-10",
-        "scheduleDate": "2026-12-11"
-      },
-      {
-        "movieId": "2026/zero-ad-the-birth-of-christ",
-        "cinemaId": "cinemaxx-plaza-renon",
-        "format": "Regular 2D",
-        "before": [
-          42000
-        ],
-        "after": [
-          47000
-        ],
-        "previousSeenAt": "2026-12-09T15:40:33+08:00",
-        "previousScheduleDate": "2026-12-09",
-        "scheduleDate": "2026-12-11"
-      },
-      {
-        "movieId": "2026/zero-ad-the-birth-of-christ",
-        "cinemaId": "cinemaxx-sidewalk-jimbaran",
-        "format": "Regular 2D",
-        "before": [
-          40000
-        ],
-        "after": [
-          50000
-        ],
-        "previousSeenAt": "2026-12-10T19:16:37+08:00",
-        "previousScheduleDate": "2026-12-10",
-        "scheduleDate": "2026-12-11"
-      },
-      {
-        "movieId": "2026/zero-ad-the-birth-of-christ",
-        "cinemaId": "denpasar-cineplex",
-        "format": "Deluxe",
-        "before": [
-          20000
-        ],
-        "after": [
-          25000
-        ],
-        "previousSeenAt": "2026-12-10T19:16:37+08:00",
-        "previousScheduleDate": "2026-12-10",
-        "scheduleDate": "2026-12-11"
-      },
-      {
-        "movieId": "2026/zero-ad-the-birth-of-christ",
-        "cinemaId": "level-21-xxi",
-        "format": "Reguler 2D",
-        "before": [
-          50000
-        ],
-        "after": [
-          60000
-        ],
-        "previousSeenAt": "2026-12-10T19:16:37+08:00",
-        "previousScheduleDate": "2026-12-10",
-        "scheduleDate": "2026-12-11"
-      },
-      {
-        "movieId": "2026/zero-ad-the-birth-of-christ",
-        "cinemaId": "living-world-denpasar-xxi",
         "format": "Reguler 2D",
         "before": [
           55000
@@ -1475,23 +1088,261 @@
         "after": [
           65000
         ],
-        "previousSeenAt": "2026-12-10T19:16:37+08:00",
-        "previousScheduleDate": "2026-12-10",
-        "scheduleDate": "2026-12-11"
+        "previousSeenAt": "2026-12-11T20:01:05+08:00",
+        "previousScheduleDate": "2026-12-11",
+        "scheduleDate": "2026-12-12"
+      },
+      {
+        "movieId": "2026/the-hunger-games-sunrise-on-the-reaping",
+        "cinemaId": "beachwalk-xxi",
+        "format": "Reguler 2D",
+        "before": [
+          50000
+        ],
+        "after": [
+          60000
+        ],
+        "previousSeenAt": "2026-12-11T20:01:05+08:00",
+        "previousScheduleDate": "2026-12-11",
+        "scheduleDate": "2026-12-12"
+      },
+      {
+        "movieId": "2026/the-hunger-games-sunrise-on-the-reaping",
+        "cinemaId": "cinemaxx-lippo-mall-kuta",
+        "format": "VIP 2D",
+        "before": [
+          100000
+        ],
+        "after": [
+          150000
+        ],
+        "previousSeenAt": "2026-12-11T20:01:05+08:00",
+        "previousScheduleDate": "2026-12-11",
+        "scheduleDate": "2026-12-12"
+      },
+      {
+        "movieId": "2026/the-hunger-games-sunrise-on-the-reaping",
+        "cinemaId": "cinemaxx-sidewalk-jimbaran",
+        "format": "Regular - (Magnify8) 2D",
+        "before": [
+          50000
+        ],
+        "after": [
+          60000
+        ],
+        "previousSeenAt": "2026-12-11T20:01:05+08:00",
+        "previousScheduleDate": "2026-12-11",
+        "scheduleDate": "2026-12-12"
+      },
+      {
+        "movieId": "2026/the-hunger-games-sunrise-on-the-reaping",
+        "cinemaId": "icon-bali-xxi",
+        "format": "Premiere 2D",
+        "before": [
+          150000
+        ],
+        "after": [
+          200000
+        ],
+        "previousSeenAt": "2026-12-11T20:01:05+08:00",
+        "previousScheduleDate": "2026-12-11",
+        "scheduleDate": "2026-12-12"
+      },
+      {
+        "movieId": "2026/the-hunger-games-sunrise-on-the-reaping",
+        "cinemaId": "tsm-xxi",
+        "format": "Premiere 2D",
+        "before": [
+          150000
+        ],
+        "after": [
+          200000
+        ],
+        "previousSeenAt": "2026-12-11T20:01:05+08:00",
+        "previousScheduleDate": "2026-12-11",
+        "scheduleDate": "2026-12-12"
+      },
+      {
+        "movieId": "2026/the-hunger-games-sunrise-on-the-reaping",
+        "cinemaId": "tsm-xxi",
+        "format": "Reguler 2D",
+        "before": [
+          55000
+        ],
+        "after": [
+          65000
+        ],
+        "previousSeenAt": "2026-12-11T20:01:05+08:00",
+        "previousScheduleDate": "2026-12-11",
+        "scheduleDate": "2026-12-12"
+      },
+      {
+        "movieId": "2026/your-name",
+        "cinemaId": "cinemaxx-lippo-mall-kuta",
+        "format": "Regular 2D",
+        "before": [
+          30000
+        ],
+        "after": [
+          42000
+        ],
+        "previousSeenAt": "2026-12-11T20:01:05+08:00",
+        "previousScheduleDate": "2026-12-11",
+        "scheduleDate": "2026-12-12"
+      },
+      {
+        "movieId": "2026/your-name",
+        "cinemaId": "cinemaxx-plaza-renon",
+        "format": "Regular 2D",
+        "before": [
+          47000
+        ],
+        "after": [
+          55000
+        ],
+        "previousSeenAt": "2026-12-11T20:01:05+08:00",
+        "previousScheduleDate": "2026-12-11",
+        "scheduleDate": "2026-12-12"
+      },
+      {
+        "movieId": "2026/your-name",
+        "cinemaId": "level-21-xxi",
+        "format": "Reguler 2D",
+        "before": [
+          60000
+        ],
+        "after": [
+          70000
+        ],
+        "previousSeenAt": "2026-12-11T20:01:05+08:00",
+        "previousScheduleDate": "2026-12-11",
+        "scheduleDate": "2026-12-12"
+      },
+      {
+        "movieId": "2026/zero-ad-the-birth-of-christ",
+        "cinemaId": "beachwalk-xxi",
+        "format": "Reguler 2D",
+        "before": [
+          50000
+        ],
+        "after": [
+          60000
+        ],
+        "previousSeenAt": "2026-12-11T20:01:05+08:00",
+        "previousScheduleDate": "2026-12-11",
+        "scheduleDate": "2026-12-12"
+      },
+      {
+        "movieId": "2026/zero-ad-the-birth-of-christ",
+        "cinemaId": "cinemaxx-lippo-mall-kuta",
+        "format": "Regular 2D",
+        "before": [
+          30000
+        ],
+        "after": [
+          42000
+        ],
+        "previousSeenAt": "2026-12-11T20:01:05+08:00",
+        "previousScheduleDate": "2026-12-11",
+        "scheduleDate": "2026-12-12"
+      },
+      {
+        "movieId": "2026/zero-ad-the-birth-of-christ",
+        "cinemaId": "cinemaxx-lippo-mall-kuta",
+        "format": "VIP 2D",
+        "before": [
+          100000
+        ],
+        "after": [
+          150000
+        ],
+        "previousSeenAt": "2026-12-11T20:01:05+08:00",
+        "previousScheduleDate": "2026-12-11",
+        "scheduleDate": "2026-12-12"
+      },
+      {
+        "movieId": "2026/zero-ad-the-birth-of-christ",
+        "cinemaId": "cinemaxx-plaza-renon",
+        "format": "Regular 2D",
+        "before": [
+          47000
+        ],
+        "after": [
+          55000
+        ],
+        "previousSeenAt": "2026-12-11T20:01:05+08:00",
+        "previousScheduleDate": "2026-12-11",
+        "scheduleDate": "2026-12-12"
+      },
+      {
+        "movieId": "2026/zero-ad-the-birth-of-christ",
+        "cinemaId": "cinemaxx-sidewalk-jimbaran",
+        "format": "Regular 2D",
+        "before": [
+          50000
+        ],
+        "after": [
+          60000
+        ],
+        "previousSeenAt": "2026-12-11T20:01:05+08:00",
+        "previousScheduleDate": "2026-12-11",
+        "scheduleDate": "2026-12-12"
+      },
+      {
+        "movieId": "2026/zero-ad-the-birth-of-christ",
+        "cinemaId": "level-21-xxi",
+        "format": "Reguler 2D",
+        "before": [
+          60000
+        ],
+        "after": [
+          70000
+        ],
+        "previousSeenAt": "2026-12-11T20:01:05+08:00",
+        "previousScheduleDate": "2026-12-11",
+        "scheduleDate": "2026-12-12"
+      },
+      {
+        "movieId": "2026/zero-ad-the-birth-of-christ",
+        "cinemaId": "living-world-denpasar-xxi",
+        "format": "Reguler 2D",
+        "before": [
+          65000
+        ],
+        "after": [
+          75000
+        ],
+        "previousSeenAt": "2026-12-11T20:01:05+08:00",
+        "previousScheduleDate": "2026-12-11",
+        "scheduleDate": "2026-12-12"
+      },
+      {
+        "movieId": "2026/zero-ad-the-birth-of-christ",
+        "cinemaId": "park-23-xxi",
+        "format": "Reguler 2D",
+        "before": [
+          30000
+        ],
+        "after": [
+          40000
+        ],
+        "previousSeenAt": "2026-12-11T20:01:05+08:00",
+        "previousScheduleDate": "2026-12-11",
+        "scheduleDate": "2026-12-12"
       },
       {
         "movieId": "2026/zero-ad-the-birth-of-christ",
         "cinemaId": "tsm-xxi",
         "format": "Reguler 2D",
         "before": [
-          45000
-        ],
-        "after": [
           55000
         ],
-        "previousSeenAt": "2026-12-10T19:16:37+08:00",
-        "previousScheduleDate": "2026-12-10",
-        "scheduleDate": "2026-12-11"
+        "after": [
+          65000
+        ],
+        "previousSeenAt": "2026-12-11T20:01:05+08:00",
+        "previousScheduleDate": "2026-12-11",
+        "scheduleDate": "2026-12-12"
       }
     ],
     "availabilityChanges": [
@@ -1500,12 +1351,12 @@
         "before": {
           "cinemaCount": 1,
           "formatListingCount": 1,
-          "showtimeCount": 5
+          "showtimeCount": 2
         },
         "after": {
-          "cinemaCount": 1,
-          "formatListingCount": 1,
-          "showtimeCount": 2
+          "cinemaCount": 0,
+          "formatListingCount": 0,
+          "showtimeCount": 0
         }
       },
       {
@@ -1513,68 +1364,29 @@
         "before": {
           "cinemaCount": 11,
           "formatListingCount": 11,
-          "showtimeCount": 85
+          "showtimeCount": 89
         },
         "after": {
           "cinemaCount": 11,
           "formatListingCount": 11,
-          "showtimeCount": 89
+          "showtimeCount": 77
         }
       },
       {
         "movieId": "2026/desember-jani",
         "before": {
-          "cinemaCount": 2,
-          "formatListingCount": 2,
-          "showtimeCount": 7
-        },
-        "after": {
-          "cinemaCount": 3,
-          "formatListingCount": 3,
-          "showtimeCount": 10
-        }
-      },
-      {
-        "movieId": "2026/focker-in-law",
-        "before": {
-          "cinemaCount": 1,
-          "formatListingCount": 1,
-          "showtimeCount": 1
-        },
-        "after": {
-          "cinemaCount": 1,
-          "formatListingCount": 1,
-          "showtimeCount": 2
-        }
-      },
-      {
-        "movieId": "2026/hajatan-setan",
-        "before": {
           "cinemaCount": 3,
           "formatListingCount": 3,
           "showtimeCount": 10
         },
         "after": {
-          "cinemaCount": 2,
-          "formatListingCount": 2,
-          "showtimeCount": 5
+          "cinemaCount": 4,
+          "formatListingCount": 4,
+          "showtimeCount": 8
         }
       },
       {
-        "movieId": "2026/menang-untuk-kalah",
-        "before": {
-          "cinemaCount": 1,
-          "formatListingCount": 1,
-          "showtimeCount": 2
-        },
-        "after": {
-          "cinemaCount": 1,
-          "formatListingCount": 1,
-          "showtimeCount": 1
-        }
-      },
-      {
-        "movieId": "2026/once-upon-a-time-in-the-middle-east",
+        "movieId": "2026/ghost-soldier",
         "before": {
           "cinemaCount": 3,
           "formatListingCount": 3,
@@ -1587,37 +1399,37 @@
         }
       },
       {
-        "movieId": "2026/pulang-kampung",
+        "movieId": "2026/godzilla-minus-zero",
         "before": {
-          "cinemaCount": 6,
-          "formatListingCount": 6,
-          "showtimeCount": 14
+          "cinemaCount": 0,
+          "formatListingCount": 0,
+          "showtimeCount": 0
         },
         "after": {
-          "cinemaCount": 5,
-          "formatListingCount": 5,
-          "showtimeCount": 14
+          "cinemaCount": 1,
+          "formatListingCount": 1,
+          "showtimeCount": 2
         }
       },
       {
-        "movieId": "2026/ramayana-directors-cut",
+        "movieId": "2026/hajatan-setan",
         "before": {
-          "cinemaCount": 10,
-          "formatListingCount": 12,
-          "showtimeCount": 23
+          "cinemaCount": 2,
+          "formatListingCount": 2,
+          "showtimeCount": 5
         },
         "after": {
-          "cinemaCount": 11,
-          "formatListingCount": 13,
-          "showtimeCount": 26
+          "cinemaCount": 2,
+          "formatListingCount": 2,
+          "showtimeCount": 8
         }
       },
       {
-        "movieId": "2026/sara",
+        "movieId": "2026/hexed",
         "before": {
           "cinemaCount": 1,
           "formatListingCount": 1,
-          "showtimeCount": 5
+          "showtimeCount": 1
         },
         "after": {
           "cinemaCount": 2,
@@ -1626,7 +1438,7 @@
         }
       },
       {
-        "movieId": "2026/sumpah-darah",
+        "movieId": "2026/josephine",
         "before": {
           "cinemaCount": 1,
           "formatListingCount": 1,
@@ -1639,83 +1451,164 @@
         }
       },
       {
+        "movieId": "2026/look-back-live-action",
+        "before": {
+          "cinemaCount": 1,
+          "formatListingCount": 1,
+          "showtimeCount": 1
+        },
+        "after": {
+          "cinemaCount": 0,
+          "formatListingCount": 0,
+          "showtimeCount": 0
+        }
+      },
+      {
+        "movieId": "2026/maatrubhumi",
+        "before": {
+          "cinemaCount": 1,
+          "formatListingCount": 1,
+          "showtimeCount": 2
+        },
+        "after": {
+          "cinemaCount": 1,
+          "formatListingCount": 1,
+          "showtimeCount": 1
+        }
+      },
+      {
+        "movieId": "2026/once-upon-a-time-in-the-middle-east",
+        "before": {
+          "cinemaCount": 3,
+          "formatListingCount": 3,
+          "showtimeCount": 7
+        },
+        "after": {
+          "cinemaCount": 3,
+          "formatListingCount": 3,
+          "showtimeCount": 6
+        }
+      },
+      {
+        "movieId": "2026/pulang-kampung",
+        "before": {
+          "cinemaCount": 5,
+          "formatListingCount": 5,
+          "showtimeCount": 14
+        },
+        "after": {
+          "cinemaCount": 3,
+          "formatListingCount": 3,
+          "showtimeCount": 10
+        }
+      },
+      {
+        "movieId": "2026/ramayana-directors-cut",
+        "before": {
+          "cinemaCount": 11,
+          "formatListingCount": 13,
+          "showtimeCount": 26
+        },
+        "after": {
+          "cinemaCount": 10,
+          "formatListingCount": 12,
+          "showtimeCount": 25
+        }
+      },
+      {
+        "movieId": "2026/rascal-does-not-dream-of-a-dear-friend",
+        "before": {
+          "cinemaCount": 1,
+          "formatListingCount": 1,
+          "showtimeCount": 2
+        },
+        "after": {
+          "cinemaCount": 1,
+          "formatListingCount": 1,
+          "showtimeCount": 1
+        }
+      },
+      {
+        "movieId": "2026/sara",
+        "before": {
+          "cinemaCount": 2,
+          "formatListingCount": 2,
+          "showtimeCount": 3
+        },
+        "after": {
+          "cinemaCount": 1,
+          "formatListingCount": 1,
+          "showtimeCount": 2
+        }
+      },
+      {
         "movieId": "2026/the-hunger-games-sunrise-on-the-reaping",
         "before": {
           "cinemaCount": 5,
           "formatListingCount": 6,
-          "showtimeCount": 10
+          "showtimeCount": 16
         },
         "after": {
           "cinemaCount": 5,
           "formatListingCount": 6,
-          "showtimeCount": 16
+          "showtimeCount": 14
+        }
+      },
+      {
+        "movieId": "2026/violent-night-2",
+        "before": {
+          "cinemaCount": 1,
+          "formatListingCount": 1,
+          "showtimeCount": 1
+        },
+        "after": {
+          "cinemaCount": 0,
+          "formatListingCount": 0,
+          "showtimeCount": 0
         }
       },
       {
         "movieId": "2026/your-name",
         "before": {
-          "cinemaCount": 7,
-          "formatListingCount": 7,
-          "showtimeCount": 12
-        },
-        "after": {
           "cinemaCount": 5,
           "formatListingCount": 5,
           "showtimeCount": 6
+        },
+        "after": {
+          "cinemaCount": 4,
+          "formatListingCount": 4,
+          "showtimeCount": 5
         }
       },
       {
         "movieId": "2026/zero-ad-the-birth-of-christ",
         "before": {
-          "cinemaCount": 8,
-          "formatListingCount": 9,
+          "cinemaCount": 10,
+          "formatListingCount": 11,
           "showtimeCount": 30
         },
         "after": {
           "cinemaCount": 10,
           "formatListingCount": 11,
-          "showtimeCount": 30
+          "showtimeCount": 28
         }
       }
     ],
     "metadataChanges": [
       {
-        "movieId": "2026/12-mile-guiding-the-archipelago",
-        "fields": [
-          "sourceReleaseDate"
-        ]
-      },
-      {
         "movieId": "2026/maatrubhumi",
-        "fields": [
-          "runtimeMinutes",
-          "ageRating",
-          "genres"
-        ]
-      },
-      {
-        "movieId": "2026/pok-ame-ame",
-        "fields": [
-          "runtimeMinutes",
-          "ageRating",
-          "genres",
-          "sourceReleaseDate"
-        ]
-      },
-      {
-        "movieId": "2026/sara",
         "fields": [
           "sourceReleaseDate"
         ]
       }
     ]
   },
-  "completedAt": "2026-12-11T20:01:05+08:00",
-  "snapshotRefreshedAt": "2026-12-11T20:01:05+08:00",
+  "completedAt": "2026-12-12T20:20:35+08:00",
+  "snapshotRefreshedAt": "2026-12-12T20:20:35+08:00",
   "counts": {
-    "movies": 23,
+    "movies": 20,
     "cinemas": 12,
-    "formatListings": 76,
-    "showtimes": 234
+    "formatListings": 70,
+    "showtimes": 207
   }
 }
