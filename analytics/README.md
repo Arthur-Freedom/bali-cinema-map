@@ -35,7 +35,7 @@ The dashboard's charts need the Worker secret `CF_BEARER_TOKEN`: a Cloudflare AP
 
 1. Go to dash.cloudflare.com/profile/api-tokens, choose **Create token → Custom token**.
 2. Add the permission **Account → Account Analytics → Read** and create the token.
-3. In `analytics/`, run `npx wrangler secret put CF_BEARER_TOKEN` and paste the token when asked.
+3. In `analytics/`, run `node set-dashboard-token.mjs` and paste the token when asked (it shows `*`). The script checks that Cloudflare accepts the token, that it can read Analytics Engine and that it cannot manage Workers, then stores it with `wrangler secret put CF_BEARER_TOKEN`.
 
 Until then the dashboard signs in but cannot show data; collection works regardless.
 

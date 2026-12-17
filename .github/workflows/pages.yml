@@ -35,6 +35,8 @@ jobs:
         run: node --test scripts/test_showtime_utils.cjs
       - name: Check page loading order and published files
         run: node --test scripts/test_page_loading.cjs
+      - name: Check Compare controls, grouped results and the map popup
+        run: node --test scripts/test_ux_controls.cjs scripts/test_ux_results.cjs scripts/test_ux_popup.cjs
       - name: Check owner refresh authorization
         run: node --test owner-service/worker.test.mjs owner-service/push.test.mjs scripts/test_movie_alerts.cjs scripts/test_owner_refresh.cjs scripts/test_push_preferences.cjs
       - uses: actions/setup-node@v4
