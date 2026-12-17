@@ -24,6 +24,9 @@
     movieType.value = value;
   }
   const priceSort = document.getElementById('price-sort');
+  const comparisonReset = document.getElementById('comparison-reset');
+  // "Nearest to me" picked before a starting point exists: applied as soon as one is set.
+  let wantsNearest = false, lastSort = 'price';
   const movieDataStatus = document.getElementById('movie-data-status');
   const comparisonRows = document.getElementById('comparison-rows');
   const movieSource = document.getElementById('movie-source');
@@ -98,11 +101,15 @@
   }
   function updateMovieChoices(preferred = movieSelect.value) {
     const matchingIds = new Set(showtimes.screenings.filter(s => matchesMovieType(s.format, movieExperience())).map(s => s.movieId));
-    const movies = showtimes.movies.filter(m => matchingIds.has(m.id) && matchesMovieLanguage(m, movieLanguage.value));
+    const matches = movie => matchingIds.has(movie.id) && matchesMovieLanguage(movie, movieLanguage.value);
+    const movies = showtimes.movies.filter(matches);
+    // A filter never drops the picked movie: it stays chosen and the results explain what the filter excludes.
+    const kept = showtimes.movies.find(movie => movie.id === preferred && !matches(movie));
     movieSelect.replaceChildren(new Option(movies.length ? 'Choose a movie…' : 'No matching movies', ''));
-    movies.forEach(movie => movieSelect.add(new Option(movie.title, movie.id)));
-    movieSelect.value = movies.some(movie=>movie.id===preferred) ? preferred : '';
-    movieSelect.disabled = !movies.length;
+    showtimes.movies.filter(movie => matches(movie) || movie === kept)
+      .forEach(movie => movieSelect.add(new Option(movie === kept ? `${movie.title} (not in these filters)` : movie.title, movie.id)));
+    movieSelect.value = movies.some(movie=>movie.id===preferred) || kept ? preferred : '';
+    movieSelect.disabled = !movies.length && !kept;
     const dateText = new Intl.DateTimeFormat('en-GB', {day:'numeric', month:'short', timeZone:'Asia/Makassar'}).format(new Date(`${showtimes.date}T12:00:00+08:00`));
     movieDataStatus.textContent = `${movies.length} ${movies.length === 1 ? 'movie' : 'movies'} · listings for ${dateText}`;
   }
@@ -155,11 +162,19 @@
     }, {once:true});
     trailerPlayer.append(start);
   }
-  function renderComparison() {
+  function renderSortChoice() {
+    if (origin && wantsNearest) { priceSort.value = 'distance'; wantsNearest = false; if (comparing) updateMovieUrl(); }
+    if (!origin && priceSort.value === 'distance') { priceSort.value = 'price'; wantsNearest = true; }
+    lastSort = priceSort.value;
+    priceSort.querySelector('option[value="distance"]').textContent = origin ? 'Nearest to me' : 'Nearest to me (set a starting point)';
+    document.getElementById('sort-hint').hidden = !wantsNearest;
+    if (!wantsNearest) document.getElementById('sort-hint-status').textContent = '';
     document.getElementById('time-sort-note').hidden = priceSort.value !== 'time';
-    priceSort.querySelector('option[value="distance"]').disabled = !origin;
-    if (!origin && priceSort.value === 'distance') priceSort.value = 'price';
+  }
+  function renderComparison() {
+    renderSortChoice();
     const movie = showtimes?.movies.find(m => m.id === movieSelect.value);
+    document.getElementById('comparison-sort').hidden = !movie;
     renderMovieLanguage(movie);
     updateTrailer(movie);
     document.getElementById('comparison-title').textContent = movie?.title || 'Pick a movie to compare';
@@ -172,7 +187,8 @@
     movieSource.href = `${movie.url.replace(/\/$/, '')}/di-bali/`;
     const all = movieOffers();
     const now = Date.now();
-    const offers = all.filter(s => matchesMovieType(s.format, movieExperience()))
+    const languageMatches = matchesMovieLanguage(movie, movieLanguage.value);
+    const offers = all.filter(s => languageMatches && matchesMovieType(s.format, movieExperience()))
       .map(s => ({...s, next:nextShowtime(showtimes.date, s.times, now), cinema: cinemas.find(c => c.id === s.cinemaId)})).filter(s => s.cinema);
     const priced = offers.filter(s => Number.isFinite(s.price));
     const minimum = priced.length ? Math.min(...priced.map(s => s.price)) : null;
@@ -227,7 +243,7 @@
       }
       row.append(venue, format, price, times); comparisonRows.append(row);
     });
-    document.getElementById('comparison-empty').hidden = offers.length > 0;
+    renderExcluded(movie, offers.length, all.length, languageMatches);
     const filteringFormats = Boolean(movieExperience());
     const listedIds = new Set((filteringFormats ? offers : all).map(s => s.cinemaId));
     const unlisted = cinemas.filter(c => !listedIds.has(c.id));
@@ -236,6 +252,17 @@
     document.getElementById('unlisted-names').textContent = `${unlisted.map(c => c.name).join(' · ')}. ${filteringFormats ? 'No matching studio listing in the saved schedule; the film may play in another format.' : 'No listing in the saved schedule; this does not confirm the film is unavailable.'}`;
     const refreshed = new Intl.DateTimeFormat('en-GB', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit', timeZone:'Asia/Makassar'}).format(new Date(showtimes.refreshedAt));
     document.getElementById('comparison-updated').textContent = `Source: JadwalNonton · ${showtimes.sources.length} cinema schedules checked · refreshed ${refreshed} WITA. Listed prices may differ from the final booking total.`;
+  }
+  // When a filter leaves the picked movie without rows, say which filter and offer to reset it.
+  function renderExcluded(movie, shown, listed, languageMatches) {
+    const resetFilter = !shown && listed ? (languageMatches ? 'format' : 'language') : '';
+    document.getElementById('comparison-empty').hidden = shown > 0;
+    document.getElementById('comparison-empty-text').textContent = resetFilter === 'language'
+      ? `${movie.title} is not listed in ${movieLanguage.selectedOptions[0].textContent}.`
+      : resetFilter === 'format' ? `No ${selectedExperience().textContent} listings for ${movie.title}.` : 'No listings for this movie.';
+    comparisonReset.hidden = !resetFilter;
+    comparisonReset.dataset.filter = resetFilter;
+    comparisonReset.textContent = resetFilter === 'language' ? 'Show any language' : 'Show all formats';
   }
   // index.html starts the cinema and schedule downloads; each is used once, then requests are fresh.
   const earlyRequests = window.cinemaRequests || {};
@@ -293,8 +320,26 @@
   document.getElementById('view-movies').addEventListener('click', () => switchView('movies'));
   movieType.addEventListener('change', () => {updateMovieChoices(); renderComparison(); updateMovieUrl();});
   movieLanguage.addEventListener('change', () => {updateMovieChoices(); renderComparison(); updateMovieUrl();});
-  movieSelect.addEventListener('change', () => {renderComparison(); updateMovieUrl();});
-  priceSort.addEventListener('change', () => {renderComparison(); updateMovieUrl();});
+  movieSelect.addEventListener('change', () => {updateMovieChoices(); renderComparison(); updateMovieUrl();});
+  priceSort.addEventListener('change', () => {
+    wantsNearest = priceSort.value === 'distance' && !origin;
+    if (wantsNearest) priceSort.value = lastSort;
+    renderComparison(); updateMovieUrl();
+  });
+  comparisonReset.addEventListener('click', () => {
+    if (comparisonReset.dataset.filter === 'language') movieLanguage.value = '';
+    else setMovieExperience('');
+    updateMovieChoices(); renderComparison(); updateMovieUrl();
+  });
+  // The location answer appears beside the map; while the hint is open, show it here as well.
+  const sortHintStatus = document.getElementById('sort-hint-status');
+  document.getElementById('sort-use-location').addEventListener('click', () => { useLocation.click(); sortHintStatus.textContent = pointStatus.textContent; });
+  const pointStatusMirror = new MutationObserver(() => { if (wantsNearest) sortHintStatus.textContent = pointStatus.textContent; });
+  pointStatusMirror.observe(pointStatus, {childList:true, characterData:true, subtree:true});
+  document.getElementById('sort-choose-point').addEventListener('click', () => {
+    switchView('map');
+    if (!choosing) choosePoint.click();
+  });
   // Keep next-session ordering current while preserving focus on any row action.
   function refreshUpcoming() {
     if (comparing && priceSort.value === 'time' && !document.hidden && !comparisonRows.contains(document.activeElement)) renderComparison();
