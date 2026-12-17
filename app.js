@@ -155,6 +155,89 @@
     }, {once:true});
     trailerPlayer.append(start);
   }
+  // Compare results: one block per cinema, an overview of today's films before one is picked,
+  // and a plain notice once every session of the day has started.
+  const {groupOffersByCinema, summarizeMovies} = window.CinemaShowtimes;
+  const comparisonTable = document.querySelector('.comparison-table');
+  const comparisonNote = document.querySelector('.comparison-note');
+  const comparisonSummary = document.getElementById('comparison-summary');
+  const nightNotice = document.createElement('div');
+  nightNotice.className = 'night-notice'; nightNotice.hidden = true;
+  const nightText = document.createElement('p');
+  const showPast = document.createElement('button'); showPast.type = 'button'; showPast.className = 'show-past';
+  showPast.setAttribute('aria-controls', 'comparison-rows');
+  nightNotice.append(nightText, showPast);
+  const filmOverview = document.createElement('ul');
+  filmOverview.className = 'film-overview'; filmOverview.hidden = true; filmOverview.setAttribute('aria-label', 'Today’s films');
+  document.getElementById('comparison-results').before(nightNotice, filmOverview);
+  let pastShownFor = '';
+  showPast.addEventListener('click', () => {
+    pastShownFor = pastShownFor === movieSelect.value ? '' : movieSelect.value;
+    renderComparison(); showPast.focus();
+  });
+  const baliToday = () => new Intl.DateTimeFormat('en-CA', {timeZone:'Asia/Makassar', year:'numeric', month:'2-digit', day:'2-digit'}).format(new Date());
+  // The schedule refreshes at 07:17 and 13:17 WITA, so after midnight the saved day is yesterday.
+  const scheduleDay = () => showtimes.date === baliToday() ? 'today' : showtimes.date < baliToday() ? 'past' : 'future';
+  const finishedText = (day, subject) => day === 'today'
+    ? `All of today’s sessions${subject} have started. Tomorrow’s listings usually arrive around 07:17 WITA.`
+    : `Every session${subject} in these saved listings has started. Today’s listings usually arrive around 07:17 WITA.`;
+  function showNightNotice(text, button = '') {
+    nightNotice.hidden = !text; nightText.textContent = text;
+    showPast.hidden = !button; showPast.textContent = button;
+  }
+  function renderFilmOverview() {
+    filmOverview.replaceChildren();
+    const listed = new Set([...movieSelect.options].map(option => option.value).filter(Boolean));
+    const items = showtimes && !movieSelect.disabled
+      ? summarizeMovies(showtimes.movies.filter(movie => listed.has(movie.id)), showtimes.screenings, showtimes.date, Date.now(), movieExperience()) : [];
+    const day = showtimes ? scheduleDay() : 'future';
+    const today = day === 'today';
+    filmOverview.hidden = !items.length;
+    const finished = day !== 'future' && items.length > 0 && items.every(item => !item.next);
+    showNightNotice(finished ? finishedText(day, '') : '');
+    const when = day === 'past' ? 'in the saved listings' : 'today';
+    filmOverview.setAttribute('aria-label', `Films ${when}`);
+    if (items.length) comparisonSummary.textContent = `${items.length} ${items.length === 1 ? 'film' : 'films'} ${when}. Pick one to see every venue, format, price and showtime.`;
+    items.forEach(({movie, venues, lowest, next}) => {
+      const codes = movieLanguageCodes(movie);
+      const pick = document.createElement('button'); pick.type = 'button';
+      const name = document.createElement('strong'); name.textContent = movie.title;
+      const meta = document.createElement('span'); meta.className = 'film-meta';
+      meta.textContent = [codes.length ? codes.map(languageName).join(', ') : 'Language unknown',
+        `${venues} ${venues === 1 ? 'venue' : 'venues'}`, lowest !== null ? `from ${rupiah(lowest)}` : '',
+        next ? `next ${next.time}` : today && !finished ? 'no more sessions today' : ''].filter(Boolean).join(' · ');
+      pick.append(name, meta);
+      pick.addEventListener('click', () => {
+        movieSelect.value = movie.id; renderComparison(); updateMovieUrl();
+        const title = document.getElementById('comparison-title');
+        title.tabIndex = -1; title.focus({preventScroll:true});
+        title.scrollIntoView({behavior:reduceMotion?'instant':'smooth', block:'start'});
+      });
+      const item = document.createElement('li'); item.append(pick); filmOverview.append(item);
+    });
+  }
+  function venueCell(group, note) {
+    const c = group.cinema;
+    const venue = document.createElement('th'); venue.scope = 'row'; venue.rowSpan = group.offers.length;
+    const name = document.createElement('strong'); name.textContent = c.name;
+    name.style.setProperty('--chain', colors[c.chain] || '#566171');
+    const area = document.createElement('span'); area.className = 'venue-meta';
+    const formats = group.offers.length > 1 && group.lowest !== null ? ` · ${group.offers.length} formats from ${rupiah(group.lowest)}` : '';
+    area.textContent = `${c.area} · ${c.chain}${origin ? ' · ' + distanceText(c) : ''}${formats}`;
+    const links = document.createElement('div'); links.className = 'venue-links';
+    const onMap = document.createElement('button'); onMap.type = 'button'; onMap.textContent = 'Show on map';
+    onMap.setAttribute('aria-label', `Show ${c.name} on map`);
+    onMap.addEventListener('click', () => {
+      search.value = ''; renderSearch(); setView('map'); showCinema(c);
+      pins.get(c.id)?.element.focus({preventScroll:true});
+    });
+    const source = document.createElement('a'); source.textContent = 'Check listing ↗'; source.href = c.scheduleUrl; source.target = '_blank'; source.rel = 'noopener';
+    source.setAttribute('aria-label', `Check ${c.name} listing`);
+    links.append(onMap, source); venue.append(name, area);
+    if (note) { const ended = document.createElement('span'); ended.className = 'venue-ended'; ended.textContent = note; venue.append(ended); }
+    venue.append(links);
+    return venue;
+  }
   function renderComparison() {
     document.getElementById('time-sort-note').hidden = priceSort.value !== 'time';
     priceSort.querySelector('option[value="distance"]').disabled = !origin;
@@ -167,8 +250,10 @@
     movieSource.hidden = !movie;
     if (!movie) {
       document.getElementById('comparison-summary').textContent = showtimes && movieSelect.disabled ? 'No movies match these filters. Try Any format or Any language.' : 'See each venue, studio format, ticket price and showtime in one overview.';
+      renderFilmOverview();
       return;
     }
+    filmOverview.hidden = true;
     movieSource.href = `${movie.url.replace(/\/$/, '')}/di-bali/`;
     const all = movieOffers();
     const now = Date.now();
@@ -177,55 +262,48 @@
     const priced = offers.filter(s => Number.isFinite(s.price));
     const minimum = priced.length ? Math.min(...priced.map(s => s.price)) : null;
     const maximum = priced.length ? Math.max(...priced.map(s => s.price)) : null;
-    offers.sort((a, b) => {
-      if (priceSort.value === 'time') return (a.next?.start ?? Infinity) - (b.next?.start ?? Infinity) || (a.price ?? Infinity) - (b.price ?? Infinity) || a.cinema.name.localeCompare(b.cinema.name) || a.format.localeCompare(b.format);
-      if (priceSort.value === 'distance' && origin) return distance(a.cinema) - distance(b.cinema) || (a.price ?? Infinity) - (b.price ?? Infinity);
-      if (priceSort.value === 'name') return a.cinema.name.localeCompare(b.cinema.name) || (a.price ?? Infinity) - (b.price ?? Infinity);
-      return (a.price ?? Infinity) - (b.price ?? Infinity) || a.cinema.name.localeCompare(b.cinema.name) || a.format.localeCompare(b.format);
-    });
     const venueCount = new Set(offers.map(s => s.cinemaId)).size;
     const dateText = new Intl.DateTimeFormat('en-GB', {day:'numeric', month:'short', year:'numeric', timeZone:'Asia/Makassar'}).format(new Date(`${showtimes.date}T12:00:00+08:00`));
     const formatLabel = movieExperience() ? selectedExperience().textContent : 'all formats';
     document.getElementById('comparison-summary').textContent = `${dateText} · ${venueCount} ${venueCount === 1 ? 'venue' : 'venues'}${minimum !== null ? ' · ' + rupiah(minimum) + (maximum !== minimum ? '–' + rupiah(maximum) : '') : ''} · ${formatLabel}${priceSort.value === 'time' ? ' · soonest upcoming first' : ''}`;
+    const day = scheduleDay();
+    const today = day === 'today';
+    const groups = groupOffersByCinema(offers, priceSort.value, distance);
+    const allPast = day !== 'future' && groups.length > 0 && groups.every(group => group.next === null);
+    const showRows = !allPast || pastShownFor === movie.id;
+    comparisonTable.hidden = !showRows;
+    comparisonNote.hidden = !showRows;
+    showPast.setAttribute('aria-expanded', String(showRows));
+    showNightNotice(allPast ? finishedText(day, ' for this film') : '',
+      allPast ? (showRows ? 'Hide past sessions' : `Show ${today ? 'today’s ' : ''}past sessions (${groups.length} ${groups.length === 1 ? 'venue' : 'venues'})`) : '');
     comparisonRows.replaceChildren();
-    offers.forEach(offer => {
-      const c = offer.cinema;
-      const row = document.createElement('tr');
-      const venue = document.createElement('th'); venue.scope = 'row';
-      const name = document.createElement('strong'); name.textContent = c.name;
-      const area = document.createElement('span'); area.className = 'venue-meta';
-      area.textContent = `${c.area} · ${c.chain}${origin ? ' · ' + distanceText(c) : ''}`;
-      const links = document.createElement('div'); links.className = 'venue-links';
-      const onMap = document.createElement('button'); onMap.type = 'button'; onMap.textContent = 'Show on map';
-      onMap.setAttribute('aria-label', `Show ${c.name} on map`);
-      onMap.addEventListener('click', () => {
-        search.value = ''; renderSearch(); setView('map'); showCinema(c);
-        pins.get(c.id)?.element.focus({preventScroll:true});
+    groups.forEach(group => {
+      const ended = group.next === null && !allPast;
+      const note = ended ? (today ? 'No more sessions today' : priceSort.value === 'time' ? 'No upcoming sessions in this schedule' : '') : '';
+      group.offers.forEach((offer, index) => {
+        const row = document.createElement('tr');
+        row.className = index ? 'venue-more' : 'venue-first';
+        if (ended && today) row.classList.add('is-ended');
+        if (!index) row.append(venueCell(group, note));
+        const format = document.createElement('td'); format.dataset.label = 'Studio'; format.className = 'studio';
+        const formatTag = document.createElement('span'); formatTag.className = 'format-tag'; formatTag.textContent = offer.format;
+        format.append(formatTag);
+        const price = document.createElement('td'); price.dataset.label = 'Ticket price'; price.className = 'ticket-price';
+        const amount = document.createElement('strong'); amount.textContent = Number.isFinite(offer.price) ? rupiah(offer.price) : 'Not listed'; price.append(amount);
+        if (offer.price !== null && offer.price === minimum) {
+          const badge = document.createElement('span'); badge.className = 'lowest-price'; badge.textContent = 'Lowest listed'; price.append(badge);
+        }
+        const times = document.createElement('td'); times.dataset.label = 'Showtimes · WITA'; times.className = 'showtimes';
+        offer.times.forEach(time => {
+          const span = document.createElement('span');
+          const started = Date.parse(`${showtimes.date}T${time}:00+08:00`) <= now;
+          span.textContent = time;
+          if (started) {span.className = 'past-showtime'; span.title = 'Already started';}
+          if (offer.next?.time === time) {span.className = 'next-showtime'; span.textContent = `Next · ${time}`;}
+          times.append(span);
+        });
+        row.append(format, price, times); comparisonRows.append(row);
       });
-      const source = document.createElement('a'); source.textContent = 'Check listing ↗'; source.href = c.scheduleUrl; source.target = '_blank'; source.rel = 'noopener';
-      source.setAttribute('aria-label', `Check ${c.name} listing`);
-      links.append(onMap, source); venue.append(name, area, links);
-      const format = document.createElement('td'); format.dataset.label = 'Studio';
-      const formatTag = document.createElement('span'); formatTag.className = 'format-tag'; formatTag.textContent = offer.format;
-      format.append(formatTag);
-      const price = document.createElement('td'); price.dataset.label = 'Ticket price'; price.className = 'ticket-price';
-      const amount = document.createElement('strong'); amount.textContent = Number.isFinite(offer.price) ? rupiah(offer.price) : 'Not listed'; price.append(amount);
-      if (offer.price !== null && offer.price === minimum) {
-        const badge = document.createElement('span'); badge.className = 'lowest-price'; badge.textContent = 'Lowest listed'; price.append(badge);
-      }
-      const times = document.createElement('td'); times.dataset.label = 'Showtimes · WITA'; times.className = 'showtimes';
-      offer.times.forEach(time => {
-        const span = document.createElement('span');
-        const started = Date.parse(`${showtimes.date}T${time}:00+08:00`) <= now;
-        span.textContent = time;
-        if (started) {span.className = 'past-showtime'; span.title = 'Already started';}
-        if (offer.next?.time === time) {span.className = 'next-showtime'; span.textContent = `Next · ${time}`;}
-        times.append(span);
-      });
-      if (!offer.next && priceSort.value === 'time') {
-        const ended = document.createElement('small'); ended.className = 'showtime-ended'; ended.textContent = 'No upcoming sessions in this schedule'; times.append(ended);
-      }
-      row.append(venue, format, price, times); comparisonRows.append(row);
     });
     document.getElementById('comparison-empty').hidden = offers.length > 0;
     const filteringFormats = Boolean(movieExperience());
@@ -294,9 +372,9 @@
   movieLanguage.addEventListener('change', () => {updateMovieChoices(); renderComparison(); updateMovieUrl();});
   movieSelect.addEventListener('change', () => {renderComparison(); updateMovieUrl();});
   priceSort.addEventListener('change', () => {renderComparison(); updateMovieUrl();});
-  // Keep next-session ordering current while preserving focus on any row action.
+  // Keep next-session ordering and the film overview current while preserving focus on any result.
   function refreshUpcoming() {
-    if (comparing && priceSort.value === 'time' && !document.hidden && !comparisonRows.contains(document.activeElement)) renderComparison();
+    if (comparing && (priceSort.value === 'time' || !movieSelect.value) && !document.hidden && !document.getElementById('comparison').contains(document.activeElement)) renderComparison();
   }
   window.setInterval(refreshUpcoming, 30000);
   document.addEventListener('visibilitychange', refreshUpcoming);

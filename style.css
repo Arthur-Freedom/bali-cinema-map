@@ -34,6 +34,43 @@
 @media(max-width:860px){.view-switch{padding:9px 20px 0}.view-switch button{min-height:38px}.app:not(.is-comparing){grid-template-rows:42svh 58svh}.app.is-comparing{height:auto;min-height:100svh;grid-template-columns:1fr;grid-template-rows:auto 1fr}.is-comparing .panel{grid-row:1;border-top:0}.is-comparing .brand{padding:16px 20px 12px}.movie-finder{padding:19px 20px 14px;overflow:visible}.comparison-filters{grid-template-columns:1fr 1fr;gap:12px}#movie-data-status{margin-bottom:16px}.price-explainer{margin-top:16px;padding-top:12px}.is-comparing .source-note{padding-bottom:10px}.comparison{grid-row:2;overflow:visible;padding:26px 20px 30px}.comparison-heading h2{font-size:27px}.comparison-heading{margin-bottom:18px}.comparison-table thead{display:none}.comparison-table,.comparison-table tbody{display:block}.comparison-table tr{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:0 12px;border-top:1px solid var(--line);padding:18px 0}.comparison-table tr:last-child{border-bottom:1px solid var(--line)}.comparison-table tbody th,.comparison-table td{border:0;padding:0}.comparison-table tbody th{grid-column:1;grid-row:1}.comparison-table td:nth-child(2){grid-column:1;grid-row:2;margin-top:8px}.comparison-table td:nth-child(3){grid-column:2;grid-row:1 / 3;text-align:right}.comparison-table td:nth-child(3):before{content:"Per ticket";display:block;font-size:11px;color:var(--muted);margin-bottom:5px}.comparison-table td:last-child{grid-column:1 / 3;margin-top:13px}.showtimes:before{content:attr(data-label);display:block;font-size:11px;color:var(--muted);margin-bottom:6px}.showtimes span{font-size:13px}.comparison-table tbody th>strong{font-size:15px}.venue-links button,.venue-links a{min-height:30px;display:inline-flex;align-items:center}.comparison-note{font-size:12px}.ticket-price strong{font-size:18px}}
 
 .comparison{container-type:inline-size}.comparison-heading.has-trailer{display:grid;grid-template-columns:fit-content(460px) 280px;gap:20px;align-items:start;max-width:760px}.comparison-intro{min-width:0}.comparison-intro>a{font-size:13px;color:var(--brand);text-underline-offset:3px}.movie-trailer{width:100%;max-width:320px}.trailer-player{aspect-ratio:16/9;background:#15201d;border-radius:7px;overflow:hidden}.trailer-player iframe{display:block;width:100%;height:100%;border:0}@container(max-width:650px){.comparison-heading.has-trailer{grid-template-columns:1fr;gap:16px}}
+/* Compare results: one block per cinema with its formats as compact lines, today's films before
+   one is picked, and a notice once every session has started. */
+.comparison-table[hidden],.film-overview[hidden],.night-notice[hidden],.show-past[hidden]{display:none}
+.comparison-table tbody th>strong::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--chain,#566171);margin:0 7px 1px 0}
+.comparison-table tr:has(+ .venue-more)>td{border-bottom:0;padding-bottom:6px}
+.comparison-table tr.venue-more>td{padding-top:6px}
+.venue-ended{display:block;font-size:12px;font-weight:650;color:var(--muted);margin:0 0 6px}
+.comparison-table tr.is-ended th>strong,.comparison-table tr.is-ended .ticket-price strong{color:var(--muted)}
+.night-notice{display:flex;flex-wrap:wrap;align-items:center;gap:0 16px;background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:6px 15px;margin:0 0 18px;max-width:760px;font-size:13px;line-height:1.55;color:var(--ink)}
+.night-notice p{margin:6px 0;flex:1 1 260px}
+.show-past{min-height:44px;padding:0;border:0;background:none;color:var(--brand);font:inherit;font-weight:650;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.film-overview{list-style:none;margin:0 0 8px;padding:0;border-top:1px solid var(--line);max-width:760px}
+.film-overview button{display:block;width:100%;min-height:44px;padding:11px 0;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.film-overview strong{display:block;font-size:15px;font-weight:650;line-height:1.35}
+.film-meta{display:block;font-size:12px;line-height:1.5;color:var(--muted);margin-top:2px}
+.film-overview button:hover strong{color:var(--brand);text-decoration:underline;text-underline-offset:3px}
+.film-overview button:focus-visible,.show-past:focus-visible,.venue-links :focus-visible{outline:3px solid #e0772b;outline-offset:2px}
+@media(min-width:861px){.venue-links button,.venue-links a{position:relative}.venue-links button::after,.venue-links a::after{content:"";position:absolute;inset:-11px -4px}}
+@media(max-width:860px){
+  .comparison-table tr{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 12px;padding:0;border-top:0}
+  .comparison-table tr.venue-first{grid-template-areas:"venue venue" "studio price" "times times";border-top:1px solid var(--line);padding-top:14px;margin-top:14px}
+  .comparison-table tr.venue-first:first-child{margin-top:0}
+  .comparison-table tr.venue-more{grid-template-areas:"studio price" "times times";padding-top:10px}
+  .comparison-table .studio .format-tag{background:none;border:0;padding:0;font-size:13px;color:var(--ink)}
+  .comparison-table .showtimes span{padding:3px 6px;margin:0 4px 4px 0}
+  .comparison-table tr:last-child{padding-bottom:14px}
+  .comparison-table tr>th{grid-area:venue}
+  .comparison-table tr>.studio{grid-area:studio;margin:0}
+  .comparison-table tr>.ticket-price{grid-area:price;margin:0;text-align:right}
+  .comparison-table tr>.showtimes{grid-area:times;margin:5px 0 0;text-align:left}
+  .comparison-table td.ticket-price:before,.comparison-table td.showtimes:before{content:none}
+  .comparison-table .ticket-price strong{font-size:16px}
+  .lowest-price{margin-top:1px}
+  .venue-meta{margin:2px 0 0}
+  .venue-links{gap:0 18px;margin-bottom:2px}
+  .venue-links button,.venue-links a{min-height:44px}
+}
 .owner-controls{margin-bottom:10px}.owner-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:10px 0}.owner-actions button,.owner-actions a{font:inherit;min-height:36px;padding:8px 10px;border:1px solid var(--brand);border-radius:5px;background:transparent;color:var(--brand);cursor:pointer;text-decoration:none}.owner-actions #owner-refresh,.owner-actions #owner-login{background:var(--brand);color:#fff}.owner-actions #owner-signout{border-color:transparent;text-decoration:underline}.owner-actions button:disabled{opacity:.6;cursor:wait}.owner-controls #owner-status{margin:8px 0}
 
 .new-movies{margin:0;padding:12px 22px;background:#f6f3ea;border-bottom:1px solid #e6dfcf;font-size:13px;line-height:1.5}.new-movies summary{color:var(--brand);font-weight:650;cursor:pointer;min-height:28px}.new-movies ul{list-style:none;margin:7px 0;padding:0}.new-movies button{font:inherit;border:0;background:none;color:var(--brand);padding:7px 0;text-align:left;text-decoration:underline;text-underline-offset:3px;min-height:36px}.new-movies #new-movies-dismiss{font-size:12px;color:var(--muted)}.new-movies[open]{max-height:200px;overflow:auto}.push-controls{margin-bottom:8px}.push-controls .owner-actions{margin-bottom:5px}@media(max-width:860px){.new-movies{padding:8px 20px}.app:not(.is-comparing) .panel{overflow-y:auto}.app:not(.is-comparing) .list-scroll{min-height:150px;flex-shrink:0}}
