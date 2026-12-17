@@ -133,3 +133,34 @@ test('Nearest to me stays pickable and says it needs a starting point', () => {
   assert.match(app, /Nearest to me \(set a starting point\)/);
   assert.match(html, /id="sort-hint"[^>]*>[\s\S]*?id="sort-use-location"[\s\S]*?id="sort-choose-point"/, 'the hint offers both ways to set a starting point');
 });
+
+// The source of the callback in `${target}.addEventListener('${event}', …)`, braces balanced.
+function listenerSource(target, event) {
+  const call = `${target}.addEventListener('${event}',`;
+  const at = app.indexOf(call);
+  assert.ok(at >= 0, `app.js should listen for ${event} on ${target}`);
+  const start = at + call.length;
+  let depth = 0;
+  for (let i = app.indexOf('{', start); i < app.length; i++) {
+    if (app[i] === '{') depth++;
+    if (app[i] === '}' && --depth === 0) return app.slice(start, i + 1).trim();
+  }
+  throw new Error(`unbalanced braces in the ${event} listener`);
+}
+
+test('Show all formats moves keyboard focus to the film title instead of dropping it', () => {
+  // The pressed button hides once the results return; without this, focus falls back to <body>.
+  const focusCalls = [];
+  const title = {tabIndex: 0, focus(options) { focusCalls.push(options); }, scrollIntoView() {}};
+  const document = {getElementById: id => (id === 'comparison-title' ? title : null)};
+  const steps = [];
+  const scope = {comparisonReset: {dataset: {filter: 'format'}}, document, reduceMotion: true, movieLanguage: {value: 'en'},
+    setMovieExperience: value => steps.push(`format=${value}`), updateMovieChoices: () => steps.push('choices'),
+    renderComparison: () => steps.push('render'), updateMovieUrl: () => steps.push('url')};
+  const helper = app.includes('function focusComparisonTitle(') ? functionSource('focusComparisonTitle') : '';
+  const onReset = new Function(...Object.keys(scope), `${helper}\nreturn ${listenerSource('comparisonReset', 'click')};`)(...Object.values(scope));
+  onReset();
+  assert.deepEqual(steps, ['format=', 'choices', 'render', 'url'], 'the format filter is cleared and the results redrawn');
+  assert.equal(title.tabIndex, -1, 'the title can hold focus');
+  assert.deepEqual(focusCalls, [{preventScroll: true}], 'focus moves to the film title');
+});
