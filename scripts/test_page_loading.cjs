@@ -1,0 +1,86 @@
+// Guards the page's loading order (measured 17 Dec 2026, see README "Page speed"):
+// first paint must not wait on another host, the cinema list must not wait on MapLibre,
+// the YouTube player must not load before someone presses play, and every file the
+// page asks for must be in the published package.
+// PAGE_ROOT=<dir> runs the same checks against another copy of the site.
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const root=process.env.PAGE_ROOT || path.join(__dirname,'..');
+const read=file=>fs.readFileSync(path.join(root,file),'utf8');
+const html=read('index.html'), app=read('app.js'), css=read('style.css');
+const head=html.slice(0,html.indexOf('</head>'));
+const tags=(source,name)=>[...source.matchAll(new RegExp(`<${name}\\b([^>]*)>`,'gi'))].map(match=>({attrs:match[1],index:match.index}));
+const attr=(attrs,name)=>(attrs.match(new RegExp(`\\b${name}\\s*=\\s*"([^"]*)"`,'i')) || [])[1];
+const stylesheets=tags(head,'link').filter(tag=>/\brel\s*=\s*"stylesheet"/i.test(tag.attrs));
+const scripts=tags(head,'script').map(tag=>({...tag,src:attr(tag.attrs,'src') || ''}));
+const external=url=>/^(?:[a-z]+:)?\/\//i.test(url);
+
+test('first paint waits on this site only: no stylesheet or font from another host',()=>{
+  assert.ok(stylesheets.length,'index.html should link its stylesheets');
+  for (const sheet of stylesheets) assert.ok(!external(attr(sheet.attrs,'href')),`render-blocking stylesheet from another host: ${attr(sheet.attrs,'href')}`);
+  assert.doesNotMatch(css,/@import|url\(\s*['"]?(?:https?:)?\/\//i,'style.css must not import CSS or fonts from another host');
+  assert.doesNotMatch(html,/fonts\.(?:googleapis|gstatic)\.com/,'Space Grotesk is self-hosted under fonts/');
+  // Measured over HTTP/2 on a slow phone: a font preload held first paint back by about 400 ms.
+  assert.doesNotMatch(head,/rel="preload"[^>]*as="font"|as="font"[^>]*rel="preload"/,'do not preload the heading font: it delays first paint');
+});
+
+test('cinema and schedule downloads start in <head>, before any stylesheet can delay them',()=>{
+  const firstSheet=Math.min(...stylesheets.map(sheet=>sheet.index));
+  const early=scripts.find(script=>!script.src && script.index<firstSheet);
+  assert.ok(early,'an inline script before the first stylesheet starts the data downloads');
+  const body=head.slice(early.index,head.indexOf('</script>',early.index));
+  assert.match(body,/fetch\('\.\/cinemas\.json'\)/);
+  assert.match(body,/fetch\('\.\/showtimes\.json',\{cache:'no-store'\}\)/,'listings stay uncached (no-store) as before');
+  assert.match(app,/window\.cinemaRequests/,'app.js uses the early downloads instead of starting new ones');
+});
+
+test('app.js runs before MapLibre arrives, so the cinema list never waits for the map library',()=>{
+  const appScript=scripts.findIndex(script=>/^app\.js\b/.test(script.src));
+  const mapScript=scripts.findIndex(script=>/maplibre-gl/.test(script.src));
+  assert.ok(appScript>=0 && mapScript>=0,'both scripts are in <head>');
+  assert.ok(appScript<mapScript,'app.js must come before maplibre-gl.js');
+  for (const index of [appScript,mapScript]) assert.match(scripts[index].attrs,/\bdefer\b/,`${scripts[index].src} must be deferred`);
+  assert.match(app,/DOMContentLoaded/,'app.js starts the map once the deferred MapLibre script has run');
+});
+
+test('the vendored MapLibre stylesheet is the same version as the MapLibre script',()=>{
+  const scriptVersion=(scripts.map(script=>script.src.match(/maplibre-gl@([\d.]+)\//)).find(Boolean) || [])[1];
+  const sheetVersion=(stylesheets.map(sheet=>attr(sheet.attrs,'href').match(/^vendor\/maplibre-gl-([\d.]+)\.css$/)).find(Boolean) || [])[1];
+  assert.ok(scriptVersion && sheetVersion,'MapLibre script and vendor/maplibre-gl-VERSION.css are both linked');
+  assert.equal(sheetVersion,scriptVersion,'update vendor/maplibre-gl-VERSION.css together with the MapLibre script');
+});
+
+test('the map opens fitted to the cinemas instead of loading tiles at a fixed zoom first',()=>{
+  const options=(app.match(/new maplibregl\.Map\(\{(.*)\}\);/) || [])[1] || '';
+  assert.ok(options,'found the Map constructor');
+  assert.match(options,/\bbounds:/,'Map is constructed with the cinemas\' bounds');
+  assert.doesNotMatch(options,/\b(?:zoom|center):/,'a fixed start camera loads a second set of tiles');
+});
+
+test('the YouTube player is created only when someone presses play',()=>{
+  const created=[...app.matchAll(/createElement\('iframe'\)/g)].map(match=>match.index);
+  assert.equal(created.length,1,'exactly one place creates the trailer iframe');
+  const handler=app.lastIndexOf("addEventListener('click'",created[0]);
+  assert.ok(handler>=0 && created[0]-handler<200,'that place is the poster\'s click handler');
+  assert.match(app,/i\.ytimg\.com\/vi\/\$\{videoId\}\/hqdefault\.jpg/,'a poster image stands in until then');
+});
+
+test('every local file the page requests is in the published Pages package',()=>{
+  const workflow=fs.readFileSync(path.join(root,'.github/workflows/pages.yml'),'utf8');
+  const packaged=workflow.split('\n').filter(line=>/^\s*cp\b/.test(line))
+    .flatMap(line=>line.trim().split(/\s+/).slice(1)).filter(word=>!word.startsWith('-') && !/^_site\/?$/.test(word));
+  const included=file=>packaged.some(entry=>file===entry || file.startsWith(entry.replace(/\/?$/,'/')));
+  const scriptSources=[html,...fs.readdirSync(root).filter(file=>file.endsWith('.js')).map(read)].join('\n');
+  const local=[...tags(html,'link'),...tags(html,'script')].map(tag=>attr(tag.attrs,'href') || attr(tag.attrs,'src'))
+    .concat([...css.matchAll(/url\(\s*['"]?([^'")]+)['"]?\s*\)/g)].map(match=>match[1]))
+    .concat([...scriptSources.matchAll(/(?:fetch|register)\(\s*['"`](\.\/[^'"`?$]+)/g)].map(match=>match[1]))
+    .filter(url=>url && !external(url) && !url.startsWith('data:') && !url.startsWith('#'))
+    .map(url=>url.replace(/^\.\//,'').replace(/[?#].*$/,''));
+  assert.ok(local.length>5,'found the page\'s local files');
+  for (const file of new Set(local)) {
+    assert.ok(fs.existsSync(path.join(root,file)),`missing file: ${file}`);
+    assert.ok(included(file),`${file} is requested by the page but not copied into _site by pages.yml`);
+  }
+});

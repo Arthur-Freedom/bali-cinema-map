@@ -35,6 +35,7 @@
   const colors = {XXI:'#9a6c19', 'Cinépolis':'#235aa7', Independent:'#a3405b'};
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let cinemas = [], selected = null, map = null, ready = false;
+  let mapLibraryDone = false, mapStarted = false;
   let origin = null, originMarker = null, choosing = false;
   let hovered = null, focused = null, labelPopup = null;
   let labelAnchor;
@@ -68,6 +69,7 @@
     document.getElementById('comparison').hidden = !comparing;
     document.getElementById('map-view').hidden = comparing;
     updateMovieUrl();
+    requestMap();
     if (!comparing && map) requestAnimationFrame(() => { map.resize(); renderMapLabel(); });
   }
   function updateMovieUrl() {
@@ -131,14 +133,27 @@
     movieTrailer.hidden = !videoId;
     comparisonHeading.classList.toggle('has-trailer', Boolean(videoId));
     if (!videoId) return;
-    const iframe = document.createElement('iframe');
-    iframe.src = `https://www.youtube.com/embed/${videoId}?rel=0`;
-    iframe.title = `${movie.title} trailer`;
-    iframe.loading = 'lazy';
-    iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
-    iframe.allowFullscreen = true;
-    iframe.referrerPolicy = 'strict-origin-when-cross-origin';
-    trailerPlayer.append(iframe);
+    // A poster stands in for YouTube's player (0.3–1.2 MB of scripts) until someone presses play.
+    const start = document.createElement('button');
+    start.type = 'button'; start.className = 'trailer-start';
+    start.setAttribute('aria-label', `Play trailer: ${movie.title}`);
+    const poster = document.createElement('img');
+    poster.src = `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
+    poster.alt = ''; poster.width = 480; poster.height = 360; poster.decoding = 'async';
+    const label = document.createElement('span'); label.className = 'trailer-label'; label.textContent = 'Play trailer';
+    start.append(poster, label);
+    start.addEventListener('click', () => {
+      const iframe = document.createElement('iframe');
+      // autoplay=1: the press on the poster is the press on play (the frame is allowed to autoplay).
+      iframe.src = `https://www.youtube.com/embed/${videoId}?rel=0&autoplay=1`;
+      iframe.title = `${movie.title} trailer`;
+      iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+      iframe.allowFullscreen = true;
+      iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+      start.replaceWith(iframe);
+      iframe.focus();
+    }, {once:true});
+    trailerPlayer.append(start);
   }
   function renderComparison() {
     document.getElementById('time-sort-note').hidden = priceSort.value !== 'time';
@@ -222,9 +237,17 @@
     const refreshed = new Intl.DateTimeFormat('en-GB', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit', timeZone:'Asia/Makassar'}).format(new Date(showtimes.refreshedAt));
     document.getElementById('comparison-updated').textContent = `Source: JadwalNonton · ${showtimes.sources.length} cinema schedules checked · refreshed ${refreshed} WITA. Listed prices may differ from the final booking total.`;
   }
+  // index.html starts the cinema and schedule downloads; each is used once, then requests are fresh.
+  const earlyRequests = window.cinemaRequests || {};
+  function takeEarlyRequest(name, fallback) {
+    const request = earlyRequests[name];
+    earlyRequests[name] = null;
+    return request || fallback();
+  }
   async function loadMovies({since} = {}) {
     try {
-      const response = await fetch(since ? `./showtimes.json?refresh=${Date.now()}` : './showtimes.json', {cache:'no-store'});
+      const response = await (since ? fetch(`./showtimes.json?refresh=${Date.now()}`, {cache:'no-store'})
+        : takeEarlyRequest('showtimes', () => fetch('./showtimes.json', {cache:'no-store'})));
       if (!response.ok) throw new Error('Movie listings unavailable');
       const data = await response.json();
       if (!Array.isArray(data.movies) || !data.movies.length || !Array.isArray(data.screenings)) throw new Error('Invalid movie listings');
@@ -357,18 +380,20 @@
     if (map) map.getCanvas().style.cursor = value ? 'crosshair' : '';
     renderMapLabel();
   }
+  function renderOriginMarker() {
+    if (originMarker) { originMarker.remove(); originMarker = null; }
+    if (!origin || !map) return;
+    const element = document.createElement('div'); element.className = 'origin-pin'; element.title = 'You · starting point';
+    const dot = document.createElement('span'); dot.className = 'origin-dot';
+    const label = document.createElement('span'); label.className = 'origin-label'; label.textContent = 'You';
+    element.append(dot,label);
+    originMarker = new maplibregl.Marker({element}).setLngLat(origin).addTo(map);
+    element.setAttribute('aria-label','You · starting point');
+  }
   function renderOrigin() {
     clearPoint.hidden = !origin;
     pointStatus.textContent = origin ? 'Nearest first · straight-line distance. Saved in this browser.' : 'Set a starting point to sort cinemas by distance.';
-    if (originMarker) { originMarker.remove(); originMarker = null; }
-    if (origin && map) {
-      const element = document.createElement('div'); element.className = 'origin-pin'; element.title = 'You · starting point';
-      const dot = document.createElement('span'); dot.className = 'origin-dot';
-      const label = document.createElement('span'); label.className = 'origin-label'; label.textContent = 'You';
-      element.append(dot,label);
-      originMarker = new maplibregl.Marker({element}).setLngLat(origin).addTo(map);
-      element.setAttribute('aria-label','You · starting point');
-    }
+    renderOriginMarker();
     renderSearch();
     if (selected) showCinema(cinemas.find(c=>c.id===selected));
     renderComparison();
@@ -390,9 +415,10 @@
     items.forEach(c => ext.extend(c.coordinates));
     return ext;
   }
-  function fit(items = cinemas) {
+  const fitOptions = {padding:{top:78,bottom:80,left:56,right:56},maxZoom:12.5};
+  function fit(items = cinemas, duration = reduceMotion?0:700) {
     if (!map || !ready || !items.length) return;
-    map.fitBounds(bounds(items), {padding:{top:78,bottom:80,left:56,right:56},maxZoom:12.5,duration:reduceMotion?0:700});
+    map.fitBounds(bounds(items), {...fitOptions,duration});
   }
   function renderSearch() {
     const results = matched(), ids = new Set(results.map(c => c.id));
@@ -450,7 +476,9 @@
       home.disabled = true; choosePoint.disabled = true; return;
     }
     try {
-      map = new maplibregl.Map({container:'map',style:'https://tiles.openfreemap.org/styles/positron',center:[115.209,-8.715],zoom:10.4,minZoom:7,maxZoom:17,attributionControl:false,cooperativeGestures:matchMedia('(pointer:coarse)').matches});
+      // Open already fitted to the cinemas: the first tiles fetched are the ones shown
+      // (a fixed start zoom fetched a second set of tiles when it fitted after loading).
+      map = new maplibregl.Map({container:'map',style:'https://tiles.openfreemap.org/styles/positron',bounds:bounds(cinemas),fitBoundsOptions:fitOptions,minZoom:7,maxZoom:17,attributionControl:false,cooperativeGestures:matchMedia('(pointer:coarse)').matches});
     } catch (error) {
       console.error('Unable to initialize the cinema map:', error);
       notice.textContent = 'The map is unavailable in this browser. You can still browse cinemas and open Directions.';
@@ -493,7 +521,8 @@
         if(!ready) {notice.textContent='The map could not connect. Check your connection, then retry.';retryMap.hidden=false;}
       },12000);
     }
-    map.once('load',()=>{ready=true;clearTimeout(mapTimer);notice.hidden=true;retryMap.hidden=true;fit();if(selected)showCinema(cinemas.find(c=>c.id===selected));});
+    // fit(…, 0) only corrects for a container resized while loading; otherwise it changes nothing.
+    map.once('load',()=>{ready=true;clearTimeout(mapTimer);notice.hidden=true;retryMap.hidden=true;fit(cinemas,0);if(selected)showCinema(cinemas.find(c=>c.id===selected));});
     map.on('click',event=>{
       const target = event.originalEvent?.target;
       if(target instanceof Element && target.closest('.map-pin, .cinema-label, .maplibregl-ctrl')) return;
@@ -513,7 +542,16 @@
       if(selected && !comparing) showCinema(cinemas.find(c=>c.id===selected));
     }).observe(document.getElementById('map'));
     document.addEventListener('visibilitychange',()=>{if(!document.hidden) map.resize();});
+    renderOriginMarker();
     renderSearch();
+  }
+  // MapLibre is the deferred script after this one, so it has run (or failed) by DOMContentLoaded.
+  // The map starts once the cinemas and MapLibre are both here, and only while the map is shown.
+  document.addEventListener('DOMContentLoaded',()=>{mapLibraryDone=true;requestMap();},{once:true});
+  function requestMap() {
+    if (mapStarted || comparing || !cinemas.length || !(window.maplibregl || mapLibraryDone)) return;
+    mapStarted = true;
+    startMap();
   }
   search.addEventListener('input',renderSearch);
   search.addEventListener('keydown',event=>{
@@ -545,8 +583,8 @@
     },{enableHighAccuracy:false,timeout:15000,maximumAge:60000});
   });
   document.addEventListener('keydown',event=>{if(event.key==='Escape'){hovered=null;focused=null;clearSelection();setChoosing(false);}});
-  fetch('./cinemas.json').then(response=>{if(!response.ok)throw new Error('Data unavailable');return response.json();}).then(data=>{
-    cinemas=data.cinemas;buildList();startMap();renderOrigin();loadMovies();
+  takeEarlyRequest('cinemas',()=>fetch('./cinemas.json')).then(response=>{if(!response.ok)throw new Error('Data unavailable');return response.json();}).then(data=>{
+    cinemas=data.cinemas;buildList();requestMap();renderOrigin();loadMovies();
   }).catch(()=>{
     count.textContent='Unable to load';notice.textContent='Cinema data could not load. Please check your connection and refresh.';
     const error=document.createElement('li');error.className='empty';error.textContent='Cinema data could not load. ';

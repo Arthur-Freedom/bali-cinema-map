@@ -24,7 +24,7 @@ Inspired by the [Australia 462 work map](https://github.com/Arthur-Freedom/au-46
 - The **Cinema format** dropdown above the movie picker filters both movies and venue listings. Choose Premiere, VIP, IMAX, **Regular or Deluxe**, Executive, or the combined Premiere/VIP/IMAX option. Regular and Denpasar Cineplex's standard Deluxe seats are compared together; Executive remains separate. **Any format** shows everything. Each venue still displays its exact studio label, such as IMAX 2D. Settings includes the seating guide with direct links to official VIP and Executive photos; photos are not embedded in the menu.
 - The **Spoken language** dropdown lists verified languages present in the current movies, including Japanese and Mandarin when available; it is not limited to English, Indonesian and Korean. **Unknown** appears only when a current film lacks verified language metadata. It works together with Cinema format and sorting; films with multiple reported languages match each of them. The selected film links to its language source. This is film-level information: individual screenings may have different dubbing or subtitles.
 - Open **Settings → Premiere, VIP, Executive or IMAX?** for the format guide and source descriptions. Premiere (Cinema XXI) and VIP (Cinépolis) focus on comfort and service; IMAX focuses on the screen, projection and sound.
-- Play the compact trailer beside the movie title to watch the same YouTube video linked by JadwalNonton. It does not autoplay and stops when switching films or returning to the map. On narrow screens it sits below the title. There is no separate external YouTube link.
+- Press the compact trailer poster beside the movie title to play the same YouTube video linked by JadwalNonton. YouTube's player loads only when you press it; until then the page shows the video's poster image, so opening a movie does not download the player (0.3–1.2 MB). It stops when switching films or returning to the map. On narrow screens it sits below the title. There is no separate external YouTube link.
 - Trailers use the standard `youtube.com` player so YouTube can recognize an existing Premium sign-in when browser cookie settings allow it. Premium viewers need to be signed in to YouTube in the same browser; [YouTube’s embedded-player troubleshooting](https://support.google.com/youtube/answer/7437519?hl=en) explains cookie and account requirements.
 - **Show on map** opens that cinema’s pin; **Check listing** opens its source schedule. Movie selections can be shared with the `?movie=YEAR/SLUG` URL parameter. The `experience`, `language` and `sort` parameters preserve the cinema-format filter, spoken language and sorting choice.
 
@@ -52,7 +52,7 @@ Optional onsite owner controls are implemented in `owner-refresh.js`, with a sma
 
 Pins use OpenStreetMap cinema nodes or mall centroids; each record in `cinemas.json` links its location source. Sidewalk Jimbaran's pin is approximate and labelled accordingly. Location data © OpenStreetMap contributors, licensed under ODbL.
 
-MapLibre GL JS displays OpenFreeMap's Positron basemap with attribution. No API key, backend or build step is required.
+MapLibre GL JS displays OpenFreeMap's Positron basemap with attribution. No API key, backend or build step is required. The MapLibre script loads from jsDelivr after the page's own scripts. Its stylesheet (`vendor/maplibre-gl-VERSION.css`, updated together with the script) and the Space Grotesk heading font (`fonts/`, SIL Open Font License) are served from this site.
 
 If the vector map fails or takes over 12 seconds to load, the page switches to OpenStreetMap's standard raster tiles, with visible attribution and normal browser caching. It only loads the visible map; there is no offline tile cache or bulk download. This avoids a missing font request leaving Android's map blank. A retry button appears if the backup also cannot connect.
 
@@ -64,4 +64,31 @@ Serve this directory with a static server, for example `python -m http.server 80
 
 GitHub Pages uses the **GitHub Actions** publishing source and `.github/workflows/pages.yml`. Update `cinemas.json` to edit locations; coordinates are `[longitude, latitude]`. Keep each source and the checked date current.
 
-To refresh listings locally, install `beautifulsoup4==4.13.3` and run `python scripts/refresh_showtimes.py`. Run parser checks with `python -m unittest discover -s scripts -p 'test_*.py'` and time/format/language checks with `node --test scripts/test_showtime_utils.cjs`. For saved source verification, the refresh script also accepts `--source-dir DIRECTORY --date YYYY-MM-DD`.
+To refresh listings locally, install `beautifulsoup4==4.13.3` and run `python scripts/refresh_showtimes.py`. Run parser checks with `python -m unittest discover -s scripts -p 'test_*.py'` and time/format/language checks with `node --test scripts/test_showtime_utils.cjs`. `node --test scripts/test_page_loading.cjs` checks the page's loading order and that every file the page requests is in the published package (see Page speed). For saved source verification, the refresh script also accepts `--source-dir DIRECTORY --date YYYY-MM-DD`.
+
+### Page speed
+
+Phones on mobile data are the main audience, so the page shows the cinema list and the Compare table first and loads the map alongside:
+
+- `index.html` starts the `cinemas.json` and `showtimes.json` downloads in `<head>`, before the stylesheets and scripts.
+- `app.js` runs before the MapLibre script (171 kB), so the list and Compare table never wait for the map library. The map starts once MapLibre has arrived.
+- The map opens already fitted to the cinemas. Starting at a fixed zoom and fitting after loading downloaded a second set of tiles.
+- A Compare link (`?movie=…`) does not build the hidden map; it starts the first time the map is shown.
+- Stylesheets and the heading font come from this site, so first paint does not wait for another host. The font is deliberately not preloaded: on a slow phone a font preload held first paint back by about 0.4 s.
+- The trailer is a poster image until pressed (see Use).
+
+`scripts/test_page_loading.cjs` runs in the publishing workflow. It fails if any of these regress, if the vendored MapLibre stylesheet's version differs from the script's, or if a file the page requests is missing from the Pages package.
+
+Measured 17 December 2026 on identical local copies served over HTTP/2 (median of five cold loads, interleaved; phone = 4× slower CPU, 150 ms latency, 1.6 Mbps):
+
+| | Before | After |
+|---|---|---|
+| Phone · cinema list shown | 1.96 s | 0.74 s |
+| Phone · map fully drawn | 5.56 s | 4.09 s |
+| Phone · Compare table shown (`?movie=` link) | 2.16 s | 0.88 s |
+| Phone · Compare page downloaded | 1,139 kB, 33 requests | 252 kB, 15 requests |
+| Phone · first paint | 0.72 s | 0.71 s |
+| Desktop · Compare table shown | 0.55 s | 0.21 s |
+| Desktop · map fully drawn | 1.96 s | 1.21 s |
+
+Repeat visits after GitHub Pages' 10-minute cache keep the same first paint. The heading font is ready about 0.15 s later than Google Fonts' year-long cache allowed, so the fallback font shows briefly before it. To measure again, install Playwright (`npm install --no-save playwright && npx playwright install chromium`) and run `node scripts/measure_page_speed.cjs URL[,URL] [labels] [runs]`; it opens no browser window.
