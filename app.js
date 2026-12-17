@@ -201,6 +201,13 @@
     nightNotice.hidden = !text; nightText.textContent = text;
     showPast.hidden = !button; showPast.textContent = button;
   }
+  // After a film is chosen or a filter reset, keyboard focus moves to the film's title instead of
+  // falling back to the page when the pressed button disappears.
+  function focusComparisonTitle() {
+    const title = document.getElementById('comparison-title');
+    title.tabIndex = -1; title.focus({preventScroll:true});
+    title.scrollIntoView({behavior:reduceMotion?'instant':'smooth', block:'start'});
+  }
   function renderFilmOverview() {
     filmOverview.replaceChildren();
     const listed = new Set([...movieSelect.options].map(option => option.value).filter(Boolean));
@@ -224,10 +231,7 @@
         next ? `next ${next.time}` : today && !finished ? 'no more sessions today' : ''].filter(Boolean).join(' · ');
       pick.append(name, meta);
       pick.addEventListener('click', () => {
-        movieSelect.value = movie.id; renderComparison(); updateMovieUrl();
-        const title = document.getElementById('comparison-title');
-        title.tabIndex = -1; title.focus({preventScroll:true});
-        title.scrollIntoView({behavior:reduceMotion?'instant':'smooth', block:'start'});
+        movieSelect.value = movie.id; renderComparison(); updateMovieUrl(); focusComparisonTitle();
       });
       const item = document.createElement('li'); item.append(pick); filmOverview.append(item);
     });
@@ -387,8 +391,7 @@
   window.addEventListener('cinema:choose-movie',event=>{
     if(!showtimes?.movies.some(movie=>movie.id===event.detail)) return;
     setMovieExperience(''); movieLanguage.value=''; updateMovieChoices(event.detail);
-    renderComparison(); setView('movies');
-    document.getElementById('comparison-title').scrollIntoView({behavior:reduceMotion?'instant':'smooth',block:'start'});
+    renderComparison(); setView('movies'); focusComparisonTitle();
   });
   function switchView(view) {
     setView(view);
@@ -407,7 +410,7 @@
   comparisonReset.addEventListener('click', () => {
     if (comparisonReset.dataset.filter === 'language') movieLanguage.value = '';
     else setMovieExperience('');
-    updateMovieChoices(); renderComparison(); updateMovieUrl();
+    updateMovieChoices(); renderComparison(); updateMovieUrl(); focusComparisonTitle();
   });
   // The location answer appears beside the map; while the hint is open, show it here as well.
   const sortHintStatus = document.getElementById('sort-hint-status');
@@ -625,7 +628,9 @@
       // Put the entire popup above the pin, rather than centering only the pin.
       const popupHeight = labelPopup?.getElement().offsetHeight || 0;
       const offsetY = Math.max(0, popupHeight + 24 + 16 - map.getContainer().clientHeight / 2);
-      map.flyTo({center:c.coordinates,offset:[0,offsetY],zoom:Math.max(12.5,map.getZoom()),duration:reduceMotion?0:800});
+      // essential: MapLibre turns a non-essential flyTo into jumpTo under reduced motion and drops
+      // the offset, leaving a tall popup above the map's top edge. reduceMotion already sets duration 0.
+      map.flyTo({center:c.coordinates,offset:[0,offsetY],zoom:Math.max(12.5,map.getZoom()),duration:reduceMotion?0:800,essential:true});
     }
     if(matchMedia('(max-width:860px)').matches) {
       const view=document.getElementById('map-view'), bounds=view.getBoundingClientRect();
