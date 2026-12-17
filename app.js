@@ -525,7 +525,7 @@
     const place = ['Google Maps',`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.name)}${c.googlePlaceId ? '&query_place_id='+encodeURIComponent(c.googlePlaceId) : ''}`];
     // Without the saved schedule, the source listing is the only way to see this cinema's films;
     // with it, the popup lists them and the source listing stays a small secondary link.
-    (showtimes ? [place,['Source listing ↗',c.scheduleUrl]] : [['Films & prices',c.scheduleUrl],place]).forEach(([text,url])=>{
+    (showtimes ? [place,['Source listing ↗',c.scheduleUrl]] : [['Movies & prices',c.scheduleUrl],place]).forEach(([text,url])=>{
       const a = document.createElement('a'); a.textContent=text; a.href=url; a.target='_blank'; a.rel='noopener'; actions.append(a);
       if (url === c.scheduleUrl && showtimes) { a.className = 'source-link'; a.setAttribute('aria-label', `JadwalNonton listing for ${c.name}`); }
     });
@@ -537,14 +537,21 @@
   function cinemaFilmList(c) {
     if (!showtimes) return null;
     const films = cinemaFilms(showtimes, c.id);
-    const isToday = showtimes.date === baliToday();
+    // The same day words as Compare: after midnight in Bali the saved schedule is yesterday's until
+    // the 07:17 WITA refresh, so the heading never says an old date is current. The note stays one
+    // short line: a longer one pushed the movies out of a phone-sized popup.
+    const today = baliToday();
+    const day = showtimes.date === today ? 'today' : showtimes.date < today ? 'past' : 'future';
+    const isToday = day === 'today';
+    const label = dayLabel(showtimes.date, today);
     const dateText = new Intl.DateTimeFormat('en-GB', {day:'numeric', month:'short', timeZone:'Asia/Makassar'}).format(new Date(`${showtimes.date}T12:00:00+08:00`));
     const section = document.createElement('section'); section.className = 'cinema-films';
     const heading = document.createElement('h3'); heading.className = 'films-heading';
-    heading.textContent = `${isToday ? 'Today' : 'Saved listings'} · ${dateText}`;
+    heading.textContent = /\d/.test(label) ? `Saved listings · ${dateText}` : `${label} · ${dateText}`;
     section.append(heading);
     let note = '';
-    if (!films.length) note = 'No films in the saved schedule.';
+    if (!films.length) note = 'No movies in the saved listings.';
+    else if (day === 'past') note = 'Today’s listings arrive around 07:17 WITA.';
     else if (isToday && films.every(film => !film.next)) note = 'All of today’s sessions have started.';
     if (note) { const p = document.createElement('p'); p.className = 'films-note'; p.textContent = note; section.append(p); }
     const shown = expandedFilms === c.id ? films : films.slice(0, FILMS_SHOWN);
@@ -552,13 +559,13 @@
     shown.forEach(film => {
       const item = document.createElement('li');
       const button = document.createElement('button'); button.type = 'button'; button.className = 'film-today';
-      if (isToday && !film.next) button.classList.add('is-past');
+      if (day !== 'future' && !film.next) button.classList.add('is-past');
       const title = document.createElement('strong'); title.textContent = film.title;
       const meta = document.createElement('span');
       // One line per film: the source's format names run long, so several show as a count (all in the tooltip).
       const formats = film.formats.length > 1 ? `${film.formats.length} formats` : film.formats[0];
       meta.textContent = [film.next ? `Next ${film.next.time}` : isToday ? 'Started' : '', film.lowestPrice !== null ? `from ${rupiah(film.lowestPrice)}` : '', formats].filter(Boolean).join(' · ');
-      button.title = `Compare this film across cinemas · ${film.formats.join(', ')}`;
+      button.title = `Compare this movie across cinemas · ${film.formats.join(', ')}`;
       button.append(title, meta);
       button.addEventListener('click', () => window.dispatchEvent(new CustomEvent('cinema:choose-movie', {detail:film.movieId})));
       item.append(button); list.append(item);
@@ -567,7 +574,7 @@
     if (films.length > shown.length) {
       const hidden = films.length - shown.length;
       const more = document.createElement('button'); more.type = 'button'; more.className = 'films-more';
-      more.textContent = `${hidden} more ${hidden === 1 ? 'film' : 'films'}`;
+      more.textContent = `${hidden} more ${hidden === 1 ? 'movie' : 'movies'}`;
       more.addEventListener('click', () => {
         expandedFilms = c.id; renderMapLabel();
         labelPopup?.getElement().querySelectorAll('.film-today')[shown.length]?.focus();
@@ -847,7 +854,7 @@
   }).catch(()=>{
     count.textContent='Unable to load';notice.textContent='Cinema data could not load. Please check your connection and refresh.';
     const error=document.createElement('li');error.className='empty';error.textContent='Cinema data could not load. ';
-    const source=document.createElement('a');source.href='https://jadwalnonton.com/bioskop/di-bali/';source.textContent='Open the source listing';error.append(source);list.append(error);home.disabled=true;
+    const source=document.createElement('a');source.href='https://jadwalnonton.com/bioskop/di-bali/';source.textContent='Open the source listing ↗';source.target='_blank';source.rel='noopener';error.append(source);list.append(error);home.disabled=true;
   });
 
   // Visitor analytics: Counterscale (github.com/benvinegar/counterscale), self-hosted on Cloudflare;

@@ -85,13 +85,15 @@
   position: absolute;
   top: 174px;
   left: 18px;
-  padding: 9px 14px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: white;
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--control-line);
+  border-radius: var(--radius);
+  background: var(--paper);
   color: var(--brand);
-  font-weight: 650;
-  min-height: 42px;
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  min-height: var(--control-h);
+  box-shadow: var(--shadow-sm);
 }
 * {
   box-sizing: border-box;
@@ -192,56 +194,68 @@ h2 {
 .finder {
   padding: 20px 22px 17px;
 }
-.finder > label {
+/* Map view section labels ("Find a cinema", "Distances from", "Cinemas") match Compare's control labels:
+   sentence case, bold, ink. */
+.finder > label,
+.point-heading h2,
+.list-head h2 {
   display: block;
-  margin-bottom: 9px;
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--muted);
-  text-transform: uppercase;
-  letter-spacing: 0.045em;
+  margin: 0;
+  font-size: var(--text-md);
+  font-weight: var(--weight-bold);
+  line-height: 1.4;
+  color: var(--ink);
+}
+.finder > label {
+  margin-bottom: var(--space-2);
 }
 .search-box {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 0 12px;
-  background: var(--soft);
-  border: 1px solid var(--line);
-  border-radius: 11px;
+  gap: var(--space-2);
+  padding: 0 var(--space-3);
+  background: var(--surface);
+  border: 1px solid var(--control-line);
+  border-radius: var(--radius);
   color: var(--muted);
 }
 .search-box:focus-within {
-  border-color: var(--brand);
-  box-shadow: 0 0 0 3px #16433a15;
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
 }
 .search-box input {
   width: 100%;
-  height: 45px;
+  height: var(--control-h);
   background: none;
   border: 0;
   outline: none;
   min-width: 0;
-  font-size: 15px;
+  font-size: var(--text-md);
   color: var(--ink);
 }
 .search-box input::placeholder {
-  color: #697482;
+  color: var(--muted);
+}
+/* The browser's own clear button is blue; this one uses the site's muted ink. */
+.search-box input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  margin-left: var(--space-2);
+  background: var(--muted);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 3.5l9 9m0-9l-9 9' stroke='black' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E")
+    center / 16px 16px no-repeat;
+  cursor: pointer;
 }
 .list-head {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  padding: 0 22px 10px;
-}
-.list-head h2 {
-  font-size: 13px;
-  color: var(--muted);
-  text-transform: uppercase;
-  letter-spacing: 0.045em;
+  padding: 0 22px var(--space-2);
 }
 .list-head > span {
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: var(--muted);
 }
 .list-scroll {
@@ -250,7 +264,7 @@ h2 {
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
-  scrollbar-color: #d3d9e2 transparent;
+  scrollbar-color: var(--control-line) transparent;
 }
 .cinema-list {
   list-style: none;
@@ -267,28 +281,26 @@ h2 {
   width: 100%;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--space-3);
   text-align: left;
   background: transparent;
   border: 0;
-  padding: 14px 12px;
-  border-radius: 9px;
+  padding: var(--space-3);
+  border-radius: var(--radius);
   color: var(--ink);
-  min-height: 74px;
+  min-height: 64px;
   transition: background 0.15s;
 }
 .cinema-row:hover {
   background: var(--soft);
 }
 .cinema-row[aria-pressed="true"] {
-  background: #edf4f1;
+  background: var(--brand-soft);
 }
 .cinema-symbol {
   display: grid;
   place-items: center;
   border-radius: 50%;
-  font-size: 13px;
-  font-weight: 700;
   width: 28px;
   height: 28px;
   flex: 0 0 28px;
@@ -298,18 +310,35 @@ h2 {
 .row-text {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: var(--space-1);
   min-width: 0;
 }
 .row-text strong {
-  font-size: 15px;
-  font-weight: 650;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
   line-height: 1.35;
 }
 .row-text small {
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: var(--muted);
   line-height: 1.4;
+}
+/* "No cinema matches": aligned with the list heading; the reset is a text link with a full tap area. */
+#empty {
+  padding: var(--space-4) 22px;
+  font-size: var(--text-md);
+  line-height: 1.5;
+}
+#empty button {
+  min-height: var(--control-h);
+  padding: 0;
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  text-underline-offset: 3px;
+}
+.list-scroll .empty a {
+  color: var(--brand);
+  text-underline-offset: 3px;
 }
 .empty {
   padding: 22px;
@@ -326,27 +355,30 @@ h2 {
   font-weight: 650;
   text-decoration: underline;
 }
+/* Popup links: the first is the primary button (brand fill), a second one a secondary button,
+   and the source listing a text link. All share the control height, radius and focus ring. */
 .actions {
   display: flex;
-  gap: 8px;
+  align-items: center;
+  gap: var(--space-2);
 }
 .actions a {
   display: flex;
   justify-content: center;
   align-items: center;
-  min-height: 41px;
+  min-height: var(--control-h);
   text-decoration: none;
-  border-radius: 8px;
-  padding: 9px 13px;
-  font-size: 14px;
-  font-weight: 650;
+  border-radius: var(--radius);
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
   color: var(--brand);
-  border: 1px solid #bdcfc5;
-  background: #fff;
+  border: 1px solid var(--control-line);
+  background: var(--paper);
 }
 .actions a:first-child {
   background: var(--brand);
-  color: #fff;
+  color: var(--paper);
   border-color: var(--brand);
 }
 .actions a:hover {
@@ -388,42 +420,61 @@ h2 {
   position: absolute;
   inset: 0;
 }
+/* Map overlay controls ("All cinemas", zoom) are secondary buttons lifted off the map. */
 .map-home {
   position: absolute;
   top: 18px;
   left: 18px;
-  border: 1px solid #dce1e6;
-  padding: 10px 15px;
-  min-height: 42px;
-  background: #fff;
-  border-radius: 9px;
-  color: var(--ink);
-  font-size: 14px;
-  font-weight: 650;
-  box-shadow: 0 2px 8px #192f3b0c;
+  border: 1px solid var(--control-line);
+  padding: var(--space-2) var(--space-4);
+  min-height: var(--control-h);
+  background: var(--paper);
+  border-radius: var(--radius);
+  color: var(--brand);
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  box-shadow: var(--shadow-sm);
 }
-.map-home:hover {
+.map-home:hover,
+.maplibregl-ctrl-group button:not(:disabled):hover {
   background: var(--soft);
+}
+.maplibregl-ctrl-group:not(:empty) {
+  border: 1px solid var(--control-line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+.maplibregl-ctrl-group button {
+  width: var(--control-h);
+  height: var(--control-h);
+}
+.maplibregl-ctrl-group button + button {
+  border-top-color: var(--line);
+}
+.maplibregl-ctrl-group button:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: -3px; /* inside: the group clips anything outside its rounded corners */
 }
 .legend {
   position: absolute;
   bottom: 42px;
   left: 18px;
   display: flex;
-  gap: 15px;
+  gap: var(--space-4);
   flex-wrap: wrap;
-  padding: 11px 14px;
+  padding: var(--space-2) var(--space-3);
   background: #fffffff5;
-  border: 1px solid #e4e8ee;
-  border-radius: 10px;
-  box-shadow: 0 2px 8px #192f3b0a;
-  font-size: 13px;
-  color: #3d4855;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  font-size: var(--text-sm);
+  color: var(--muted);
   pointer-events: none;
 }
 .legend span {
   display: flex;
-  gap: 6px;
+  gap: var(--space-1);
   align-items: center;
 }
 .legend i {
@@ -442,12 +493,12 @@ h2 {
   position: absolute;
   top: 70px;
   left: 18px;
-  padding: 12px 15px;
-  background: #fff;
-  border-radius: 9px;
+  padding: var(--space-3) var(--space-4);
+  background: var(--paper);
+  border-radius: var(--radius);
   max-width: min(330px, calc(100% - 72px));
-  box-shadow: 0 2px 8px #192f3b15;
-  font-size: 14px;
+  box-shadow: var(--shadow-sm);
+  font-size: var(--text-md);
   line-height: 1.5;
   color: var(--muted);
 }
@@ -461,11 +512,20 @@ h2 {
   border: 3px solid #fff;
   background: var(--pin);
   color: #fff;
-  font-size: 13px;
-  font-weight: 750;
   box-shadow: 0 2px 8px #22333b40;
   padding: 0;
   transition: box-shadow 0.16s;
+}
+/* On touch screens, a 44 px tap area around the 34 px pin, without changing how it looks. The inset counts
+   from inside the 3 px border (28 px), so -8 px makes 44 px. Not for a mouse: where pins cluster, a wider
+   area takes taps meant for the pin beside it. */
+@media (pointer: coarse) {
+  .map-pin::before {
+    content: "";
+    position: absolute;
+    inset: -8px;
+    border-radius: 50%;
+  }
 }
 .map-pin:hover,
 .map-pin[aria-pressed="true"] {
@@ -486,10 +546,14 @@ h2 {
   right: 9px;
 }
 .maplibregl-ctrl-attrib {
-  font-size: 11px;
+  font-size: var(--text-2xs);
+}
+/* MapLibre sets Helvetica on the whole map; the popup and attribution use the site's font. */
+.maplibregl-map {
+  font-family: var(--font-body);
 }
 .maplibregl-canvas:focus-visible {
-  outline: 3px solid #e0772b;
+  outline: var(--focus-ring);
   outline-offset: -3px;
 }
 @media (max-width: 860px) {
@@ -519,9 +583,6 @@ h2 {
   .brand p {
     display: none;
   }
-  .finder {
-    padding: 12px 20px;
-  }
   .finder > label {
     position: absolute;
     clip: rect(0, 0, 0, 0);
@@ -529,36 +590,11 @@ h2 {
     height: 1px;
     overflow: hidden;
   }
-  .search-box input {
-    height: 40px;
-  }
-  .list-head {
-    padding: 0 20px 7px;
-  }
-  .cinema-row {
-    padding: 11px 10px;
-    min-height: 66px;
-  }
   .source-note {
     padding: 7px 20px 8px;
   }
   .source-note > span {
     display: none;
-  }
-  .actions a {
-    min-height: 38px;
-    padding: 7px 12px;
-  }
-  .map-home {
-    top: 12px;
-    left: 12px;
-  }
-  .legend {
-    left: 12px;
-    bottom: 34px;
-    font-size: 12px;
-    padding: 8px 10px;
-    gap: 10px;
   }
   .maplibregl-ctrl-top-right {
     top: 3px;
@@ -583,76 +619,50 @@ h2 {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 8px;
+  margin-bottom: var(--space-2);
 }
-.point-heading h2 {
-  font-size: 12px;
-  color: var(--muted);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
+/* "Clear" is a text link with a full-height tap area; the negative margin keeps the heading row short. */
 .point-heading button {
-  padding: 0;
+  min-height: var(--control-h);
+  margin: calc((var(--control-h) - 20px) / -2) 0;
+  padding: 0 0 0 var(--space-3);
   border: 0;
   background: none;
   color: var(--brand);
-  font-size: 12px;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
   text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .point-actions {
   display: flex;
-  gap: 8px;
+  gap: var(--space-2);
 }
 .point-actions button {
   flex: 1;
-  min-height: 36px;
-  background: white;
-  border: 1px solid #cbd5ce;
-  border-radius: 7px;
+  min-height: var(--control-h);
+  background: var(--paper);
+  border: 1px solid var(--control-line);
+  border-radius: var(--radius);
   color: var(--brand);
-  font-size: 13px;
-  font-weight: 650;
-  padding: 7px 8px;
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  padding: var(--space-2);
 }
 .point-actions button:hover,
 .point-actions button[aria-pressed="true"] {
-  background: #edf4f1;
+  background: var(--brand-soft);
 }
 .starting-point p {
-  font-size: 12px;
-  line-height: 1.4;
+  font-size: var(--text-xs);
+  line-height: 1.5;
   color: var(--muted);
-  margin: 8px 0 0;
-}
-.origin-pin {
-  position: absolute;
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border: 3px solid white;
-  border-radius: 50%;
-  color: white;
-  background: #16433a;
-  font-size: 25px;
-  box-shadow:
-    0 0 0 2px #16433a,
-    0 2px 8px #22333b40;
-  z-index: 6;
+  margin: var(--space-2) 0 0;
 }
 .map-pin {
   z-index: 1;
 }
 @media (max-width: 860px) {
-  .starting-point {
-    padding: 0 20px 10px;
-  }
-  .starting-point p {
-    margin-top: 5px;
-  }
-  .point-heading {
-    margin-bottom: 6px;
-  }
   .brand {
     padding-top: 10px;
     padding-bottom: 9px;
@@ -669,29 +679,29 @@ h2 {
   pointer-events: none;
 }
 .cinema-label {
-  pointer-events: none;
   z-index: 7;
 }
 .cinema-label .maplibregl-popup-content {
-  padding: 11px 14px;
-  border-radius: 9px;
-  box-shadow: 0 3px 14px #192f3b25;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
   color: var(--ink);
 }
 .cinema-label strong {
   display: block;
-  font-size: 14px;
+  font-size: var(--text-md);
   line-height: 1.35;
-  font-weight: 650;
+  font-weight: var(--weight-semibold);
 }
 .cinema-label span {
   display: block;
-  margin-top: 4px;
-  font-size: 12px;
+  margin-top: var(--space-1);
+  font-size: var(--text-xs);
   line-height: 1.4;
   color: var(--muted);
 }
 .origin-pin {
+  z-index: 6;
   display: block;
   width: 18px;
   height: 18px;
@@ -717,58 +727,64 @@ h2 {
   top: 25px;
   left: 50%;
   transform: translateX(-50%);
-  padding: 3px 8px;
+  padding: 2px var(--space-2);
   border: 1px solid #c8d9f3;
-  border-radius: 6px;
-  background: white;
+  border-radius: var(--radius-sm);
+  background: var(--paper);
   color: #1956b3;
-  font-size: 12px;
-  font-weight: 700;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
   line-height: 1.4;
   white-space: nowrap;
 }
 
-.cinema-label {
-  pointer-events: auto;
-}
 .cinema-label .actions {
-  margin-top: 10px;
+  margin-top: var(--space-3);
 }
 .cinema-label .actions a {
-  min-height: 36px;
-  font-size: 13px;
-  padding: 7px 10px;
+  font-size: var(--text-sm);
+  padding: var(--space-2) var(--space-3);
   white-space: nowrap;
+}
+/* The source listing is a text link: brand ink, underlined, same height as the button beside it. */
+.cinema-label .actions a.source-link {
+  border: 0;
+  background: none;
+  color: var(--brand);
+  padding-inline: var(--space-2);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .cinema-label .cinema-address {
-  margin: 8px 0 0;
-  font-size: 12px;
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-xs);
   line-height: 1.45;
   color: var(--muted);
 }
 .cinema-label .location-note {
-  margin: 7px 0 0;
-  font-size: 11px;
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-2xs);
   line-height: 1.4;
   color: var(--muted);
 }
 .cinema-films {
-  margin-top: 9px;
-  padding-top: 7px;
+  margin-top: var(--space-3);
+  padding-top: var(--space-2);
   border-top: 1px solid var(--line);
 }
+/* Small caps-style heading inside the popup, like Compare's table headings. */
 .films-heading {
   margin: 0 0 2px;
-  font-size: 11px;
-  font-weight: 700;
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-bold);
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--muted);
 }
 .films-note {
-  margin: 2px 0 4px;
-  font-size: 12px;
+  margin: 2px 0 var(--space-1);
+  font-size: var(--text-xs);
   line-height: 1.4;
   color: var(--muted);
 }
@@ -782,7 +798,7 @@ h2 {
   display: block;
   width: 100%;
   min-height: 44px;
-  padding: 5px 20px 5px 0;
+  padding: var(--space-1) 20px var(--space-1) 0;
   border: 0;
   border-bottom: 1px solid var(--line);
   background: none;
@@ -797,7 +813,7 @@ h2 {
   right: 3px;
   top: 50%;
   transform: translateY(-52%);
-  font-size: 19px;
+  font-size: var(--text-xl);
   line-height: 1;
   color: var(--brand);
 }
@@ -806,56 +822,54 @@ h2 {
   background: var(--soft);
 }
 .film-today:focus-visible {
-  outline: 2px solid var(--brand);
-  outline-offset: -2px;
+  outline: var(--focus-ring);
+  outline-offset: -3px;
 }
 .cinema-label .film-today strong {
-  font-size: 13px;
+  font-size: var(--text-sm);
   line-height: 1.3;
 }
 .cinema-label .film-today span {
   margin-top: 1px;
-  font-size: 12px;
+  font-size: var(--text-xs);
   line-height: 1.35;
 }
 .film-today.is-past strong {
   color: var(--muted);
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
 }
 .film-today.is-past::after {
   color: var(--muted);
 }
 .films-more {
   display: block;
-  width: 100%;
-  min-height: 40px;
+  min-height: var(--control-h);
   padding: 0;
   border: 0;
   background: none;
   color: var(--brand);
   font: inherit;
-  font-size: 13px;
-  font-weight: 650;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
   text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
   cursor: pointer;
 }
 .films-more:focus-visible {
-  outline: 2px solid var(--brand);
-  outline-offset: 2px;
-}
-.cinema-label .actions a.source-link {
-  border: 0;
-  background: none;
-  color: var(--muted);
-  font-weight: 600;
-  padding-inline: 6px;
+  outline: var(--focus-ring);
+  outline-offset: -3px;
 }
 @media (max-width: 860px) {
   .map-wrap:has(.cinema-label.maplibregl-popup-anchor-bottom) .legend {
     visibility: hidden;
   }
+  /* An open popup covers the top corners; half-hidden map buttons looked broken. Pinch still zooms. */
+  .map-wrap:has(.cinema-label) .map-home,
+  .map-wrap:has(.cinema-label) .maplibregl-ctrl-top-right {
+    visibility: hidden;
+  }
 }
-
 #movie-type {
   margin-bottom: 8px;
 }
@@ -1723,23 +1737,42 @@ h2 {
   margin: 8px 0;
 }
 
+/* New-movies notice: the summary row is a full-height tap target; padding keeps the closed notice short. */
 .new-movies {
   margin: 0;
-  padding: 12px 22px;
-  background: #f6f3ea;
-  border-bottom: 1px solid #e6dfcf;
-  font-size: 13px;
+  padding: var(--space-1) 22px;
+  background: var(--warm-soft);
+  border-bottom: 1px solid var(--warm-line);
+  font-size: var(--text-sm);
   line-height: 1.5;
 }
 .new-movies summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
   color: var(--brand);
-  font-weight: 650;
+  font-weight: var(--weight-semibold);
   cursor: pointer;
-  min-height: 28px;
+  min-height: var(--control-h);
+}
+.new-movies summary::before {
+  content: "";
+  flex: none;
+  width: 0;
+  height: 0;
+  border-block: 5px solid transparent;
+  border-left: 7px solid currentColor;
+  transition: transform 0.15s;
+}
+.new-movies[open] > summary::before {
+  transform: rotate(90deg);
+}
+.new-movies summary::-webkit-details-marker {
+  display: none;
 }
 .new-movies ul {
   list-style: none;
-  margin: 7px 0;
+  margin: var(--space-1) 0;
   padding: 0;
 }
 .new-movies button {
@@ -1747,15 +1780,15 @@ h2 {
   border: 0;
   background: none;
   color: var(--brand);
-  padding: 7px 0;
+  padding: var(--space-2) 0;
   text-align: left;
   text-decoration: underline;
   text-underline-offset: 3px;
-  min-height: 36px;
+  min-height: var(--control-h);
 }
 .new-movies #new-movies-dismiss {
-  font-size: 12px;
-  color: var(--muted);
+  margin-bottom: var(--space-1);
+  font-weight: var(--weight-semibold);
 }
 .new-movies[open] {
   max-height: 200px;
@@ -1768,9 +1801,6 @@ h2 {
   margin-bottom: 5px;
 }
 @media (max-width: 860px) {
-  .new-movies {
-    padding: 8px 20px;
-  }
   .app:not(.is-comparing) .panel {
     overflow-y: auto;
   }
@@ -1784,35 +1814,35 @@ h2 {
   max-height: min(44svh, 420px);
 }
 .new-movies-note {
-  font-size: 11px;
+  font-size: var(--text-xs);
   color: var(--muted);
-  margin: 8px 0 14px;
+  margin: 0 0 var(--space-2);
 }
 .new-movies h3 {
-  font-size: 12px;
-  margin: 14px 0 2px;
+  font-size: var(--text-xs);
+  margin: var(--space-3) 0 0;
   color: var(--ink);
 }
+/* One line per movie: the title link, then its language in muted text. */
 .new-movies li {
-  padding-bottom: 6px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--space-2);
 }
 .new-movies li button {
-  min-height: 44px;
   overflow-wrap: anywhere;
 }
 .new-movies li small {
-  display: block;
   color: var(--muted);
-  font-size: 11px;
-  margin-top: -4px;
+  font-size: var(--text-xs);
 }
 .new-movies-earlier {
-  border-top: 1px solid #e6dfcf;
-  margin-top: 12px;
-  padding-top: 10px;
+  border-top: 1px solid var(--warm-line);
+  margin-top: var(--space-3);
 }
 .new-movies-earlier > summary {
-  font-size: 12px;
+  font-size: var(--text-sm);
 }
 @media (max-width: 860px) {
   .new-movies[open] {
@@ -2110,15 +2140,14 @@ h2 {
   }
   .new-movies {
     order: 2;
-    padding: 12px var(--space-page);
+    padding: var(--space-1) var(--space-page);
   }
   .finder {
     order: 3;
     padding: 16px var(--space-page);
   }
   .search-box input {
-    height: 44px;
-    font-size: 16px;
+    font-size: var(--text-lg); /* 16 px: iOS zooms into smaller inputs */
   }
   .map-wrap {
     order: 4;
@@ -2134,19 +2163,17 @@ h2 {
   .map-home {
     top: 12px;
     left: 12px;
-    min-height: 40px;
-    padding: 8px 12px;
-    font-size: 13px;
+    padding: var(--space-2) var(--space-3);
   }
   .legend {
     left: 8px;
     bottom: 40px;
-    gap: 12px;
-    padding: 8px;
-    font-size: 11px;
+    gap: var(--space-3);
+    padding: var(--space-2);
+    font-size: var(--text-2xs);
     box-shadow: none;
     border: 0;
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
   }
   .maplibregl-ctrl-attrib {
     font-size: 9px;
@@ -2154,25 +2181,12 @@ h2 {
   }
   .starting-point {
     order: 5;
-    padding: 20px var(--space-page) 16px;
-  }
-  .point-actions button {
-    min-height: 44px;
-  }
-  .point-heading {
-    margin-bottom: 8px;
-  }
-  .starting-point p {
-    margin-top: 8px;
+    padding: var(--space-5) var(--space-page) var(--space-4);
   }
   .list-head {
     order: 6;
-    padding: 16px var(--space-page) 8px;
+    padding: var(--space-4) var(--space-page) var(--space-2);
     border-top: 1px solid var(--line);
-  }
-  .list-head h2 {
-    font-size: 16px;
-    color: var(--ink);
   }
   .list-scroll,
   .app:not(.is-comparing) .list-scroll {
@@ -2180,14 +2194,14 @@ h2 {
     flex: none;
     min-height: 0;
     overflow: visible;
-    padding: 0 12px 24px;
+    padding: 0 12px var(--space-6);
   }
   .cinema-row {
-    padding: 16px 8px;
-    min-height: 76px;
+    padding: var(--space-3) var(--space-2);
   }
-  .row-text strong {
-    font-size: 16px;
+  /* The list's 12 px inset plus 8 px: the empty-state text lines up with the page edge. */
+  #empty {
+    padding-inline: var(--space-2);
   }
   .movie-finder {
     order: 3;

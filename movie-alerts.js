@@ -61,7 +61,7 @@
       const section=document.createElement('section'), heading=document.createElement('h3'), movies=document.createElement('ul');
       const dateText=new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Makassar'})
         .format(new Date(`${group.date}T12:00:00+08:00`));
-      heading.textContent=`${group.date===today?'Today · ':''}${dateText} · ${group.movies.length}`;
+      heading.textContent=`${group.date===today?'Today · ':''}${dateText} · ${group.movies.length} ${group.movies.length===1?'movie':'movies'}`;
       section.append(heading,movies);
       for (const movie of group.movies) {
         const item=document.createElement('li'), button=document.createElement('button'), language=document.createElement('small');

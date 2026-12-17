@@ -64,7 +64,7 @@ function bootAlerts({through='2026-10-25T00:00:00Z',query='',storageFails=false}
 test('banner distinguishes today from folded older films, labels languages and opens movie comparison',()=>{
   const page=bootAlerts(),list=page.element('new-movies-list');
   assert.equal(page.element('new-movies-summary').textContent,'2 added today');
-  assert.match(list.children[0].children[0].textContent,/Today · 28 Oct 2026 · 2/);
+  assert.match(list.children[0].children[0].textContent,/^Today · 28 Oct 2026 · 2 movies$/);
   const item=list.children[0].children[1].children[0];
   assert.equal(item.children[1].textContent,'English');
   item.children[0].handlers.click();
