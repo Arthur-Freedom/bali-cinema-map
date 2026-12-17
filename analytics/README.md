@@ -33,8 +33,8 @@ The script queries Analytics Engine directly and needs `CLOUDFLARE_API_TOKEN` wi
 
 The dashboard's charts need the Worker secret `CF_BEARER_TOKEN`: a Cloudflare API token with **only** "Account Analytics: Read". The token on the owner's PC is deliberately not used here, because it can also deploy Workers. To add one:
 
-1. Go to dash.cloudflare.com/profile/api-tokens, choose **Create token → Custom token**.
-2. Add the permission **Account → Account Analytics → Read** and create the token.
+1. Open the pre-filled form: <https://dash.cloudflare.com/profile/api-tokens?permissionGroupKeys=%5B%7B%22key%22%3A%22account_analytics%22%2C%22type%22%3A%22read%22%7D%5D&accountId=%2A&zoneId=all&name=counterscale-dashboard-read> ([Cloudflare's template URLs](https://developers.cloudflare.com/fundamentals/api/how-to/account-owned-token-template/)).
+2. Check that the only permission is **Account → Account Analytics → Read**, then choose **Continue to summary → Create Token**.
 3. In `analytics/`, run `node set-dashboard-token.mjs` and paste the token when asked (it shows `*`). The script checks that Cloudflare accepts the token, that it can read Analytics Engine and that it cannot manage Workers, then stores it with `wrangler secret put CF_BEARER_TOKEN`.
 
 Until then the dashboard signs in but cannot show data; collection works regardless.
