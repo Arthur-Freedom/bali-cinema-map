@@ -893,10 +893,8 @@ h2 {
 .format-guide dd {
   margin: var(--space-1) 0 0;
 }
-.format-guide .format-guide-tip {
-  padding-top: var(--space-3);
-  border-top: 1px solid var(--line);
-  color: var(--ink);
+.format-guide dd + dd {
+  margin-top: var(--space-2);
 }
 .showtimes .next-showtime {
   background: var(--brand-soft);
@@ -1837,6 +1835,7 @@ h2 {
 /* Links in the help text: a 44 px tap area on the same lines (inline padding does not move the text). */
 .settings-menu p a,
 .settings-menu dt a,
+.settings-menu dd a,
 .settings-menu > span a,
 .settings-menu > details > a {
   padding-block: 14px;

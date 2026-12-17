@@ -20,6 +20,9 @@
     if (type === 'regular') return /\b(?:regular|deluxe)\b/i.test(format);
     if (type === 'deluxe') return /\bdeluxe\b/i.test(format);
     if (type === 'executive') return /\bexecutive\b/i.test(format);
+    // Big seats: the recliner and sofa rooms of every chain (XXI Premiere, Cinépolis VIP, Cineplex Executive).
+    // IMAX is left out: it is a big screen with ordinary seats.
+    if (type === 'big-seats') return category === 'premiere' || category === 'vip' || /\bexecutive\b/i.test(format);
     return type === 'premium' ? Boolean(category) : category === type;
   }
   function movieLanguageCodes(movie) {

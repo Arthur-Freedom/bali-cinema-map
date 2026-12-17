@@ -31,13 +31,13 @@
   <link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
   <!-- Stylesheets come from this site only, so first paint never waits for another host. -->
   <link rel="stylesheet" href="vendor/maplibre-gl-4.7.1.css">
-  <link rel="stylesheet" href="style.css?v=ui-polish-2">
+  <link rel="stylesheet" href="style.css?v=big-seats-1">
   <script defer src="owner-refresh.js?v=remember-owner-4"></script>
   <script defer src="movie-alerts.js?v=ui-polish-1"></script>
-  <script defer src="showtime-utils.js?v=ui-polish-1"></script>
+  <script defer src="showtime-utils.js?v=big-seats-1"></script>
   <script defer src="push-notifications.js?v=alert-languages-6"></script>
   <!-- app.js runs before MapLibre (171 kB) arrives: the cinema list never waits for the map library. -->
-  <script defer src="app.js?v=ui-polish-2"></script>
+  <script defer src="app.js?v=big-seats-1"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 </head>
 <body>
@@ -79,15 +79,19 @@
         <div id="empty" class="empty" hidden>No cinema matches your search.<button id="clear-search" type="button">Show all cinemas</button></div>
       </div>
       <section id="movie-finder" class="movie-finder" aria-label="Movie comparison controls" hidden>
-        <label for="movie-type">Cinema format</label>
+        <label for="movie-type">Seats &amp; screen</label>
         <select id="movie-type" disabled aria-controls="movie-select comparison-rows">
-          <option value="">Any format</option>
-          <option value="premiere">Premiere</option>
-          <option value="vip">VIP</option>
-          <option value="imax">IMAX</option>
-          <option value="regular">Regular or Deluxe</option>
-          <option value="executive">Executive</option>
-          <option value="premium">Premiere, VIP or IMAX</option>
+          <option value="">Any seats or screen</option>
+          <optgroup label="What you get">
+            <option value="big-seats" data-label="big seats">Big seats · recliners &amp; sofas</option>
+            <option value="imax" data-label="IMAX">Big screen · XXI IMAX</option>
+            <option value="regular" data-label="regular seats">Regular seats</option>
+          </optgroup>
+          <optgroup label="One cinema chain’s room">
+            <option value="premiere" data-label="XXI Premiere">XXI Premiere · recliners</option>
+            <option value="vip" data-label="Cinépolis VIP">Cinépolis VIP · recliners</option>
+            <option value="executive" data-label="Cineplex Executive">Cineplex Executive · sofas</option>
+          </optgroup>
         </select>
         <label for="movie-language">Spoken language</label>
         <select id="movie-language" disabled aria-controls="movie-select comparison">
@@ -185,25 +189,22 @@
         <details class="price-explainer">
           <summary>Why do prices differ?</summary>
           <p>The same movie can cost more at a different branch, even in Regular 2D. Prices also change by screening day and studio format.</p>
-          <p>Compare the same studio format to see the price difference between cinemas. Premiere and VIP add comfort and service; IMAX adds a specialised screen and sound experience.</p>
+          <p>Compare the same kind of room to see the price difference between cinemas. Big seats (Premiere, VIP, Executive) add comfort; IMAX adds a bigger screen and sound.</p>
           <p><a href="https://www.cinema21.co.id/faq" target="_blank" rel="noopener">Cinema XXI’s pricing explanation ↗</a></p>
         </details>
         <details class="format-guide">
-          <summary>Premiere, VIP, Executive or IMAX?</summary>
-          <p>Cinemas use different names for their seating. IMAX describes the screen, projection and sound.</p>
+          <summary>Big seats, big screen or regular?</summary>
+          <p>Each chain has its own name for its big-seat room. Choose <strong>Big seats</strong> in Seats &amp; screen to see them all together.</p>
           <dl>
-            <dt>Regular or Deluxe · standard seating</dt>
-            <dd>Regular at XXI and Cinépolis, and Deluxe at Denpasar Cineplex, are grouped for comparing standard tickets. Seats and facilities still vary by cinema.</dd>
-            <dt><a href="https://www.cinema21.co.id/products-services/cinema/the-premiere" target="_blank" rel="noopener">Premiere · Cinema XXI ↗</a></dt>
-            <dd>Reclining seats, a more private auditorium and butler service. Food and drinks cost extra.</dd>
-            <dt><a href="https://www.cinepolis.co.id/images/SpecialFormats/VIP/cinema_class_vip.jpg" target="_blank" rel="noopener">VIP · Cinépolis · photo ↗</a></dt>
-            <dd>Reclining seats with food and drinks served by attendants. A comparable comfort-focused experience; seats, menus and service can vary by cinema.</dd>
-            <dt><a href="https://www.denpasarcineplex.com/images/kursi-executive.jpg" target="_blank" rel="noopener">Executive · Denpasar Cineplex · photo ↗</a></dt>
-            <dd>Its room with wide sofa seats, above Deluxe in its seating range. This label does not promise the same recliners or service as Premiere and VIP.</dd>
-            <dt><a href="https://www.cinema21.co.id/products-services/cinema/imax" target="_blank" rel="noopener">IMAX ↗</a></dt>
-            <dd>A large, immersive screen with specialised projection and sound. IMAX 2D needs no 3D glasses.</dd>
+            <dt>Big seats</dt>
+            <dd><a href="https://www.cinema21.co.id/products-services/cinema/the-premiere" target="_blank" rel="noopener">XXI Premiere ↗</a>: reclining seats, a more private room and butler service; food and drinks cost extra.</dd>
+            <dd><a href="https://www.cinepolis.co.id/images/SpecialFormats/VIP/cinema_class_vip.jpg" target="_blank" rel="noopener">Cinépolis VIP · photo ↗</a>: reclining seats with food and drinks served by attendants.</dd>
+            <dd><a href="https://www.denpasarcineplex.com/images/kursi-executive.jpg" target="_blank" rel="noopener">Cineplex Executive · photo ↗</a>: wide sofa seats at Denpasar Cineplex; not recliners, and no served food.</dd>
+            <dt>Big screen</dt>
+            <dd><a href="https://www.cinema21.co.id/products-services/cinema/imax" target="_blank" rel="noopener">XXI IMAX ↗</a>: a large screen with specialised projection and sound, and ordinary seats. IMAX 2D needs no 3D glasses.</dd>
+            <dt>Regular seats</dt>
+            <dd>Regular at XXI and Cinépolis, and Deluxe at Denpasar Cineplex (its standard room, despite the name). Seats still vary by cinema.</dd>
           </dl>
-          <p class="format-guide-tip">The “Premiere, VIP or IMAX” filter includes only those three names. Choose Executive separately, or Any format to compare everything.</p>
         </details>
         <details>
           <summary>About this map</summary>

@@ -1,0 +1,65 @@
+'use strict';
+// "I just want the big cinema rooms with big chairs" (owner, 18 Dec 2026). The filter offers that goal directly,
+// across chains, instead of making people remember which brand word (Premiere, VIP, Executive) means big seats.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const {matchesMovieType, summarizeMovies} = require('../showtime-utils.js');
+
+const root = path.join(__dirname, '..');
+const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const app = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
+const select = html.slice(html.indexOf('<select id="movie-type"'), html.indexOf('</select>', html.indexOf('<select id="movie-type"')));
+const options = [...select.matchAll(/<option value="([^"]*)"(?: data-label="([^"]*)")?>([^<]*)<\/option>/g)]
+  .map(([, value, label, text]) => ({value, label, text}));
+const option = value => options.find(item => item.value === value);
+
+// Real format names from the saved schedules (Dec 2026), one per room type.
+const BIG_SEATS = ['Premiere 2D', 'VIP 2D', 'Executive'];
+const NOT_BIG_SEATS = ['IMAX 2D', 'Reguler 2D', 'Regular 2D', 'Regular 3D', 'Regular - (Magnify8) 2D', 'Regular 2D,3D,Atmos', 'Deluxe'];
+
+test('"Big seats" matches the recliner and sofa rooms of every chain, and nothing else', () => {
+  for (const format of BIG_SEATS) assert.equal(matchesMovieType(format, 'big-seats'), true, format);
+  for (const format of NOT_BIG_SEATS) assert.equal(matchesMovieType(format, 'big-seats'), false, format);
+});
+
+test('the filter leads with the goal and names each chain beside its room', () => {
+  assert.match(html, /<label for="movie-type">Seats &amp; screen<\/label>/);
+  assert.equal(select.indexOf('value="big-seats"') < select.indexOf('value="premiere"'), true, 'Big seats comes before the brand names');
+  assert.match(option('big-seats').text, /^Big seats/);
+  assert.match(option('big-seats').text, /recliners/);
+  assert.match(option('imax').text, /^Big screen/, 'IMAX is a screen, not a seat');
+  assert.match(option('premiere').text, /XXI/);
+  assert.match(option('vip').text, /Cinépolis/);
+  assert.match(option('executive').text, /Cineplex/);
+  assert.equal(option('premium'), undefined, 'the old "Premiere, VIP or IMAX" mix is gone: it put IMAX\'s normal seats in and left Executive\'s sofas out');
+});
+
+test('every option reads well inside a sentence (summary, empty state)', () => {
+  for (const item of options.filter(o => o.value)) assert.ok(item.label, `${item.value} needs data-label`);
+  assert.equal(option('big-seats').label, 'big seats');
+  assert.match(app, /selectedExperience\(\)\.dataset\.label/);
+});
+
+test('old links to the "premium" mix open Big seats', () => {
+  assert.match(app, /if \(value === 'premium'\) value = 'big-seats';/);
+  assert.match(app, /\['premium','big-seats',/);
+});
+
+test('with no movie picked, Big seats lists only the movies that play in big seats', () => {
+  const movies = [{id: 'm/big', title: 'In a recliner'}, {id: 'm/imax', title: 'Only IMAX'}, {id: 'm/plain', title: 'Only regular'}];
+  const screenings = [
+    {movieId: 'm/big', cinemaId: 'claude-test-a', format: 'Premiere 2D', price: 100000, times: ['21:00']},
+    {movieId: 'm/big', cinemaId: 'claude-test-b', format: 'Executive', price: 30000, times: ['19:00']},
+    {movieId: 'm/imax', cinemaId: 'claude-test-a', format: 'IMAX 2D', price: 55000, times: ['20:00']},
+    {movieId: 'm/plain', cinemaId: 'claude-test-a', format: 'Reguler 2D', price: 40000, times: ['18:00']},
+  ];
+  const listed = summarizeMovies(movies, screenings, '2026-12-18', Date.parse('2026-12-18T08:00:00+08:00'), 'big-seats');
+  assert.deepEqual(listed.map(item => [item.movie.title, item.venues, item.lowest]), [['In a recliner', 2, 30000]]);
+});
+
+test('the room guide links in Settings keep the 44 px tap area', () => {
+  const css = fs.readFileSync(path.join(root, 'style.css'), 'utf8');
+  assert.match(css, /\.settings-menu dd a,[^{]*\{\s*padding-block: 14px;/);
+});
