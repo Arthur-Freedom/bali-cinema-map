@@ -10,6 +10,9 @@ Inspired by the [Australia 462 work map](https://github.com/Arthur-Freedom/au-46
 
 - On phones, the map and cinema list form one continuous page. The **Cinemas & map / Compare movies** switch stays available while scrolling. Use two fingers to move the map; one finger scrolls the page.
 - **Settings** beside the title opens one menu for movie alerts, owner sign-in and refresh, pricing and studio-format explanations, and about information. These controls stay out of the comparison results.
+- Every disclosure on the site (Settings sections, notices) uses the same brand chevron, pointing down when open. Every link that leaves the site opens a new tab and ends with ↗. Buttons come in three looks only: primary (green fill) for a section's main action, secondary (white with a border), and text links.
+- If the cinema list cannot load, the list and Compare both say so, link to JadwalNonton's Bali listing and offer **Try again**. A mistyped address on the site shows a small 404 page with a button back to the map.
+- The design is light only: the page asks Android Chrome not to darken it automatically (`color-scheme: only light`), because the map would stay light inside a dark page. The shared scale (colours, text sizes, radii, control height, focus ring, spacing) is the `:root` block at the top of `style.css`.
 
 - Choose a starting point on the map, or use your current location, to sort cinemas nearest first.
 - Location can use an approximate position supplied by the browser. If the device's Location setting is off or access is blocked, the page explains how to enable it and offers a retry; choosing a point on the map remains available.

@@ -457,9 +457,7 @@
       if (since || showtimes) throw error;
       movieSelect.replaceChildren(new Option('Movies unavailable', ''));
       movieDataStatus.replaceChildren();
-      const message = document.createTextNode('Movie listings could not load. ');
-      const source = document.createElement('a'); source.textContent = 'Browse current Bali schedules ↗'; source.href = 'https://jadwalnonton.com/bioskop/di-bali/'; source.target = '_blank'; source.rel = 'noopener';
-      movieDataStatus.append(message, source);
+      movieDataStatus.append('Movie listings could not load. ', sourceListingLink('Browse current Bali schedules ↗'));
     }
   }
   window.CinemaData = Object.freeze({reload:loadMovies});
@@ -851,11 +849,25 @@
   document.addEventListener('keydown',event=>{if(event.key==='Escape'){hovered=null;focused=null;clearSelection();setChoosing(false);}});
   takeEarlyRequest('cinemas',()=>fetch('./cinemas.json')).then(response=>{if(!response.ok)throw new Error('Data unavailable');return response.json();}).then(data=>{
     cinemas=data.cinemas;buildList();requestMap();renderOrigin();loadMovies();
-  }).catch(()=>{
-    count.textContent='Unable to load';notice.textContent='Cinema data could not load. Please check your connection and refresh.';
-    const error=document.createElement('li');error.className='empty';error.textContent='Cinema data could not load. ';
-    const source=document.createElement('a');source.href='https://jadwalnonton.com/bioskop/di-bali/';source.textContent='Open the source listing ↗';source.target='_blank';source.rel='noopener';error.append(source);list.append(error);home.disabled=true;
-  });
+  }).catch(showDataFailure);
+  // JadwalNonton's Bali listing: where to go when this site's data cannot load.
+  function sourceListingLink(text) {
+    const source = document.createElement('a');
+    source.href = 'https://jadwalnonton.com/bioskop/di-bali/'; source.target = '_blank'; source.rel = 'noopener'; source.textContent = text;
+    return source;
+  }
+  // Without the cinema list nothing else can load: both views say so (Compare would otherwise say
+  // "Loading" forever), with the source listing and a retry.
+  function showDataFailure() {
+    count.textContent = 'Unable to load'; notice.textContent = 'Cinema data could not load. Check your connection and try again.';
+    const error = document.createElement('li'); error.className = 'empty';
+    const retry = document.createElement('button'); retry.type = 'button'; retry.textContent = 'Try again';
+    retry.addEventListener('click', () => location.reload());
+    error.append('Cinema data could not load. ', sourceListingLink('Open the source listing ↗'), retry);
+    list.append(error); home.disabled = true;
+    movieSelect.replaceChildren(new Option('Movies unavailable', '')); movieSelect.disabled = true;
+    movieDataStatus.replaceChildren('Cinema data could not load. ', sourceListingLink('Browse current Bali schedules ↗'));
+  }
 
   // Visitor analytics: Counterscale (github.com/benvinegar/counterscale), self-hosted on Cloudflare;
   // see analytics/README.md. It loads after the page has loaded, so it never competes with the page.
