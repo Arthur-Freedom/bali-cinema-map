@@ -138,6 +138,8 @@ test('Compare controls are touch-sized and the language and source share one sen
   assert.match(rule('.sort-hint button'), /min-height: var\(--control-h\)/);
   // Without it the Sort row keeps the select's natural width and pushes the page 50px wide at 320-360px.
   assert.match(rule('.comparison-sort'), /min-width: 0;/, 'the Sort row can shrink on narrow phones');
+  // An inline link at 13px text is 17px tall; vertical padding grows its tap box past 24px without moving the line.
+  assert.match(rule('.movie-meta a'), /padding-block: var\(--space-1\);/, 'the JadwalNonton link is a 24px inline target');
   assert.match(html, /<p id="movie-meta" class="movie-meta" hidden><span id="movie-language-info"[^>]*><\/span><span class="meta-separator" aria-hidden="true"> · <\/span><a id="movie-source"[^>]*>JadwalNonton listing ↗<\/a><\/p>/,
     'the source link sits inside the language sentence, so it is an inline text link');
   assert.match(css, /@media \(min-width: 861px\) \{\s*\.comparison-note \{\s*display: none;/, 'wide screens: the column headers say it already');

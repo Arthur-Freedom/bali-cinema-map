@@ -1949,7 +1949,9 @@ h2 {
 #movie-language {
   margin-bottom: var(--space-5);
 }
+/* Vertical padding grows the inline link's tap box to 24px without moving the line. */
 .movie-meta a {
+  padding-block: var(--space-1);
   color: var(--brand);
   text-underline-offset: 3px;
 }
