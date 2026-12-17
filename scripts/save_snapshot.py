@@ -1,12 +1,13 @@
 """Archive observations and diagnostics without overwriting newer work on main."""
 import argparse
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 import json
 import os
 from pathlib import Path
 import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
+NEXT_FILE = 'showtimes-next.json'
 
 
 def git(repo, *args, check=True):
@@ -24,6 +25,16 @@ def read_snapshot(contents):
                                          for key in ('movies', 'screenings', 'sources')):
         raise ValueError('Invalid movie snapshot')
     return snapshot, refreshed
+
+
+def read_next_listing(contents, public):
+    """Tomorrow's early listings travel with the snapshot that announces them; empty lists are valid."""
+    listing = json.loads(contents)
+    expected = (date.fromisoformat(public['date']) + timedelta(days=1)).isoformat()
+    if listing.get('date') != expected or public['next'].get('date') != expected or not all(
+            isinstance(listing.get(key), list) for key in ('movies', 'screenings')):
+        raise ValueError('Tomorrow listings must be for the day after the published snapshot')
+    return listing
 
 
 def persist_snapshot(snapshot_path, expected_head, repo=ROOT, *, published=True, expected_run_id=None):
@@ -65,6 +76,15 @@ def persist_snapshot(snapshot_path, expected_head, repo=ROOT, *, published=True,
             if public['refreshedAt'] != snapshot['refreshedAt'] or public['date'] != snapshot['date']:
                 raise ValueError('Published snapshot must match the archive')
             files['showtimes.json'] = contents
+            next_path = Path(snapshot_path).parent / NEXT_FILE
+            if public.get('next') and next_path.exists():
+                next_contents = next_path.read_bytes()
+                try:
+                    read_next_listing(next_contents, public)
+                    files[NEXT_FILE] = next_contents
+                except (ValueError, KeyError, TypeError) as error:
+                    # Tomorrow is a preview: a bad file is left out, today's archive is still saved.
+                    print(f'Tomorrow listings not archived: {error}')
     # On a failed scrape, archive only diagnostics. Absence/price history stays intact.
     changed = {name: contents for name, contents in files.items()
                if not (Path(repo) / name).exists() or (Path(repo) / name).read_bytes() != contents}

@@ -3,8 +3,9 @@ import argparse
 import json
 import os
 import re
+import time
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime
+from datetime import date as Date, datetime, timedelta
 from pathlib import Path
 from urllib.parse import urlparse
 from urllib.request import Request, urlopen
@@ -15,6 +16,9 @@ from movie_tracking import parse_movie_details, update_history, archive_snapshot
 from movie_languages import add_languages
 
 ROOT = Path(__file__).resolve().parents[1]
+NEXT_FILE = 'showtimes-next.json'
+NEXT_TIMEOUT_SECONDS = 20
+NEXT_BUDGET_SECONDS = 120
 
 
 def timestamp():
@@ -35,9 +39,9 @@ class ScheduleError(ValueError):
         self.source_date = source_date
 
 
-def download_page(url):
+def download_page(url, timeout=35):
     request = Request(url, headers={'User-Agent': 'BaliCinemaMap/1.0 (public schedule comparison)'})
-    with urlopen(request, timeout=35) as response:
+    with urlopen(request, timeout=timeout) as response:
         return response.read().decode('utf-8', errors='replace')
 
 
@@ -126,8 +130,92 @@ def parse_schedule(html, cinema, expected_date):
                 raise ValueError(f'Showtimes missing for {films[film_id]["title"]}')
             screenings.append({'movieId': film_id, 'cinemaId': cinema['id'], 'format': format_name, 'price': price, 'times': sorted(set(times))})
     if not screenings:
-        raise ValueError('No screenings found; previous snapshot will be kept')
+        raise ScheduleError('no_screenings', 'No screenings found; previous snapshot will be kept')
     return films, screenings
+
+
+def next_day(day):
+    """The calendar day after a Bali (WITA) date string."""
+    return (Date.fromisoformat(day) + timedelta(days=1)).isoformat()
+
+
+def dated_url(url, day):
+    """JadwalNonton serves another day's schedule at ?date=YYYYMMDD."""
+    return f'{url}?date={day.replace("-", "")}'
+
+
+def next_day_movie(film, known):
+    """Tomorrow keeps only what Compare needs, plus language and trailer already verified for the same film."""
+    movie = {'id': film['id'], 'title': film['title'], 'url': film['url']}
+    source = known.get(film['id'], {})
+    if source.get('trailerYouTubeId'):
+        movie['trailerYouTubeId'] = source['trailerYouTubeId']
+    if (source.get('languageInfo') or {}).get('status') == 'verified':
+        movie['languageInfo'] = source['languageInfo']
+    return movie
+
+
+def fetch_next_day(cinemas, day, known_movies, fetch=None, budget_seconds=NEXT_BUDGET_SECONDS):
+    """Read every cinema's early listings for `day`, one request at a time like today's fetch.
+
+    A cinema that cannot be read is left out: tomorrow is a preview and never blocks today."""
+    fetch = fetch or (lambda url: download_page(url, timeout=NEXT_TIMEOUT_SECONDS))
+    started = time.monotonic()
+    films, screenings, checks = {}, [], []
+    for cinema in cinemas:
+        url = dated_url(cinema['scheduleUrl'], day)
+        check = {'cinemaId': cinema['id'], 'url': url}
+        checks.append(check)
+        if time.monotonic() - started > budget_seconds:
+            check.update(status='skipped', reason='time_budget')
+            continue
+        try:
+            found, offers = parse_schedule(fetch(url), cinema, day)
+        except (OSError, ValueError) as error:
+            reason = getattr(error, 'reason', 'fetch_failed' if isinstance(error, OSError) else 'invalid_schedule')
+            # Some cinemas only ever publish the current day; that is expected, not an error.
+            status = {'outdated_schedule': 'skipped', 'no_screenings': 'empty'}.get(reason, 'error')
+            check.update(status=status, reason=reason, errorType=type(error).__name__)
+            continue
+        films.update(found)
+        screenings.extend(offers)
+        check.update(status='ok', formatListingCount=len(offers))
+    movies = sorted((next_day_movie(film, known_movies) for film in films.values()), key=lambda m: m['title'].casefold())
+    return {'date': day, 'refreshedAt': timestamp(), 'movies': movies, 'screenings': screenings}, checks
+
+
+def next_day_summary(listing):
+    """The few bytes today's page needs to offer tomorrow without downloading it."""
+    return {'date': listing['date'], 'movieIds': sorted({offer['movieId'] for offer in listing['screenings']}),
+            'screeningCount': len(listing['screenings'])}
+
+
+def refresh_next_day(root, cinemas, snapshot, fetch=None):
+    """Fetch tomorrow after today's files are written; any failure leaves today exactly as saved."""
+    day = next_day(snapshot['date'])
+    try:
+        path = root / NEXT_FILE
+        previous = json.loads(path.read_text(encoding='utf-8')) if path.exists() else {}
+        known = {movie['id']: movie for movie in previous.get('movies', []) if previous.get('date') == day}
+        known.update({movie['id']: movie for movie in snapshot['movies']})
+        listing, checks = fetch_next_day(cinemas, day, known, fetch)
+        for check in checks:
+            if check['status'] != 'ok':
+                print(f'Tomorrow {check["cinemaId"]}: {check["reason"]}', flush=True)
+        write_json(path, listing)
+    except Exception as error:  # noqa: BLE001 - a preview must never break the published snapshot
+        print(f'Tomorrow listings unavailable: {type(error).__name__}', flush=True)
+        return None
+    print(f'Saved {len(listing["movies"])} movies and {len(listing["screenings"])} listings for {day}', flush=True)
+    return {'summary': next_day_summary(listing), 'checks': checks}
+
+
+def source_next_fetch(source_dir):
+    """Saved tomorrow pages for verification live in <source-dir>/next/; without them tomorrow is skipped."""
+    folder = source_dir / 'next'
+    if not folder.is_dir():
+        return None
+    return lambda url: (folder / url.split('?', 1)[0].rsplit('/', 1)[-1]).read_text(encoding='utf-8')
 
 
 def refresh(root=ROOT, source_dir=None, expected_date=None):
@@ -190,6 +278,16 @@ def refresh(root=ROOT, source_dir=None, expected_date=None):
     write_json(target, snapshot)
     write_json(root / 'tracking' / 'latest.json', report)
     print(f'Saved {len(movies)} movies and {len(screenings)} listings for {date}')
+    # Today's files are complete on disk before the first tomorrow request.
+    fetch_next = source_next_fetch(source_dir) if source_dir else None
+    if source_dir and fetch_next is None:
+        return True
+    upcoming = refresh_next_day(root, cinemas, snapshot, fetch_next)
+    if upcoming:
+        snapshot['next'] = upcoming['summary']
+        report['nextDay'] = {**upcoming['summary'], 'checks': upcoming['checks']}
+        write_json(target, snapshot)
+        write_json(root / 'tracking' / 'latest.json', report)
     return True
 
 

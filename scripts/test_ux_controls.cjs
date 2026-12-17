@@ -57,7 +57,8 @@ function controls() {
   const movieSelect = fakeSelect(), movieLanguage = {value: ''}, priceSort = {value: 'price'};
   const movieDataStatus = {textContent: ''};
   const window = {location: {href: 'https://example.test/bali-cinema-map/'}, history: {replaceState(_, __, url) { window.location.href = String(url); }}};
-  const scope = {showtimes, movieSelect, movieLanguage, priceSort, movieDataStatus, matchesMovieType, matchesMovieLanguage,
+  // Compare reads `listing` (today's snapshot unless the early listings are shown).
+  const scope = {showtimes, listing: showtimes, compareDay: 'today', movieSelect, movieLanguage, priceSort, movieDataStatus, matchesMovieType, matchesMovieLanguage,
     Option: FakeOption, window, movieExperience: () => state.experience};
   const body = `${functionSource('updateMovieChoices')}\n${functionSource('updateMovieUrl')}\nreturn {updateMovieChoices, updateMovieUrl};`;
   const fns = new Function(...Object.keys(scope), 'getComparing', body.replace(/\bcomparing\b/g, 'getComparing()'))(...Object.values(scope), () => state.comparing);

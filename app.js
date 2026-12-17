@@ -35,6 +35,9 @@
   const comparisonHeading = document.querySelector('.comparison-heading');
   let trailerKey = '';
   let showtimes = null, comparing = false;
+  // Compare shows `listing`: today's snapshot, or the next day's early listings, which are
+  // downloaded only when someone asks for them. The map, popup and alerts always use `showtimes`.
+  let listing = null, compareDay = 'today', nextListing = null;
   const colors = {XXI:'#9a6c19', 'Cinépolis':'#235aa7', Independent:'#a3405b'};
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let cinemas = [], selected = null, map = null, ready = false;
@@ -56,14 +59,15 @@
   const requestedSort = new URL(window.location.href).searchParams.get('sort');
   const languageParam = new URL(window.location.href).searchParams.get('language');
   const requestedLanguage = /^(?:[a-z]{2,3}|unknown)$/.test(languageParam || '') ? languageParam : '';
-  const {nextShowtime, matchesMovieType, movieLanguageCodes, matchesMovieLanguage, cinemaFilms} = window.CinemaShowtimes;
+  let requestedDay = new URL(window.location.href).searchParams.get('day') === 'tomorrow' ? 'tomorrow' : '';
+  const {nextShowtime, matchesMovieType, movieLanguageCodes, matchesMovieLanguage, cinemaFilms, dayLabel, nextDayInfo, isNextListing} = window.CinemaShowtimes;
   if (['premium','premiere','vip','imax','regular','deluxe','executive'].includes(requestedExperience)) setMovieExperience(requestedExperience);
   if (['price','time','distance','name'].includes(requestedSort)) priceSort.value = requestedSort;
   if ([...movieLanguage.options].some(option=>option.value===requestedLanguage)) movieLanguage.value = requestedLanguage;
 
   function setView(value) {
     comparing = value === 'movies';
-    updateTrailer(showtimes?.movies.find(movie => movie.id === movieSelect.value));
+    updateTrailer(listing?.movies.find(movie => movie.id === movieSelect.value));
     if (comparing) { setChoosing(false); window.clearTimeout(labelExitTimer); hovered = null; focused = null; if (labelPopup) labelPopup.remove(); }
     app.classList.toggle('is-comparing', comparing);
     document.getElementById('view-map').setAttribute('aria-pressed', String(!comparing));
@@ -85,33 +89,35 @@
     else url.searchParams.delete('sort');
     if (comparing && movieLanguage.value) url.searchParams.set('language', movieLanguage.value);
     else url.searchParams.delete('language');
+    if (comparing && compareDay === 'tomorrow') url.searchParams.set('day', 'tomorrow');
+    else url.searchParams.delete('day');
     window.history.replaceState(null, '', url);
   }
   function movieOffers() {
-    return (showtimes?.screenings || []).filter(s => s.movieId === movieSelect.value);
+    return (listing?.screenings || []).filter(s => s.movieId === movieSelect.value);
   }
   function updateLanguageChoices(preferred) {
-    const codes = new Set(showtimes.movies.flatMap(movieLanguageCodes));
+    const codes = new Set(listing.movies.flatMap(movieLanguageCodes));
     movieLanguage.replaceChildren(new Option('Any language', ''));
     [...codes].sort((a,b)=>languageName(a).localeCompare(languageName(b)))
       .forEach(code=>movieLanguage.add(new Option(languageName(code), code)));
-    if (showtimes.movies.some(movie=>!movieLanguageCodes(movie).length)) movieLanguage.add(new Option('Unknown', 'unknown'));
+    if (listing.movies.some(movie=>!movieLanguageCodes(movie).length)) movieLanguage.add(new Option('Unknown', 'unknown'));
     movieLanguage.value = [...movieLanguage.options].some(option=>option.value===preferred) ? preferred : '';
     movieLanguage.disabled = false;
   }
   function updateMovieChoices(preferred = movieSelect.value) {
-    const matchingIds = new Set(showtimes.screenings.filter(s => matchesMovieType(s.format, movieExperience())).map(s => s.movieId));
+    const matchingIds = new Set(listing.screenings.filter(s => matchesMovieType(s.format, movieExperience())).map(s => s.movieId));
     const matches = movie => matchingIds.has(movie.id) && matchesMovieLanguage(movie, movieLanguage.value);
-    const movies = showtimes.movies.filter(matches);
+    const movies = listing.movies.filter(matches);
     // A filter never drops the picked movie: it stays chosen and the results explain what the filter excludes.
-    const kept = showtimes.movies.find(movie => movie.id === preferred && !matches(movie));
+    const kept = listing.movies.find(movie => movie.id === preferred && !matches(movie));
     movieSelect.replaceChildren(new Option(movies.length ? 'Choose a movie…' : 'No matching movies', ''));
-    showtimes.movies.filter(movie => matches(movie) || movie === kept)
+    listing.movies.filter(movie => matches(movie) || movie === kept)
       .forEach(movie => movieSelect.add(new Option(movie === kept ? `${movie.title} (not in these filters)` : movie.title, movie.id)));
     movieSelect.value = movies.some(movie=>movie.id===preferred) || kept ? preferred : '';
     movieSelect.disabled = !movies.length && !kept;
-    const dateText = new Intl.DateTimeFormat('en-GB', {day:'numeric', month:'short', timeZone:'Asia/Makassar'}).format(new Date(`${showtimes.date}T12:00:00+08:00`));
-    movieDataStatus.textContent = `${movies.length} ${movies.length === 1 ? 'movie' : 'movies'} · listings for ${dateText}`;
+    const dateText = new Intl.DateTimeFormat('en-GB', {day:'numeric', month:'short', timeZone:'Asia/Makassar'}).format(new Date(`${listing.date}T12:00:00+08:00`));
+    movieDataStatus.textContent = `${movies.length} ${movies.length === 1 ? 'movie' : 'movies'}${compareDay === 'tomorrow' ? ' on presale' : ' · listings'} for ${dateText}`;
   }
   function renderMovieLanguage(movie) {
     movieLanguageInfo.hidden = !movie;
@@ -182,7 +188,9 @@
   const nightText = document.createElement('p');
   const showPast = document.createElement('button'); showPast.type = 'button'; showPast.className = 'show-past';
   showPast.setAttribute('aria-controls', 'comparison-rows');
-  nightNotice.append(nightText, showPast);
+  const seeNextDay = document.createElement('button'); seeNextDay.type = 'button'; seeNextDay.className = 'show-past';
+  seeNextDay.setAttribute('aria-controls', 'comparison');
+  nightNotice.append(nightText, showPast, seeNextDay);
   const filmOverview = document.createElement('ul');
   filmOverview.className = 'film-overview'; filmOverview.hidden = true; filmOverview.setAttribute('aria-label', 'Today’s films');
   document.getElementById('comparison-results').before(nightNotice, filmOverview);
@@ -193,25 +201,90 @@
   });
   const baliToday = () => new Intl.DateTimeFormat('en-CA', {timeZone:'Asia/Makassar', year:'numeric', month:'2-digit', day:'2-digit'}).format(new Date());
   // The schedule refreshes at 07:17 and 13:17 WITA, so after midnight the saved day is yesterday.
-  const scheduleDay = () => showtimes.date === baliToday() ? 'today' : showtimes.date < baliToday() ? 'past' : 'future';
+  const scheduleDay = () => listing.date === baliToday() ? 'today' : listing.date < baliToday() ? 'past' : 'future';
   const finishedText = (day, subject) => day === 'today'
     ? `All of today’s sessions${subject} have started. Tomorrow’s listings usually arrive around 07:17 WITA.`
     : `Every session${subject} in these saved listings has started. Today’s listings usually arrive around 07:17 WITA.`;
+  const nextOffer = () => showtimes ? nextDayInfo(showtimes, baliToday()) : null;
+  const filmCount = count => `${count} ${count === 1 ? 'film' : 'films'}`;
+  // Once the day's sessions are over, the notice also offers the next day's early listings.
+  function nextDayButtonText(offer) {
+    return offer ? `See ${offer.label.toLowerCase()}’s early listings (${filmCount(offer.movieIds.length)})` : '';
+  }
   function showNightNotice(text, button = '') {
     nightNotice.hidden = !text; nightText.textContent = text;
     showPast.hidden = !button; showPast.textContent = button;
+    const offer = text && compareDay === 'today' ? nextOffer() : null;
+    seeNextDay.hidden = !offer; seeNextDay.textContent = nextDayButtonText(offer);
+  }
+  // "Today · Tomorrow" beside the date line, shown only when the snapshot announces early listings.
+  const daySwitch = document.getElementById('day-switch');
+  const dayButtons = {today:document.getElementById('day-today'), tomorrow:document.getElementById('day-tomorrow')};
+  function renderDaySwitch() {
+    const offer = nextOffer();
+    daySwitch.hidden = !offer;
+    if (offer) { dayButtons.today.textContent = dayLabel(showtimes.date, baliToday()); dayButtons.tomorrow.textContent = offer.label; }
+    for (const [day, button] of Object.entries(dayButtons)) button.setAttribute('aria-pressed', String(day === compareDay));
+    document.getElementById('early-note').hidden = compareDay !== 'tomorrow';
+    document.getElementById('snapshot-warning').hidden = compareDay === 'tomorrow' || !showtimes || showtimes.date === baliToday();
+  }
+  let nextRequest = null, dayTicket = 0;
+  function loadNextListing(offer) {
+    if (nextListing?.date === offer.date) return Promise.resolve(nextListing);
+    nextRequest ||= fetch('./showtimes-next.json', {cache:'no-store'})
+      .then(response => { if (!response.ok) throw new Error('Early listings unavailable'); return response.json(); })
+      .then(data => { if (!isNextListing(data, offer)) throw new Error('Early listings are not for the announced day'); nextListing = data; return data; })
+      .finally(() => { nextRequest = null; });
+    return nextRequest;
+  }
+  // The day Compare can show: the next day only once its listings have downloaded and match the announcement.
+  async function resolveDay(day) {
+    const offer = nextOffer();
+    if (day !== 'tomorrow' || !offer) return {day:'today', problem:''};
+    try { await loadNextListing(offer); return {day:'tomorrow', problem:''}; }
+    catch { return {day:'today', problem:`${offer.label}’s early listings could not load; showing ${dayLabel(showtimes.date, baliToday()).toLowerCase()}’s listings.`}; }
+  }
+  function showDay(day, problem, movie = movieSelect.value, language = movieLanguage.value) {
+    compareDay = day === 'tomorrow' && nextListing ? 'tomorrow' : 'today';
+    listing = compareDay === 'tomorrow' ? nextListing : showtimes;
+    pastShownFor = '';
+    updateLanguageChoices(language);
+    updateMovieChoices(movie);
+    if (problem) movieDataStatus.textContent += ` · ${problem}`;
+  }
+  async function selectDay(day) {
+    const ticket = ++dayTicket;
+    const shown = await resolveDay(day);
+    if (ticket !== dayTicket || !showtimes) return;
+    showDay(shown.day, shown.problem);
+    renderComparison(); updateMovieUrl();
+  }
+  Object.entries(dayButtons).forEach(([day, button]) => button.addEventListener('click', () => selectDay(day)));
+  seeNextDay.addEventListener('click', async () => {
+    await selectDay('tomorrow');
+    const title = document.getElementById('comparison-title');
+    title.tabIndex = -1; title.focus({preventScroll:true});
+    title.scrollIntoView({behavior:reduceMotion?'instant':'smooth', block:'start'});
+  });
+  // Today's sessions show which have started and which is next; early listings show plain times.
+  function markSession(span, time, next, now) {
+    span.textContent = time;
+    if (compareDay !== 'today') return;
+    if (Date.parse(`${listing.date}T${time}:00+08:00`) <= now) {span.className = 'past-showtime'; span.title = 'Already started';}
+    if (next?.time === time) {span.className = 'next-showtime'; span.textContent = `Next · ${time}`;}
   }
   function renderFilmOverview() {
     filmOverview.replaceChildren();
     const listed = new Set([...movieSelect.options].map(option => option.value).filter(Boolean));
-    const items = showtimes && !movieSelect.disabled
-      ? summarizeMovies(showtimes.movies.filter(movie => listed.has(movie.id)), showtimes.screenings, showtimes.date, Date.now(), movieExperience()) : [];
-    const day = showtimes ? scheduleDay() : 'future';
+    const items = listing && !movieSelect.disabled
+      ? summarizeMovies(listing.movies.filter(movie => listed.has(movie.id)), listing.screenings, listing.date, Date.now(), movieExperience()) : [];
+    const day = listing ? scheduleDay() : 'future';
     const today = day === 'today';
+    const early = compareDay === 'tomorrow';
     filmOverview.hidden = !items.length;
     const finished = day !== 'future' && items.length > 0 && items.every(item => !item.next);
     showNightNotice(finished ? finishedText(day, '') : '');
-    const when = day === 'past' ? 'in the saved listings' : 'today';
+    const when = early ? dayLabel(listing.date, baliToday()).toLowerCase() : day === 'past' ? 'in the saved listings' : 'today';
     filmOverview.setAttribute('aria-label', `Films ${when}`);
     if (items.length) comparisonSummary.textContent = `${items.length} ${items.length === 1 ? 'film' : 'films'} ${when}. Pick one to see every venue, format, price and showtime.`;
     items.forEach(({movie, venues, lowest, next}) => {
@@ -221,7 +294,7 @@
       const meta = document.createElement('span'); meta.className = 'film-meta';
       meta.textContent = [codes.length ? codes.map(languageName).join(', ') : 'Language unknown',
         `${venues} ${venues === 1 ? 'venue' : 'venues'}`, lowest !== null ? `from ${rupiah(lowest)}` : '',
-        next ? `next ${next.time}` : today && !finished ? 'no more sessions today' : ''].filter(Boolean).join(' · ');
+        next ? `${early ? 'first' : 'next'} ${next.time}` : today && !finished ? 'no more sessions today' : ''].filter(Boolean).join(' · ');
       pick.append(name, meta);
       pick.addEventListener('click', () => {
         movieSelect.value = movie.id; renderComparison(); updateMovieUrl();
@@ -256,7 +329,8 @@
   }
   function renderComparison() {
     renderSortChoice();
-    const movie = showtimes?.movies.find(m => m.id === movieSelect.value);
+    renderDaySwitch();
+    const movie = listing?.movies.find(m => m.id === movieSelect.value);
     document.getElementById('comparison-sort').hidden = !movie;
     renderMovieLanguage(movie);
     updateTrailer(movie);
@@ -264,7 +338,7 @@
     document.getElementById('comparison-results').hidden = !movie;
     movieSource.hidden = !movie;
     if (!movie) {
-      document.getElementById('comparison-summary').textContent = showtimes && movieSelect.disabled ? 'No movies match these filters. Try Any format or Any language.' : 'See each venue, studio format, ticket price and showtime in one overview.';
+      document.getElementById('comparison-summary').textContent = listing && movieSelect.disabled ? 'No movies match these filters. Try Any format or Any language.' : 'See each venue, studio format, ticket price and showtime in one overview.';
       renderFilmOverview();
       return;
     }
@@ -274,14 +348,15 @@
     const now = Date.now();
     const languageMatches = matchesMovieLanguage(movie, movieLanguage.value);
     const offers = all.filter(s => languageMatches && matchesMovieType(s.format, movieExperience()))
-      .map(s => ({...s, next:nextShowtime(showtimes.date, s.times, now), cinema: cinemas.find(c => c.id === s.cinemaId)})).filter(s => s.cinema);
+      .map(s => ({...s, next:nextShowtime(listing.date, s.times, now), cinema: cinemas.find(c => c.id === s.cinemaId)})).filter(s => s.cinema);
     const priced = offers.filter(s => Number.isFinite(s.price));
     const minimum = priced.length ? Math.min(...priced.map(s => s.price)) : null;
     const maximum = priced.length ? Math.max(...priced.map(s => s.price)) : null;
     const venueCount = new Set(offers.map(s => s.cinemaId)).size;
-    const dateText = new Intl.DateTimeFormat('en-GB', {day:'numeric', month:'short', year:'numeric', timeZone:'Asia/Makassar'}).format(new Date(`${showtimes.date}T12:00:00+08:00`));
+    const dateText = new Intl.DateTimeFormat('en-GB', {day:'numeric', month:'short', year:'numeric', timeZone:'Asia/Makassar'}).format(new Date(`${listing.date}T12:00:00+08:00`));
+    const early = compareDay === 'tomorrow';
     const formatLabel = movieExperience() ? selectedExperience().textContent : 'all formats';
-    document.getElementById('comparison-summary').textContent = `${dateText} · ${venueCount} ${venueCount === 1 ? 'venue' : 'venues'}${minimum !== null ? ' · ' + rupiah(minimum) + (maximum !== minimum ? '–' + rupiah(maximum) : '') : ''} · ${formatLabel}${priceSort.value === 'time' ? ' · soonest upcoming first' : ''}`;
+    document.getElementById('comparison-summary').textContent = `${early ? dayLabel(listing.date, baliToday()) + ' · ' : ''}${dateText} · ${venueCount} ${venueCount === 1 ? 'venue' : 'venues'}${minimum !== null ? ' · ' + rupiah(minimum) + (maximum !== minimum ? '–' + rupiah(maximum) : '') : ''} · ${formatLabel}${priceSort.value === 'time' ? ' · soonest upcoming first' : ''}`;
     const day = scheduleDay();
     const today = day === 'today';
     const groups = groupOffersByCinema(offers, priceSort.value, distance);
@@ -312,10 +387,7 @@
         const times = document.createElement('td'); times.dataset.label = 'Showtimes · WITA'; times.className = 'showtimes';
         offer.times.forEach(time => {
           const span = document.createElement('span');
-          const started = Date.parse(`${showtimes.date}T${time}:00+08:00`) <= now;
-          span.textContent = time;
-          if (started) {span.className = 'past-showtime'; span.title = 'Already started';}
-          if (offer.next?.time === time) {span.className = 'next-showtime'; span.textContent = `Next · ${time}`;}
+          markSession(span, time, offer.next, now);
           times.append(span);
         });
         row.append(format, price, times); comparisonRows.append(row);
@@ -327,9 +399,10 @@
     const unlisted = cinemas.filter(c => !listedIds.has(c.id));
     document.getElementById('unlisted-venues').hidden = !unlisted.length;
     document.getElementById('unlisted-summary').textContent = `${unlisted.length} ${unlisted.length === 1 ? 'cinema has' : 'cinemas have'} no ${filteringFormats ? 'matching studio' : 'movie'} listing`;
-    document.getElementById('unlisted-names').textContent = `${unlisted.map(c => c.name).join(' · ')}. ${filteringFormats ? 'No matching studio listing in the saved schedule; the film may play in another format.' : 'No listing in the saved schedule; this does not confirm the film is unavailable.'}`;
-    const refreshed = new Intl.DateTimeFormat('en-GB', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit', timeZone:'Asia/Makassar'}).format(new Date(showtimes.refreshedAt));
-    document.getElementById('comparison-updated').textContent = `Source: JadwalNonton · ${showtimes.sources.length} cinema schedules checked · refreshed ${refreshed} WITA. Listed prices may differ from the final booking total.`;
+    document.getElementById('unlisted-names').textContent = `${unlisted.map(c => c.name).join(' · ')}. ${filteringFormats ? 'No matching studio listing in the saved schedule; the film may play in another format.' : early ? 'No early listing yet; more films are usually added on the day.' : 'No listing in the saved schedule; this does not confirm the film is unavailable.'}`;
+    const refreshed = new Intl.DateTimeFormat('en-GB', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit', timeZone:'Asia/Makassar'}).format(new Date(listing.refreshedAt));
+    const checked = early ? `early listings from ${new Set(listing.screenings.map(s => s.cinemaId)).size} cinemas` : `${listing.sources.length} cinema schedules checked`;
+    document.getElementById('comparison-updated').textContent = `Source: JadwalNonton · ${checked} · refreshed ${refreshed} WITA. Listed prices may differ from the final booking total.`;
   }
   // When a filter leaves the picked movie without rows, say which filter and offer to reset it.
   function renderExcluded(movie, shown, listed, languageMatches) {
@@ -360,16 +433,18 @@
       if (!cinemas.length) throw new Error('Cinema locations are still loading');
       const preferred = showtimes ? movieSelect.value : requestedMovie || '';
       const preferredLanguage = showtimes ? movieLanguage.value : requestedLanguage;
+      const wantedDay = compareDay === 'tomorrow' || requestedDay ? 'tomorrow' : 'today';
+      requestedDay = '';
       showtimes = data;
+      nextListing = null; // a newer snapshot may announce different early listings
       window.CinemaMovieAlerts?.update(data);
       renderMapLabel(); // an open cinema popup now lists this schedule's films
       movieType.disabled = false;
-      updateLanguageChoices(preferredLanguage);
-      updateMovieChoices(preferred);
+      const ticket = ++dayTicket;
+      const shown = await resolveDay(wantedDay);
+      if (ticket === dayTicket) showDay(shown.day, shown.problem, preferred, preferredLanguage);
       const dateText = new Intl.DateTimeFormat('en-GB', {day:'numeric', month:'short', timeZone:'Asia/Makassar'}).format(new Date(`${data.date}T12:00:00+08:00`));
-      const today = new Intl.DateTimeFormat('en-CA', {timeZone:'Asia/Makassar', year:'numeric', month:'2-digit', day:'2-digit'}).format(new Date());
-      const warning = document.getElementById('snapshot-warning');
-      warning.hidden = data.date === today;
+      const warning = document.getElementById('snapshot-warning'); // shown by renderDaySwitch when the snapshot is not today's
       warning.textContent = `These are saved listings for ${dateText}, not today’s schedule. Open the source listing for current prices and showtimes.`;
       if (preferred && !movieSelect.value) movieDataStatus.textContent += ' · The selected movie has no matching listing. Choose another movie or adjust the filters.';
       renderComparison(); updateMovieUrl();
@@ -386,7 +461,8 @@
   window.CinemaData = Object.freeze({reload:loadMovies});
   window.addEventListener('cinema:choose-movie',event=>{
     if(!showtimes?.movies.some(movie=>movie.id===event.detail)) return;
-    setMovieExperience(''); movieLanguage.value=''; updateMovieChoices(event.detail);
+    // The popup lists today's films, so Compare returns to today for them.
+    ++dayTicket; setMovieExperience(''); showDay('today', '', event.detail, '');
     renderComparison(); setView('movies');
     document.getElementById('comparison-title').scrollIntoView({behavior:reduceMotion?'instant':'smooth',block:'start'});
   });
@@ -424,7 +500,7 @@
   }
   window.setInterval(refreshUpcoming, 30000);
   document.addEventListener('visibilitychange', refreshUpcoming);
-  if (requestedMovie || requestedExperience || requestedSort || requestedLanguage) setView('movies');
+  if (requestedMovie || requestedExperience || requestedSort || requestedLanguage || requestedDay) setView('movies');
 
   function cinemaIcon() {
     const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
