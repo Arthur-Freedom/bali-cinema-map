@@ -1,7 +1,7 @@
 // Guards the page's loading order (measured 17 Dec 2026, see README "Page speed"):
 // first paint must not wait on another host, the cinema list must not wait on MapLibre,
-// the YouTube player must not load before someone presses play, and every file the
-// page asks for must be in the published package.
+// the YouTube player must not load before someone presses play, the visit counter must
+// wait for the page to load, and every file the page asks for must be in the published package.
 // PAGE_ROOT=<dir> runs the same checks against another copy of the site.
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
@@ -65,6 +65,19 @@ test('the YouTube player is created only when someone presses play',()=>{
   const handler=app.lastIndexOf("addEventListener('click'",created[0]);
   assert.ok(handler>=0 && created[0]-handler<200,'that place is the poster\'s click handler');
   assert.match(app,/i\.ytimg\.com\/vi\/\$\{videoId\}\/hqdefault\.jpg/,'a poster image stands in until then');
+});
+
+test('the visit counter waits until the page has loaded, sets no cookie and skips the owner',()=>{
+  const counter='bali-cinema-visits.honeymooninbali.workers.dev';
+  assert.ok(app.includes(counter),'app.js reports to the visit counter');
+  assert.ok(!html.includes(counter),'no tag in index.html loads anything from the counter');
+  assert.match(app,/if \(document\.readyState === 'complete'\) countVisit\(\); else window\.addEventListener\('load', countVisit, \{once: true\}\);/,
+    'the counter starts only after the load event');
+  assert.equal([...app.matchAll(/countVisit\(/g)].length,2,'countVisit is defined once and called only from that load check');
+  const counting=app.slice(app.indexOf('function countVisit('),app.indexOf("if (document.readyState === 'complete') countVisit"));
+  assert.match(counting,/navigator\.sendBeacon/,'it sends small beacons, not scripts or images');
+  assert.match(counting,/CinemaOwner\?\.hasSavedSignIn/,'the owner\'s signed-in devices are not counted');
+  assert.doesNotMatch(app,/document\.cookie/,'no cookie');
 });
 
 test('every local file the page requests is in the published Pages package',()=>{

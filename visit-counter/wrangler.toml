@@ -1,0 +1,22 @@
+name = "bali-cinema-visits"
+main = "worker.mjs"
+compatibility_date = "2026-10-06"
+account_id = "94cabf810cae12652da86b210cad8009"
+workers_dev = true
+preview_urls = false
+
+[observability]
+enabled = false
+
+[vars]
+SITE_ORIGIN = "https://arthur-freedom.github.io"
+
+# Secret, entered with wrangler secret put through stdin: REPORT_KEY (see README.md).
+# Workers Free only: SQLite-backed Durable Objects are included and fail closed at their limits.
+[[durable_objects.bindings]]
+name = "COUNTER"
+class_name = "VisitCounter"
+
+[[migrations]]
+tag = "visit-counter-v1"
+new_sqlite_classes = ["VisitCounter"]

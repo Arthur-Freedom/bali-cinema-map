@@ -590,4 +590,22 @@
     const error=document.createElement('li');error.className='empty';error.textContent='Cinema data could not load. ';
     const source=document.createElement('a');source.href='https://jadwalnonton.com/bioskop/di-bali/';source.textContent='Open the source listing';error.append(source);list.append(error);home.disabled=true;
   });
+
+  // Counts visits without cookies (visit-counter/README.md). It waits for the page to finish
+  // loading, so it never competes with the page. Leaving the page sends "end": only visits that
+  // end are counted, because crawlers never send it. The owner's signed-in devices are skipped.
+  const VISIT_COUNTER = 'https://bali-cinema-visits.honeymooninbali.workers.dev';
+  function countVisit() {
+    if (window.CinemaOwner?.hasSavedSignIn || !navigator.sendBeacon || !window.crypto?.randomUUID) return;
+    const id = crypto.randomUUID();
+    const send = (path, details) => navigator.sendBeacon(`${VISIT_COUNTER}/${path}`, JSON.stringify({id, ...details}));
+    let ref = '';
+    try { const from = new URL(document.referrer); if (from.hostname !== location.hostname) ref = from.hostname; } catch {}
+    send('view', {view: comparing ? 'compare' : 'map', ref});
+    let ended = false;
+    const end = () => { if (!ended) { ended = true; send('end', {}); } };
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') end(); });
+    window.addEventListener('pagehide', end);
+  }
+  if (document.readyState === 'complete') countVisit(); else window.addEventListener('load', countVisit, {once: true});
 })();
