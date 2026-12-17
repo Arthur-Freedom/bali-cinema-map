@@ -51,8 +51,11 @@ async function problemWith(token) {
   if (!active.includes(true)) return 'Cloudflare does not accept this token. Copy it again in full.';
   const analytics = await call(`/accounts/${ACCOUNT}/analytics_engine/sql`, {method: 'POST', body: 'SHOW TABLES'});
   if (!analytics.ok) return 'This token cannot read analytics. Give it Account · Account Analytics · Read.';
+  // A token without Workers rights may still get a 2xx with an empty list, so count what it sees.
   const workers = await call(`/accounts/${ACCOUNT}/workers/scripts`);
-  if (workers.ok) return 'This token can also manage Workers. Create one with ONLY Account · Account Analytics · Read.';
+  const listed = workers.ok ? (await workers.json().catch(() => ({})))?.result : null;
+  const seen = Array.isArray(listed) ? listed.length : 0;
+  if (seen > 0) return `This token can also see the account's ${seen} Workers, so it can manage them. Create one with ONLY Account · Account Analytics · Read.`;
   return '';
 }
 
