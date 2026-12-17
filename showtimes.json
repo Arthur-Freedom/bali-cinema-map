@@ -1,6 +1,6 @@
 {
   "date": "2026-12-17",
-  "refreshedAt": "2026-12-17T11:14:51+08:00",
+  "refreshedAt": "2026-12-17T18:48:10+08:00",
   "sources": [
     {
       "cinemaId": "beachwalk-xxi",
@@ -82,23 +82,6 @@
       "firstSeenAt": "2026-12-04T19:32:33+08:00"
     },
     {
-      "id": "2026/avengers-endgame-encore",
-      "title": "Avengers Endgame: Encore",
-      "url": "https://jadwalnonton.com/film/2026/avengers-endgame-encore/",
-      "trailerYouTubeId": "wOsZ8NrKUXk",
-      "languageInfo": {
-        "codes": [
-          "en"
-        ],
-        "reportedLanguage": "English",
-        "sourceName": "LSF",
-        "sourceUrl": "https://lsf.go.id/en/film/avengers-endgame-encore/1515",
-        "status": "verified",
-        "checkedAt": "2026-12-17T03:14:48+00:00"
-      },
-      "firstSeenAt": "2026-10-06T17:17:59+08:00"
-    },
-    {
       "id": "2026/avengers-doomsday",
       "title": "Avengers: Doomsday",
       "url": "https://jadwalnonton.com/film/2026/avengers-doomsday/",
@@ -106,7 +89,7 @@
       "languageInfo": {
         "status": "unknown",
         "codes": [],
-        "checkedAt": "2026-12-16T10:11:58+00:00"
+        "checkedAt": "2026-12-17T10:48:04+00:00"
       },
       "firstSeenAt": "2026-12-16T18:12:04+08:00"
     },
@@ -135,7 +118,7 @@
       "languageInfo": {
         "status": "unknown",
         "codes": [],
-        "checkedAt": "2026-12-16T10:11:58+00:00"
+        "checkedAt": "2026-12-17T10:48:04+00:00"
       },
       "firstSeenAt": "2026-12-11T20:01:05+08:00"
     },
@@ -437,18 +420,6 @@
       ]
     },
     {
-      "movieId": "2026/avengers-endgame-encore",
-      "cinemaId": "denpasar-cineplex",
-      "format": "Deluxe",
-      "price": 20000,
-      "times": [
-        "12:45",
-        "15:45",
-        "18:45",
-        "21:45"
-      ]
-    },
-    {
       "movieId": "2026/dune-messiah",
       "cinemaId": "denpasar-cineplex",
       "format": "Deluxe",
@@ -476,7 +447,9 @@
       "format": "Deluxe",
       "price": 20000,
       "times": [
+        "12:45",
         "15:00",
+        "15:45",
         "18:00",
         "18:45",
         "21:00",
