@@ -1,6 +1,355 @@
 {
   "date": "2026-12-18",
-  "refreshedAt": "2026-12-17T23:20:53+08:00",
-  "movies": [],
-  "screenings": []
+  "refreshedAt": "2026-12-17T23:48:08+08:00",
+  "movies": [
+    {
+      "id": "2026/avengers-doomsday",
+      "title": "Avengers: Doomsday",
+      "url": "https://jadwalnonton.com/film/2026/avengers-doomsday/",
+      "trailerYouTubeId": "MOw5XhtHdLo"
+    },
+    {
+      "id": "2026/dune-messiah",
+      "title": "Dune: Part Three",
+      "url": "https://jadwalnonton.com/film/2026/dune-messiah/",
+      "trailerYouTubeId": "Gx322uzgYSM",
+      "languageInfo": {
+        "codes": [
+          "en"
+        ],
+        "reportedLanguage": "English",
+        "sourceName": "LSF",
+        "sourceUrl": "https://lsf.go.id/en/film/dune-part-three/1755",
+        "status": "verified",
+        "checkedAt": "2026-12-16T10:11:58+00:00"
+      }
+    }
+  ],
+  "screenings": [
+    {
+      "movieId": "2026/avengers-doomsday",
+      "cinemaId": "beachwalk-xxi",
+      "format": "Reguler 2D",
+      "price": 50000,
+      "times": [
+        "11:45",
+        "14:35",
+        "17:25",
+        "20:15"
+      ]
+    },
+    {
+      "movieId": "2026/avengers-doomsday",
+      "cinemaId": "beachwalk-xxi",
+      "format": "Premiere 2D",
+      "price": 150000,
+      "times": [
+        "12:20",
+        "15:10",
+        "18:00",
+        "20:50"
+      ]
+    },
+    {
+      "movieId": "2026/dune-messiah",
+      "cinemaId": "cinemaxx-lippo-mall-kuta",
+      "format": "Regular 2D",
+      "price": 30000,
+      "times": [
+        "11:00",
+        "14:05",
+        "17:10",
+        "20:15"
+      ]
+    },
+    {
+      "movieId": "2026/avengers-doomsday",
+      "cinemaId": "cinemaxx-lippo-mall-kuta",
+      "format": "Regular 2D",
+      "price": 30000,
+      "times": [
+        "10:00",
+        "12:35",
+        "13:05",
+        "15:40",
+        "16:10",
+        "18:45",
+        "19:15",
+        "21:50",
+        "22:20"
+      ]
+    },
+    {
+      "movieId": "2026/avengers-doomsday",
+      "cinemaId": "cinemaxx-lippo-mall-kuta",
+      "format": "Regular 3D",
+      "price": 35000,
+      "times": [
+        "12:05",
+        "15:10",
+        "18:15",
+        "21:20"
+      ]
+    },
+    {
+      "movieId": "2026/avengers-doomsday",
+      "cinemaId": "cinemaxx-lippo-mall-kuta",
+      "format": "VIP 2D",
+      "price": 100000,
+      "times": [
+        "10:15",
+        "10:30",
+        "13:20",
+        "13:35",
+        "16:25",
+        "16:40",
+        "19:30",
+        "19:45"
+      ]
+    },
+    {
+      "movieId": "2026/avengers-doomsday",
+      "cinemaId": "lippo-plaza-sunset",
+      "format": "Regular 2D",
+      "price": 30000,
+      "times": [
+        "09:00",
+        "09:15",
+        "09:30",
+        "12:05",
+        "12:20",
+        "12:35",
+        "15:10",
+        "15:25",
+        "15:40",
+        "18:15",
+        "18:30",
+        "18:45",
+        "21:20",
+        "21:35",
+        "21:50"
+      ]
+    },
+    {
+      "movieId": "2026/avengers-doomsday",
+      "cinemaId": "cinemaxx-plaza-renon",
+      "format": "Regular 2D",
+      "price": 52000,
+      "times": [
+        "09:30",
+        "12:35",
+        "15:40",
+        "18:45",
+        "21:50"
+      ]
+    },
+    {
+      "movieId": "2026/avengers-doomsday",
+      "cinemaId": "cinemaxx-plaza-renon",
+      "format": "Regular - (Magnify8) 2D",
+      "price": 52000,
+      "times": [
+        "09:00",
+        "12:05",
+        "15:10",
+        "18:15",
+        "21:20"
+      ]
+    },
+    {
+      "movieId": "2026/avengers-doomsday",
+      "cinemaId": "cinemaxx-sidewalk-jimbaran",
+      "format": "Regular 2D",
+      "price": 50000,
+      "times": [
+        "12:05",
+        "15:10",
+        "18:15",
+        "21:20"
+      ]
+    },
+    {
+      "movieId": "2026/avengers-doomsday",
+      "cinemaId": "cinemaxx-sidewalk-jimbaran",
+      "format": "Regular - (Magnify8) 2D",
+      "price": 50000,
+      "times": [
+        "12:35",
+        "15:40",
+        "18:45",
+        "21:50"
+      ]
+    },
+    {
+      "movieId": "2026/avengers-doomsday",
+      "cinemaId": "galeria-xxi",
+      "format": "Reguler 2D",
+      "price": 45000,
+      "times": [
+        "11:45",
+        "12:15",
+        "14:35",
+        "15:05",
+        "17:25",
+        "17:55",
+        "20:15",
+        "20:45"
+      ]
+    },
+    {
+      "movieId": "2026/dune-messiah",
+      "cinemaId": "icon-bali-xxi",
+      "format": "IMAX 2D",
+      "price": 70000,
+      "times": [
+        "12:45",
+        "15:30",
+        "18:15",
+        "21:00"
+      ]
+    },
+    {
+      "movieId": "2026/avengers-doomsday",
+      "cinemaId": "icon-bali-xxi",
+      "format": "Reguler 2D",
+      "price": 60000,
+      "times": [
+        "11:45",
+        "14:35",
+        "17:25",
+        "20:15"
+      ]
+    },
+    {
+      "movieId": "2026/avengers-doomsday",
+      "cinemaId": "icon-bali-xxi",
+      "format": "Premiere 2D",
+      "price": 150000,
+      "times": [
+        "12:20",
+        "15:10",
+        "18:00",
+        "20:50"
+      ]
+    },
+    {
+      "movieId": "2026/avengers-doomsday",
+      "cinemaId": "level-21-xxi",
+      "format": "Reguler 2D",
+      "price": 60000,
+      "times": [
+        "11:45",
+        "12:15",
+        "12:45",
+        "14:35",
+        "15:05",
+        "15:35",
+        "17:25",
+        "17:55",
+        "18:25",
+        "20:15",
+        "20:45",
+        "21:15"
+      ]
+    },
+    {
+      "movieId": "2026/avengers-doomsday",
+      "cinemaId": "level-21-xxi",
+      "format": "Premiere 2D",
+      "price": 150000,
+      "times": [
+        "12:20",
+        "15:10",
+        "18:00",
+        "20:50"
+      ]
+    },
+    {
+      "movieId": "2026/avengers-doomsday",
+      "cinemaId": "living-world-denpasar-xxi",
+      "format": "Reguler 2D",
+      "price": 65000,
+      "times": [
+        "11:45",
+        "12:15",
+        "12:45",
+        "15:05",
+        "15:35",
+        "17:25",
+        "17:55",
+        "18:25",
+        "20:15",
+        "20:45",
+        "21:15"
+      ]
+    },
+    {
+      "movieId": "2026/avengers-doomsday",
+      "cinemaId": "living-world-denpasar-xxi",
+      "format": "Premiere 2D",
+      "price": 150000,
+      "times": [
+        "12:20",
+        "15:10",
+        "18:00",
+        "20:50"
+      ]
+    },
+    {
+      "movieId": "2026/avengers-doomsday",
+      "cinemaId": "park-23-xxi",
+      "format": "Reguler 2D",
+      "price": 30000,
+      "times": [
+        "11:45",
+        "12:15",
+        "12:30",
+        "14:35",
+        "15:05",
+        "15:20",
+        "17:25",
+        "17:55",
+        "18:10",
+        "20:15",
+        "20:45",
+        "21:00"
+      ]
+    },
+    {
+      "movieId": "2026/avengers-doomsday",
+      "cinemaId": "tsm-xxi",
+      "format": "Reguler 2D",
+      "price": 55000,
+      "times": [
+        "11:45",
+        "12:00",
+        "12:15",
+        "12:45",
+        "14:35",
+        "14:50",
+        "15:05",
+        "15:35",
+        "17:25",
+        "17:40",
+        "17:55",
+        "18:25",
+        "20:15",
+        "20:30",
+        "20:45",
+        "21:15"
+      ]
+    },
+    {
+      "movieId": "2026/avengers-doomsday",
+      "cinemaId": "tsm-xxi",
+      "format": "Premiere 2D",
+      "price": 150000,
+      "times": [
+        "12:20",
+        "15:10",
+        "18:00",
+        "20:50"
+      ]
+    }
+  ]
 }

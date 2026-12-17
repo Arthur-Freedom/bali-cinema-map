@@ -1,6 +1,6 @@
 {
   "date": "2026-12-17",
-  "refreshedAt": "2026-12-17T23:31:45+08:00",
+  "refreshedAt": "2026-12-17T23:47:54+08:00",
   "sources": [
     {
       "cinemaId": "beachwalk-xxi",
@@ -705,5 +705,13 @@
         "20:50"
       ]
     }
-  ]
+  ],
+  "next": {
+    "date": "2026-12-18",
+    "movieIds": [
+      "2026/avengers-doomsday",
+      "2026/dune-messiah"
+    ],
+    "screeningCount": 22
+  }
 }
