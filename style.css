@@ -516,17 +516,6 @@ h2 {
   padding: 0;
   transition: box-shadow 0.16s;
 }
-/* On touch screens, a 44 px tap area around the 34 px pin, without changing how it looks. The inset counts
-   from inside the 3 px border (28 px), so -8 px makes 44 px. Not for a mouse: where pins cluster, a wider
-   area takes taps meant for the pin beside it. */
-@media (pointer: coarse) {
-  .map-pin::before {
-    content: "";
-    position: absolute;
-    inset: -8px;
-    border-radius: 50%;
-  }
-}
 .map-pin:hover,
 .map-pin[aria-pressed="true"] {
   box-shadow:

@@ -87,9 +87,12 @@ test('the popup and map attribution use the site font, not MapLibre\'s Helvetica
   assert.match(rule('.maplibregl-map'), /font-family: var\(--font-body\)/);
 });
 
-test('on touch screens map pins keep their 34 px look but get a 44 px tap area', () => {
+// A wider invisible tap ring was tried (18 Dec 2026): where pins cluster on a phone it sent more taps on a
+// drawn pin to the pin beside it (219 → 293 of 864 tap points). 34 px passes WCAG 2.2's 24 px minimum,
+// so a tap lands only on the pin it touches.
+test('map pins take taps only where they are drawn, so a tap never opens the neighbouring cinema', () => {
   assert.match(rule('.map-pin'), /width: 34px/);
-  assert.match(css, /@media \(pointer: coarse\) \{\s*\.map-pin::before \{[^}]*inset: -8px;/);
+  assert.doesNotMatch(css, /\.map-pin::before \{[^}]*inset: -/);
 });
 
 test('map controls and popup links use the shared control height (44 px on touch)', () => {
