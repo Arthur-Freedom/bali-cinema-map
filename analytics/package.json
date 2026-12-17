@@ -1,0 +1,13 @@
+{
+  "private": true,
+  "description": "Visitor analytics: Counterscale (github.com/benvinegar/counterscale), self-hosted on Cloudflare Workers Free. See README.md.",
+  "scripts": {
+    "deploy": "wrangler deploy --var VERSION:3.4.1"
+  },
+  "dependencies": {
+    "@counterscale/server": "3.4.1"
+  },
+  "devDependencies": {
+    "wrangler": "4.175.0"
+  }
+}

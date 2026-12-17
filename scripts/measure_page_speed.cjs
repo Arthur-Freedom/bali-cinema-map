@@ -46,6 +46,10 @@ async function load(browser, url, profile) {
   await context.addInitScript({content:clocks});
   const page=await context.newPage();
   const cdp=await context.newCDPSession(page);
+  // Counterscale counts headless browsers too: block its tracker so measuring never adds visits
+  // (blocked through CDP, not page.route(), which would change how the page loads).
+  await cdp.send('Network.enable');
+  await cdp.send('Network.setBlockedURLs',{urls:['*counterscale.honeymooninbali.workers.dev*']});
   await cdp.send('Network.emulateNetworkConditions',{offline:false,latency:p.latency,downloadThroughput:p.down,uploadThroughput:p.up});
   if (p.cpu>1) await cdp.send('Emulation.setCPUThrottlingRate',{rate:p.cpu});
   const sizes=[];

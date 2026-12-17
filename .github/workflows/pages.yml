@@ -40,10 +40,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Check remembered sign-in and the visit counter in the Worker runtime
+      - name: Check remembered sign-in in the Worker runtime
         run: |
           npm ci --prefix owner-service --ignore-scripts --no-audit --no-fund
-          node --test owner-service/runtime.test.mjs visit-counter/runtime.test.mjs
+          node --test owner-service/runtime.test.mjs
       - name: Refresh movie listings
         id: refresh
         # Ship code fixes even before the source rolls over after midnight.

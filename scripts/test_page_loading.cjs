@@ -1,6 +1,6 @@
 // Guards the page's loading order (measured 17 Dec 2026, see README "Page speed"):
 // first paint must not wait on another host, the cinema list must not wait on MapLibre,
-// the YouTube player must not load before someone presses play, the visit counter must
+// the YouTube player must not load before someone presses play, the visitor analytics must
 // wait for the page to load, and every file the page asks for must be in the published package.
 // PAGE_ROOT=<dir> runs the same checks against another copy of the site.
 const {test}=require('node:test');
@@ -67,16 +67,18 @@ test('the YouTube player is created only when someone presses play',()=>{
   assert.match(app,/i\.ytimg\.com\/vi\/\$\{videoId\}\/hqdefault\.jpg/,'a poster image stands in until then');
 });
 
-test('the visit counter waits until the page has loaded, sets no cookie and skips the owner',()=>{
-  const counter='bali-cinema-visits.honeymooninbali.workers.dev';
-  assert.ok(app.includes(counter),'app.js reports to the visit counter');
-  assert.ok(!html.includes(counter),'no tag in index.html loads anything from the counter');
-  assert.match(app,/if \(document\.readyState === 'complete'\) countVisit\(\); else window\.addEventListener\('load', countVisit, \{once: true\}\);/,
-    'the counter starts only after the load event');
-  assert.equal([...app.matchAll(/countVisit\(/g)].length,2,'countVisit is defined once and called only from that load check');
-  const counting=app.slice(app.indexOf('function countVisit('),app.indexOf("if (document.readyState === 'complete') countVisit"));
-  assert.match(counting,/navigator\.sendBeacon/,'it sends small beacons, not scripts or images');
-  assert.match(counting,/CinemaOwner\?\.hasSavedSignIn/,'the owner\'s signed-in devices are not counted');
+test('the visitor analytics (Counterscale) load only after the page has loaded, set no cookie and skip the owner',()=>{
+  const host='counterscale.honeymooninbali.workers.dev';
+  assert.ok(app.includes(host),'app.js loads the Counterscale tracker');
+  assert.ok(!html.includes(host),'no tag in index.html loads anything from Counterscale');
+  assert.match(app,/if \(document\.readyState === 'complete'\) startAnalytics\(\); else window\.addEventListener\('load', startAnalytics, \{once: true\}\);/,
+    'the tracker is added only after the load event');
+  assert.equal([...app.matchAll(/startAnalytics\(/g)].length,2,'startAnalytics is defined once and called only from that load check');
+  const loader=app.slice(app.indexOf('function startAnalytics('),app.indexOf("if (document.readyState === 'complete') startAnalytics"));
+  assert.match(loader,/CinemaOwner\?\.hasSavedSignIn\) return;/,'the owner\'s signed-in devices are not counted');
+  assert.match(loader,/script\.id = 'counterscale-script';/,'the tracker finds its settings through this id');
+  assert.match(loader,/script\.dataset\.siteId = 'bali-cinema-map';/,'visits are reported under this site id');
+  assert.match(loader,/\/tracker\.js`/,'the tracker script comes from the Counterscale Worker');
   assert.doesNotMatch(app,/document\.cookie/,'no cookie');
 });
 

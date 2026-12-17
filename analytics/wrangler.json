@@ -1,0 +1,21 @@
+{
+    "name": "counterscale",
+    "main": "node_modules/@counterscale/server/workers/app.ts",
+    "account_id": "94cabf810cae12652da86b210cad8009",
+    "compatibility_flags": ["nodejs_compat_v2"],
+    "compatibility_date": "2024-12-13",
+    "workers_dev": true,
+    "preview_urls": false,
+    "observability": { "enabled": false },
+    "assets": {
+        "binding": "ASSETS",
+        "directory": "node_modules/@counterscale/server/build/client"
+    },
+    "analytics_engine_datasets": [
+        { "binding": "WEB_COUNTER_AE", "dataset": "metricsDataset" }
+    ],
+    "vars": {
+        "CF_ACCOUNT_ID": "94cabf810cae12652da86b210cad8009",
+        "CF_STORAGE_ENABLED": "false"
+    }
+}
