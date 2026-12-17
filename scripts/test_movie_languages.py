@@ -21,6 +21,32 @@ def listing(title='Example', url=SOURCE):
     return f'<div class="movie-img"><img class="poster" alt="{title}"><a href="{url}"></a></div>'
 
 
+POK_MOVIE = {'id': '2026/pok-ame-ame', 'title': 'POK AME AME', 'url': 'https://jadwalnonton.com/film/2026/pok-ame-ame/'}
+POK_SOURCE = 'https://lsf.go.id/film/pok-ame-ame/875'
+# Trimmed from the real LSF record (fetched 17 Dec 2026): produced 2025, no premiere
+# date, certified 12/12/2025, in Bali cinemas in 2026 with JadwalNonton's 81 minutes.
+POK_PAGE = '''<h3 class="movie-name align-self-center mb-0">
+    Pok Ame Ame
+</h3>
+<div class="movie-info-item"><strong>Tanggal Terbit STLS:</strong><span>12/12/2025</span></div>
+<div class="movie-info-item"><strong>Tahun Produksi:</strong><span>2025</span></div>
+<div class="movie-info-item"><strong>Tanggal Tayang:</strong><span>-</span></div>
+<div class="movie-info-item"><strong>Durasi:</strong><span>81 menit</span></div>
+<div class="movie-info-item"><strong>Negara:</strong><span>Indonesia</span></div>
+<div class="movie-info-item"><strong>Bahasa:</strong><span>Indonesia</span></div>'''
+
+
+def pok_listing(url=POK_SOURCE):
+    return ('<div class="movie-img"><img alt="" class="icon" src="https://lsf.go.id/storage/app/media/age-ratings/logo_R13.png"/>'
+            f'<img alt="Pok Ame Ame" class="poster" src="https://lsf.go.id/poster.jpg"/><a class="movie-play" href="{url}"></a></div>')
+
+
+def lsf_site(search_results, detail=POK_PAGE):
+    """Answers like LSF: the English guide has no record; the Indonesian one returns search_results."""
+    return Mock(side_effect=lambda url: ('<p>Search not found!</p>' if '/en/' in url else search_results)
+                if 'keyword=' in url else detail)
+
+
 class LanguageParsingTests(unittest.TestCase):
     def test_explicit_languages_and_multilingual_labels(self):
         self.assertEqual(language_codes('English'), ['en'])
@@ -151,6 +177,43 @@ class LanguageEnrichmentTests(unittest.TestCase):
         self.assertEqual(info['codes'], ['ko'])
         self.assertEqual(info['sourceName'], 'JadwalNonton')
         self.assertEqual(self.enrich(None, metadata={MOVIE['id']:{'details':{'subtitles':'English'}}})['codes'], [])
+
+
+class PriorProductionYearTests(unittest.TestCase):
+    def enrich(self, fetch, runtime=81):
+        movies = {POK_MOVIE['id']: deepcopy(POK_MOVIE)}
+        add_languages(movies, {POK_MOVIE['id']: {'details': {'runtimeMinutes': runtime}}}, fetch_page=fetch, now=NOW)
+        return movies[POK_MOVIE['id']]['languageInfo']
+
+    def test_sole_result_produced_the_year_before_is_verified(self):
+        info = self.enrich(lsf_site(pok_listing()))
+        self.assertEqual(info['status'], 'verified')
+        self.assertEqual(info['codes'], ['id'])
+        self.assertEqual(info['sourceUrl'], POK_SOURCE)
+
+    def test_detail_check_stays_strict_unless_the_search_had_one_result(self):
+        self.assertIsNone(parse_lsf_language(POK_PAGE, POK_MOVIE, {'runtimeMinutes': 81}, POK_SOURCE))
+        self.assertEqual(parse_lsf_language(POK_PAGE, POK_MOVIE, {'runtimeMinutes': 81}, POK_SOURCE,
+                                            allow_prior_year=True)['codes'], ['id'])
+
+    def test_prior_year_needs_a_near_exact_runtime(self):
+        for runtime in (84, 78, None):
+            self.assertEqual(self.enrich(lsf_site(pok_listing()), runtime)['status'], 'unknown', runtime)
+
+    def test_prior_year_is_not_accepted_when_the_search_finds_several_films(self):
+        # The other same-titled record is an older film that no rule accepts, so only the
+        # one-result guard stops the year-before record from being taken as this release.
+        older_film = POK_PAGE.replace('<span>2025</span>', '<span>2019</span>').replace('81 menit', '95 menit')
+        other = 'https://lsf.go.id/film/pok-ame-ame/999'
+        fetch = Mock(side_effect=lambda url: ('<p>Search not found!</p>' if '/en/' in url else pok_listing() + pok_listing(other))
+                     if 'keyword=' in url else older_film if url == other else POK_PAGE)
+        self.assertEqual(self.enrich(fetch)['status'], 'unknown')
+
+    def test_only_the_year_before_counts_and_no_other_year_may_be_listed(self):
+        older = POK_PAGE.replace('<span>2025</span>', '<span>2024</span>')
+        premiered = POK_PAGE.replace('<span>-</span>', '<span>15/03/2023</span>')
+        for html in (older, premiered):
+            self.assertIsNone(parse_lsf_language(html, POK_MOVIE, {'runtimeMinutes': 81}, POK_SOURCE, allow_prior_year=True))
 
 
 if __name__ == '__main__':

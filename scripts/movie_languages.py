@@ -98,7 +98,10 @@ def find_lsf_candidates(html, movie):
     return list(dict.fromkeys(matches))
 
 
-def parse_lsf_language(html, movie, details=None, source_url=''):
+PRIOR_YEAR_RUNTIME_MINUTES = 2
+
+
+def parse_lsf_language(html, movie, details=None, source_url='', allow_prior_year=False):
     soup = BeautifulSoup(html, 'html.parser')
     heading = soup.find('h3')
     titles = (movie['title'], *TITLE_ALIASES.get(movie['id'], ()))
@@ -121,7 +124,14 @@ def parse_lsf_language(html, movie, details=None, source_url=''):
         and urlparse(source_url).path.removeprefix('/en') == rerelease['sourcePath']
         and rerelease['sourceYear'] in years and duration
         and int(duration[0]) == expected_duration == rerelease['runtimeMinutes'])
-    if not re.fullmatch(r'\d{4}', year) or (year not in years and not reviewed_rerelease):
+    if not re.fullmatch(r'\d{4}', year):
+        return None
+    # A film certified late in the year can carry the previous production year
+    # and no premiere date (Pok Ame Ame: produced 2025, in cinemas 2026). Accept
+    # that only for the sole same-titled search result, with a near-exact runtime.
+    prior_year = (allow_prior_year and set(years) == {str(int(year) - 1)} and duration and expected_duration
+                  and abs(int(duration[0]) - expected_duration) <= PRIOR_YEAR_RUNTIME_MINUTES)
+    if year not in years and not reviewed_rerelease and not prior_year:
         return None
     if duration and expected_duration and abs(int(duration[0]) - expected_duration) > 10:
         return None
@@ -175,7 +185,8 @@ def add_languages(movies, metadata=None, previous_movies=(), *, fetch_page=None,
                     # An unexpectedly broad result is ambiguous; do not crawl arbitrary pages.
                     if len(candidates) <= 3:
                         for url in candidates:
-                            info = parse_lsf_language(fetch_page(url), movie, details, url)
+                            info = parse_lsf_language(fetch_page(url), movie, details, url,
+                                                      allow_prior_year=len(candidates) == 1)
                             if info:
                                 matches.append({**info, 'sourceName': 'LSF', 'sourceUrl': url})
                     if len(matches) == 1:
