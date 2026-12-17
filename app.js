@@ -538,7 +538,7 @@
     const place = ['Google Maps',`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.name)}${c.googlePlaceId ? '&query_place_id='+encodeURIComponent(c.googlePlaceId) : ''}`];
     // Without the saved schedule, the source listing is the only way to see this cinema's films;
     // with it, the popup lists them and the source listing stays a small secondary link.
-    (showtimes ? [place,['JadwalNonton listing ↗',c.scheduleUrl]] : [['Movies & prices',c.scheduleUrl],place]).forEach(([text,url])=>{
+    (showtimes ? [place,['JadwalNonton ↗',c.scheduleUrl]] : [['Movies & prices',c.scheduleUrl],place]).forEach(([text,url])=>{
       const a = document.createElement('a'); a.textContent=text; a.href=url; a.target='_blank'; a.rel='noopener'; actions.append(a);
       if (url === c.scheduleUrl && showtimes) { a.className = 'source-link'; a.setAttribute('aria-label', `JadwalNonton listing for ${c.name}`); }
     });

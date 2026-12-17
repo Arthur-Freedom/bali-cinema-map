@@ -744,6 +744,7 @@ h2 {
 }
 
 .cinema-label .actions {
+  flex-wrap: wrap;
   margin-top: var(--space-3);
 }
 .cinema-label .actions a {

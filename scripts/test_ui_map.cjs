@@ -115,7 +115,9 @@ test('map view section labels share one style', () => {
 test('the popup names the JadwalNonton link as Compare does, and alerts say a language is not listed', () => {
   const app = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');
   const alerts = fs.readFileSync(path.join(__dirname, '..', 'movie-alerts.js'), 'utf8');
-  assert.match(app, /\[place,\['JadwalNonton listing ↗',c\.scheduleUrl\]\]/);
+  // The popup is narrow: the full 'JadwalNonton listing ↗' was cut off beside the Google Maps button at 390 px.
+  assert.match(app, /\[place,\['JadwalNonton ↗',c\.scheduleUrl\]\]/);
+  assert.match(rule('.cinema-label .actions'), /flex-wrap: wrap;/, 'a long label wraps rather than being cut off');
   assert.doesNotMatch(app, /Source listing/);
   assert.match(alerts, /'Language not listed'/);
   assert.doesNotMatch(alerts, /Language unknown/);
