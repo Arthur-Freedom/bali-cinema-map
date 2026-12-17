@@ -100,29 +100,29 @@
       <button id="retry-map" class="map-retry" type="button" hidden>Retry map</button>
       <div id="point-hint" class="map-notice" role="status" hidden>Click your starting point on the map.</div>
     </section>
-    <section id="comparison" class="comparison" aria-label="Movie venues and ticket prices" hidden>
+    <section id="comparison" class="comparison" aria-label="Movie comparison" hidden>
       <header class="comparison-heading">
         <div class="comparison-intro">
           <span class="eyebrow">MOVIE · PRICE COMPARISON</span>
           <h2 id="comparison-title">Pick a movie to compare</h2>
-          <p id="comparison-summary" role="status">See each venue, studio format, ticket price and showtime in one overview.</p>
-          <p id="early-note" class="early-note" hidden>Early listings: films already on presale. More films are usually added on the day.</p>
-          <div id="comparison-sort" class="comparison-sort" hidden><label for="price-sort">Sort</label><select id="price-sort" aria-controls="comparison-rows"><option value="price">Lowest price</option><option value="time">Soonest showtime</option><option value="distance">Nearest to me</option><option value="name">Cinema name</option></select></div>
+          <p id="comparison-summary" role="status">Compare ticket prices and showtimes at every cinema.</p>
+          <p id="early-note" class="early-note" hidden>Early listings: only movies already on presale. More are usually added on the day.</p>
+          <div class="comparison-tools">
+            <div id="comparison-sort" class="comparison-sort" hidden><label for="price-sort">Sort</label><select id="price-sort" aria-controls="comparison-rows"><option value="price">Lowest price</option><option value="time">Soonest showtime</option><option value="distance">Nearest to me</option><option value="name">Cinema name</option></select></div>
+            <p id="movie-meta" class="movie-meta" hidden><span id="movie-language-info" class="movie-language-info"></span><span class="meta-separator" aria-hidden="true"> · </span><a id="movie-source" target="_blank" rel="noopener">JadwalNonton listing ↗</a></p>
+          </div>
           <p id="sort-hint" class="sort-hint" role="status" hidden><span>Nearest needs a starting point.</span><button id="sort-use-location" type="button">Use my location</button><button id="sort-choose-point" type="button">Choose on map</button><span id="sort-hint-status"></span></p>
-          <p id="time-sort-note" class="time-sort-note" hidden>Venues with no remaining sessions appear last.</p>
-          <p id="movie-language-info" class="movie-language-info" hidden></p>
-          <a id="movie-source" target="_blank" rel="noopener" hidden>Film listing on JadwalNonton ↗</a>
+          <p id="time-sort-note" class="time-sort-note" hidden>Cinemas with no sessions left appear last.</p>
         </div>
         <div id="movie-trailer" class="movie-trailer" role="group" aria-label="Movie trailer" hidden>
           <div id="trailer-player" class="trailer-player"></div>
         </div>
       </header>
-      <p id="snapshot-warning" class="snapshot-warning" role="status" hidden></p>
       <div id="comparison-results" hidden>
-        <p class="comparison-note">Listed price per ticket · showtimes in Bali time (WITA). A listing’s price may follow its first showtime; check the final price for your chosen session.</p>
+        <p class="comparison-note">Prices per ticket · times in Bali time (WITA)</p>
         <table class="comparison-table">
-          <caption class="sr-only">Cinema venues, studio formats, listed ticket prices and showtimes</caption>
-          <thead><tr><th scope="col">Cinema</th><th scope="col">Studio</th><th scope="col">Ticket price</th><th scope="col">Showtimes · WITA</th></tr></thead>
+          <caption class="sr-only">Cinemas, formats, listed ticket prices and showtimes</caption>
+          <thead><tr><th scope="col">Cinema</th><th scope="col">Format</th><th scope="col">Ticket price</th><th scope="col">Showtimes · WITA</th></tr></thead>
           <tbody id="comparison-rows"></tbody>
         </table>
         <p id="comparison-empty" class="empty" hidden><span id="comparison-empty-text">No listings for this format.</span> <button id="comparison-reset" type="button" hidden>Show all formats</button></p>

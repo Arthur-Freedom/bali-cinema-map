@@ -60,7 +60,9 @@
   const languageParam = new URL(window.location.href).searchParams.get('language');
   const requestedLanguage = /^(?:[a-z]{2,3}|unknown)$/.test(languageParam || '') ? languageParam : '';
   let requestedDay = new URL(window.location.href).searchParams.get('day') === 'tomorrow' ? 'tomorrow' : '';
-  const {nextShowtime, matchesMovieType, movieLanguageCodes, matchesMovieLanguage, cinemaFilms, dayLabel, nextDayInfo, isNextListing} = window.CinemaShowtimes;
+  const {nextShowtime, matchesMovieType, movieLanguageCodes, matchesMovieLanguage, cinemaFilms, dayLabel, nextDayInfo, isNextListing, scheduleNotice} = window.CinemaShowtimes;
+  // A movie whose spoken language no source reports yet: said the same way in the filter, the results and the overview.
+  const NO_LANGUAGE = 'Language not listed';
   if (['premium','premiere','vip','imax','regular','deluxe','executive'].includes(requestedExperience)) setMovieExperience(requestedExperience);
   if (['price','time','distance','name'].includes(requestedSort)) priceSort.value = requestedSort;
   if ([...movieLanguage.options].some(option=>option.value===requestedLanguage)) movieLanguage.value = requestedLanguage;
@@ -101,7 +103,7 @@
     movieLanguage.replaceChildren(new Option('Any language', ''));
     [...codes].sort((a,b)=>languageName(a).localeCompare(languageName(b)))
       .forEach(code=>movieLanguage.add(new Option(languageName(code), code)));
-    if (listing.movies.some(movie=>!movieLanguageCodes(movie).length)) movieLanguage.add(new Option('Unknown', 'unknown'));
+    if (listing.movies.some(movie=>!movieLanguageCodes(movie).length)) movieLanguage.add(new Option(NO_LANGUAGE, 'unknown'));
     movieLanguage.value = [...movieLanguage.options].some(option=>option.value===preferred) ? preferred : '';
     movieLanguage.disabled = false;
   }
@@ -119,13 +121,15 @@
     const dateText = new Intl.DateTimeFormat('en-GB', {day:'numeric', month:'short', timeZone:'Asia/Makassar'}).format(new Date(`${listing.date}T12:00:00+08:00`));
     movieDataStatus.textContent = `${movies.length} ${movies.length === 1 ? 'movie' : 'movies'}${compareDay === 'tomorrow' ? ' on presale' : ' · listings'} for ${dateText}`;
   }
+  // One line under Sort: the spoken language (linked to whoever reports it) and the movie's source listing.
   function renderMovieLanguage(movie) {
-    movieLanguageInfo.hidden = !movie;
+    document.getElementById('movie-meta').hidden = !movie;
     movieLanguageInfo.replaceChildren();
     if (!movie) return;
     const codes = movieLanguageCodes(movie);
-    const label = codes.length ? codes.map(languageName).join(', ') : 'Unknown';
-    movieLanguageInfo.append(document.createTextNode('Spoken language: '));
+    if (!codes.length) { movieLanguageInfo.textContent = NO_LANGUAGE; return; }
+    const label = codes.map(languageName).join(', ');
+    movieLanguageInfo.append(document.createTextNode('Language: '));
     try {
       const url = new URL(movie.languageInfo?.sourceUrl);
       if (codes.length && url.protocol === 'https:' && ['lsf.go.id','jadwalnonton.com','www.jadwalnonton.com','cmc-pictures.com'].includes(url.hostname)) {
@@ -202,18 +206,24 @@
   const baliToday = () => new Intl.DateTimeFormat('en-CA', {timeZone:'Asia/Makassar', year:'numeric', month:'2-digit', day:'2-digit'}).format(new Date());
   // The schedule refreshes at 07:17 and 13:17 WITA, so after midnight the saved day is yesterday.
   const scheduleDay = () => listing.date === baliToday() ? 'today' : listing.date < baliToday() ? 'past' : 'future';
-  const finishedText = (day, subject) => day === 'today'
-    ? `All of today’s sessions${subject} have started. Tomorrow’s listings usually arrive around 07:17 WITA.`
-    : `Every session${subject} in these saved listings has started. Today’s listings usually arrive around 07:17 WITA.`;
   const nextOffer = () => showtimes ? nextDayInfo(showtimes, baliToday()) : null;
-  const filmCount = count => `${count} ${count === 1 ? 'film' : 'films'}`;
+  const movieCount = count => `${count} ${count === 1 ? 'movie' : 'movies'}`;
+  const cinemaCount = count => `${count} ${count === 1 ? 'cinema' : 'cinemas'}`;
   // Once the day's sessions are over, the notice also offers the next day's early listings.
   function nextDayButtonText(offer) {
-    return offer ? `See ${offer.label.toLowerCase()}’s early listings (${filmCount(offer.movieIds.length)})` : '';
+    return offer ? `See ${offer.label.toLowerCase()}’s early listings (${movieCount(offer.movieIds.length)})` : '';
   }
-  function showNightNotice(text, button = '') {
+  // The one notice about the saved day: listings that are not today's (warm), or a day whose sessions
+  // have all started. It is never shown twice, and it carries the actions that help.
+  function showNightNotice(allStarted, subject = '', button = '') {
+    const early = compareDay === 'tomorrow';
+    const text = listing && !early ? scheduleNotice(listing.date, baliToday(), {allStarted, subject}) : '';
     nightNotice.hidden = !text; nightText.textContent = text;
-    showPast.hidden = !button; showPast.textContent = button;
+    const stale = Boolean(text) && listing.date !== baliToday();
+    nightNotice.classList.toggle('is-stale', stale);
+    // Listings that are not today's lead with today's early listings, the action most people want.
+    if (stale) nightNotice.append(nightText, seeNextDay, showPast); else nightNotice.append(nightText, showPast, seeNextDay);
+    showPast.hidden = !text || !button; showPast.textContent = button;
     const offer = text && compareDay === 'today' ? nextOffer() : null;
     seeNextDay.hidden = !offer; seeNextDay.textContent = nextDayButtonText(offer);
   }
@@ -226,7 +236,6 @@
     if (offer) { dayButtons.today.textContent = dayLabel(showtimes.date, baliToday()); dayButtons.tomorrow.textContent = offer.label; }
     for (const [day, button] of Object.entries(dayButtons)) button.setAttribute('aria-pressed', String(day === compareDay));
     document.getElementById('early-note').hidden = compareDay !== 'tomorrow';
-    document.getElementById('snapshot-warning').hidden = compareDay === 'tomorrow' || !showtimes || showtimes.date === baliToday();
   }
   let nextRequest = null, dayTicket = 0;
   function loadNextListing(offer) {
@@ -290,17 +299,19 @@
     const early = compareDay === 'tomorrow';
     filmOverview.hidden = !items.length;
     const finished = day !== 'future' && items.length > 0 && items.every(item => !item.next);
-    showNightNotice(finished ? finishedText(day, '') : '');
-    const when = early ? dayLabel(listing.date, baliToday()).toLowerCase() : day === 'past' ? 'in the saved listings' : 'today';
-    filmOverview.setAttribute('aria-label', `Films ${when}`);
-    if (items.length) comparisonSummary.textContent = `${items.length} ${items.length === 1 ? 'film' : 'films'} ${when}. Pick one to see every venue, format, price and showtime.`;
+    showNightNotice(finished);
+    const label = listing ? dayLabel(listing.date, baliToday()) : '';
+    const when = early ? `on presale for ${label.toLowerCase()}` : today ? 'showing today'
+      : label === 'Yesterday' ? 'in yesterday’s listings' : `in the listings for ${label}`;
+    filmOverview.setAttribute('aria-label', `Movies ${when}`);
+    if (items.length) comparisonSummary.textContent = `${movieCount(items.length)} ${when}.`;
     items.forEach(({movie, venues, lowest, next}) => {
       const codes = movieLanguageCodes(movie);
       const pick = document.createElement('button'); pick.type = 'button';
       const name = document.createElement('strong'); name.textContent = movie.title;
       const meta = document.createElement('span'); meta.className = 'film-meta';
-      meta.textContent = [codes.length ? codes.map(languageName).join(', ') : 'Language unknown',
-        `${venues} ${venues === 1 ? 'venue' : 'venues'}`, lowest !== null ? `from ${rupiah(lowest)}` : '',
+      meta.textContent = [codes.length ? codes.map(languageName).join(', ') : NO_LANGUAGE,
+        cinemaCount(venues), lowest !== null ? `from ${rupiah(lowest)}` : '',
         next ? `${early ? 'first' : 'next'} ${next.time}` : today && !finished ? 'no more sessions today' : ''].filter(Boolean).join(' · ');
       pick.append(name, meta);
       pick.addEventListener('click', () => {
@@ -313,7 +324,7 @@
     const c = group.cinema;
     const venue = document.createElement('th'); venue.scope = 'row'; venue.rowSpan = group.offers.length;
     const name = document.createElement('strong'); name.textContent = c.name;
-    name.style.setProperty('--chain', colors[c.chain] || '#566171');
+    name.style.setProperty('--chain', colors[c.chain] || 'var(--muted)');
     const area = document.createElement('span'); area.className = 'venue-meta';
     const formats = group.offers.length > 1 && group.lowest !== null ? ` · ${group.offers.length} formats from ${rupiah(group.lowest)}` : '';
     area.textContent = `${c.area} · ${c.chain}${origin ? ' · ' + distanceText(c) : ''}${formats}`;
@@ -342,7 +353,7 @@
     document.getElementById('comparison-results').hidden = !movie;
     movieSource.hidden = !movie;
     if (!movie) {
-      document.getElementById('comparison-summary').textContent = listing && movieSelect.disabled ? 'No movies match these filters. Try Any format or Any language.' : 'See each venue, studio format, ticket price and showtime in one overview.';
+      document.getElementById('comparison-summary').textContent = listing && movieSelect.disabled ? 'No movies match these filters. Try Any format or Any language.' : 'Compare ticket prices and showtimes at every cinema.';
       renderFilmOverview();
       return;
     }
@@ -360,17 +371,22 @@
     const dateText = new Intl.DateTimeFormat('en-GB', {day:'numeric', month:'short', year:'numeric', timeZone:'Asia/Makassar'}).format(new Date(`${listing.date}T12:00:00+08:00`));
     const early = compareDay === 'tomorrow';
     const formatLabel = movieExperience() ? selectedExperience().textContent : 'all formats';
-    document.getElementById('comparison-summary').textContent = `${early ? dayLabel(listing.date, baliToday()) + ' · ' : ''}${dateText} · ${venueCount} ${venueCount === 1 ? 'venue' : 'venues'}${minimum !== null ? ' · ' + rupiah(minimum) + (maximum !== minimum ? '–' + rupiah(maximum) : '') : ''} · ${formatLabel}${priceSort.value === 'time' ? ' · soonest upcoming first' : ''}`;
+    // A word joiner keeps a price range on one line ("Rp30.000–Rp150.000" never breaks at the dash).
+    const range = minimum === null ? '' : ` · ${rupiah(minimum)}${maximum !== minimum ? '–\u2060' + rupiah(maximum) : ''}`;
+    document.getElementById('comparison-summary').textContent = `${early ? dayLabel(listing.date, baliToday()) + ' · ' : ''}${dateText} · ${venueCount ? cinemaCount(venueCount) : 'no matching listings'}${range} · ${formatLabel}${priceSort.value === 'time' ? ' · soonest upcoming first' : ''}`;
+    // Sort and the price note only make sense when there are results to sort and read.
+    document.getElementById('comparison-sort').hidden = !offers.length;
     const day = scheduleDay();
     const today = day === 'today';
     const groups = groupOffersByCinema(offers, priceSort.value, distance);
     const allPast = day !== 'future' && groups.length > 0 && groups.every(group => group.next === null);
     const showRows = !allPast || pastShownFor === movie.id;
     comparisonTable.hidden = !showRows;
-    comparisonNote.hidden = !showRows;
+    comparisonNote.hidden = !showRows || !groups.length;
     showPast.setAttribute('aria-expanded', String(showRows));
-    showNightNotice(allPast ? finishedText(day, ' for this film') : '',
-      allPast ? (showRows ? 'Hide past sessions' : `Show ${today ? 'today’s ' : ''}past sessions (${groups.length} ${groups.length === 1 ? 'venue' : 'venues'})`) : '');
+    const pastDay = today ? 'today’s past sessions' : dayLabel(listing.date, baliToday()) === 'Yesterday' ? 'yesterday’s sessions' : 'past sessions';
+    showNightNotice(allPast, ' for this movie',
+      allPast ? (showRows ? 'Hide past sessions' : `Show ${pastDay} (${cinemaCount(groups.length)})`) : '');
     comparisonRows.replaceChildren();
     groups.forEach(group => {
       const ended = group.next === null && !allPast;
@@ -380,7 +396,7 @@
         row.className = index ? 'venue-more' : 'venue-first';
         if (ended && today) row.classList.add('is-ended');
         if (!index) row.append(venueCell(group, note));
-        const format = document.createElement('td'); format.dataset.label = 'Studio'; format.className = 'studio';
+        const format = document.createElement('td'); format.dataset.label = 'Format'; format.className = 'studio';
         const formatTag = document.createElement('span'); formatTag.className = 'format-tag'; formatTag.textContent = offer.format;
         format.append(formatTag);
         const price = document.createElement('td'); price.dataset.label = 'Ticket price'; price.className = 'ticket-price';
@@ -402,18 +418,20 @@
     const listedIds = new Set((filteringFormats ? offers : all).map(s => s.cinemaId));
     const unlisted = cinemas.filter(c => !listedIds.has(c.id));
     document.getElementById('unlisted-venues').hidden = !unlisted.length;
-    document.getElementById('unlisted-summary').textContent = `${unlisted.length} ${unlisted.length === 1 ? 'cinema has' : 'cinemas have'} no ${filteringFormats ? 'matching studio' : 'movie'} listing`;
-    document.getElementById('unlisted-names').textContent = `${unlisted.map(c => c.name).join(' · ')}. ${filteringFormats ? 'No matching studio listing in the saved schedule; the film may play in another format.' : early ? 'No early listing yet; more films are usually added on the day.' : 'No listing in the saved schedule; this does not confirm the film is unavailable.'}`;
-    const refreshed = new Intl.DateTimeFormat('en-GB', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit', timeZone:'Asia/Makassar'}).format(new Date(listing.refreshedAt));
-    const checked = early ? `early listings from ${new Set(listing.screenings.map(s => s.cinemaId)).size} cinemas` : `${listing.sources.length} cinema schedules checked`;
-    document.getElementById('comparison-updated').textContent = `Source: JadwalNonton · ${checked} · refreshed ${refreshed} WITA. Listed prices may differ from the final booking total.`;
+    document.getElementById('unlisted-summary').textContent = `${cinemaCount(unlisted.length)} ${unlisted.length === 1 ? 'doesn’t' : 'don’t'} list ${filteringFormats ? `it in ${formatLabel}` : 'this movie'}`;
+    document.getElementById('unlisted-names').textContent = `${unlisted.map(c => c.name).join(' · ')}. ${filteringFormats ? `No ${formatLabel} listing in the saved schedule; the movie may play in another format.` : early ? 'No early listing yet; more movies are usually added on the day.' : 'Not in the saved schedule, which doesn’t always mean it isn’t showing.'}`;
+    const refreshed = new Intl.DateTimeFormat('en-GB', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit', hourCycle:'h23', timeZone:'Asia/Makassar'}).format(new Date(listing.refreshedAt));
+    const checked = early ? `early listings from ${cinemaCount(new Set(listing.screenings.map(s => s.cinemaId)).size)}` : `${listing.sources.length} cinema schedules checked`;
+    document.getElementById('comparison-updated').textContent = `Source: JadwalNonton · ${checked} · refreshed ${refreshed} WITA. A listed price can follow the first showtime, so the final price may differ.`;
   }
   // When a filter leaves the picked movie without rows, say which filter and offer to reset it.
   function renderExcluded(movie, shown, listed, languageMatches) {
     const resetFilter = !shown && listed ? (languageMatches ? 'format' : 'language') : '';
     document.getElementById('comparison-empty').hidden = shown > 0;
+    // The "Language not listed" filter hides a movie whose language IS listed: say which language it has.
+    const known = movieLanguageCodes(movie).map(languageName).join(', ');
     document.getElementById('comparison-empty-text').textContent = resetFilter === 'language'
-      ? `${movie.title} is not listed in ${movieLanguage.selectedOptions[0].textContent}.`
+      ? (movieLanguage.value === 'unknown' ? `${movie.title} has a listed language: ${known}.` : `${movie.title} is not listed in ${movieLanguage.selectedOptions[0].textContent}.`)
       : resetFilter === 'format' ? `No ${selectedExperience().textContent} listings for ${movie.title}.` : 'No listings for this movie.';
     comparisonReset.hidden = !resetFilter;
     comparisonReset.dataset.filter = resetFilter;
@@ -447,10 +465,7 @@
       const ticket = ++dayTicket;
       const shown = await resolveDay(wantedDay);
       if (ticket === dayTicket) showDay(shown.day, shown.problem, preferred, preferredLanguage);
-      const dateText = new Intl.DateTimeFormat('en-GB', {day:'numeric', month:'short', timeZone:'Asia/Makassar'}).format(new Date(`${data.date}T12:00:00+08:00`));
-      const warning = document.getElementById('snapshot-warning'); // shown by renderDaySwitch when the snapshot is not today's
-      warning.textContent = `These are saved listings for ${dateText}, not today’s schedule. Open the source listing for current prices and showtimes.`;
-      if (preferred && !movieSelect.value) movieDataStatus.textContent += ' · The selected movie has no matching listing. Choose another movie or adjust the filters.';
+      if (preferred && !movieSelect.value) movieDataStatus.textContent += ' · The linked movie isn’t in these listings.';
       renderComparison(); updateMovieUrl();
       return {refreshedAt:data.refreshedAt};
     } catch (error) {

@@ -83,7 +83,7 @@ test('the switch sits beside the date line, hidden until offered, and the captio
   assert.match(row, /<div id="day-switch"[^>]*role="group"[^>]*hidden>/, 'the switch starts hidden');
   assert.match(row, /<button id="day-today" type="button" aria-pressed="true"[^>]*>Today<\/button>/);
   assert.match(row, /<button id="day-tomorrow" type="button" aria-pressed="false"[^>]*>Tomorrow<\/button>/);
-  assert.match(html, /<p id="early-note" class="early-note" hidden>Early listings: films already on presale\. More films are usually added on the day\.<\/p>/);
+  assert.match(html, /<p id="early-note" class="early-note" hidden>Early listings: only movies already on presale\. More are usually added on the day\.<\/p>/);
   assert.doesNotMatch(app + html, /\bBook\b|Buy ticket/i, 'booking stays out of scope');
 });
 
@@ -152,10 +152,10 @@ test('early listings show plain times: nothing is marked past or next', () => {
   assert.equal(next.textContent, 'Next · 21:00');
 });
 
-test('the night notice offers the early listings with the number of films', () => {
-  const text = new Function(`const filmCount = count => \`\${count} \${count === 1 ? 'film' : 'films'}\`;\n${functionSource('nextDayButtonText')}\nreturn nextDayButtonText;`)();
-  assert.equal(text({label: 'Tomorrow', movieIds: ['a', 'b']}), 'See tomorrow’s early listings (2 films)');
-  assert.equal(text({label: 'Tomorrow', movieIds: ['a']}), 'See tomorrow’s early listings (1 film)');
+test('the night notice offers the early listings with the number of movies', () => {
+  const text = new Function(`const movieCount = count => \`\${count} \${count === 1 ? 'movie' : 'movies'}\`;\n${functionSource('nextDayButtonText')}\nreturn nextDayButtonText;`)();
+  assert.equal(text({label: 'Tomorrow', movieIds: ['a', 'b']}), 'See tomorrow’s early listings (2 movies)');
+  assert.equal(text({label: 'Tomorrow', movieIds: ['a']}), 'See tomorrow’s early listings (1 movie)');
   assert.equal(text(null), '', 'no button without an announcement');
   assert.match(functionSource('showNightNotice'), /compareDay === 'today' \? nextOffer\(\)/, 'offered from today\'s notice only');
 });
