@@ -110,13 +110,27 @@
     if (!movieIds.length || next.date !== addDays(schedule.date, 1) || next.date < today || next.date > addDays(today, 1)) return null;
     return {date:next.date, movieIds, label:dayLabel(next.date, today)};
   }
+  const shortDate = date => new Intl.DateTimeFormat('en-GB', {day:'numeric', month:'short', timeZone:'UTC'}).format(new Date(`${date}T12:00:00Z`));
+  // The one notice Compare shows about the saved day (the map popup uses the same words):
+  // a schedule from before today always says so, today's says so once every session has started.
+  // The schedule refreshes around 07:17 and 13:17 WITA, so after midnight the saved day is yesterday.
+  function scheduleNotice(date, today, {allStarted = false, subject = ''} = {}) {
+    if (date === today) return allStarted ? `All of today’s sessions${subject} have started. Tomorrow’s listings usually arrive around 07:17 WITA.` : '';
+    if (date === addDays(today, -1)) return `These are yesterday’s listings (${shortDate(date)}). Today’s usually arrive around 07:17 WITA.`;
+    return `These are saved listings for ${shortDate(date)}, not today’s.`;
+  }
+  // A short name for a saved schedule: "Today’s listings", "Yesterday’s listings" or "Listings for 15 Dec".
+  function listingsName(date, today) {
+    const label = dayLabel(date, today);
+    return /^(?:Today|Yesterday|Tomorrow)$/.test(label) ? `${label}’s listings` : `Listings for ${label}`;
+  }
   // A downloaded showtimes-next.json is used only if it is the day the snapshot announced.
   function isNextListing(data, offer) {
     return Boolean(data && offer && data.date === offer.date && Array.isArray(data.movies)
       && Array.isArray(data.screenings) && data.screenings.length > 0);
   }
   const helpers = {nextShowtime, matchesMovieType, movieLanguageCodes, matchesMovieLanguage, languageName, cinemaFilms, groupOffersByCinema, summarizeMovies,
-    addDays, dayLabel, nextDayInfo, isNextListing};
+    addDays, dayLabel, nextDayInfo, isNextListing, scheduleNotice, listingsName};
   if (typeof module !== 'undefined' && module.exports) module.exports = helpers;
   else window.CinemaShowtimes = helpers;
 })();
