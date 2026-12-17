@@ -31,7 +31,28 @@
     const codes = movieLanguageCodes(movie);
     return !language || (language === 'unknown' ? !codes.length : codes.includes(language));
   }
-  const helpers = {nextShowtime, matchesMovieType, movieLanguageCodes, matchesMovieLanguage, languageName};
+  // The films one cinema shows in a schedule: formats cheapest first, the lowest listed price,
+  // and the next session. Films with a session still to come are first, soonest first.
+  function cinemaFilms(schedule, cinemaId, now = Date.now()) {
+    const films = new Map();
+    const titles = new Map((schedule?.movies || []).map(movie => [movie.id, movie.title]));
+    for (const screening of schedule?.screenings || []) {
+      if (screening.cinemaId !== cinemaId || !titles.has(screening.movieId)) continue;
+      const film = films.get(screening.movieId) || {movieId:screening.movieId, title:titles.get(screening.movieId), formats:new Map(), lowestPrice:null, next:null};
+      const price = Number.isFinite(screening.price) ? screening.price : null;
+      const known = film.formats.get(screening.format);
+      film.formats.set(screening.format, known === undefined || known === null ? price : price === null ? known : Math.min(known, price));
+      if (price !== null && (film.lowestPrice === null || price < film.lowestPrice)) film.lowestPrice = price;
+      const next = nextShowtime(schedule.date, screening.times || [], now);
+      if (next && (!film.next || next.start < film.next.start)) film.next = next;
+      films.set(screening.movieId, film);
+    }
+    const cheapestFirst = ([nameA, a], [nameB, b]) => (a ?? Infinity) - (b ?? Infinity) || nameA.localeCompare(nameB);
+    return [...films.values()]
+      .map(film => ({...film, formats:[...film.formats].sort(cheapestFirst).map(([name]) => name)}))
+      .sort((a, b) => (a.next?.start ?? Infinity) - (b.next?.start ?? Infinity) || a.title.localeCompare(b.title));
+  }
+  const helpers = {nextShowtime, matchesMovieType, movieLanguageCodes, matchesMovieLanguage, languageName, cinemaFilms};
   if (typeof module !== 'undefined' && module.exports) module.exports = helpers;
   else window.CinemaShowtimes = helpers;
 })();

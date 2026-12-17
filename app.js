@@ -53,7 +53,7 @@
   const requestedSort = new URL(window.location.href).searchParams.get('sort');
   const languageParam = new URL(window.location.href).searchParams.get('language');
   const requestedLanguage = /^(?:[a-z]{2,3}|unknown)$/.test(languageParam || '') ? languageParam : '';
-  const {nextShowtime, matchesMovieType, movieLanguageCodes, matchesMovieLanguage} = window.CinemaShowtimes;
+  const {nextShowtime, matchesMovieType, movieLanguageCodes, matchesMovieLanguage, cinemaFilms} = window.CinemaShowtimes;
   if (['premium','premiere','vip','imax','regular','deluxe','executive'].includes(requestedExperience)) setMovieExperience(requestedExperience);
   if (['price','time','distance','name'].includes(requestedSort)) priceSort.value = requestedSort;
   if ([...movieLanguage.options].some(option=>option.value===requestedLanguage)) movieLanguage.value = requestedLanguage;
@@ -257,6 +257,7 @@
       const preferredLanguage = showtimes ? movieLanguage.value : requestedLanguage;
       showtimes = data;
       window.CinemaMovieAlerts?.update(data);
+      renderMapLabel(); // an open cinema popup now lists this schedule's films
       movieType.disabled = false;
       updateLanguageChoices(preferredLanguage);
       updateMovieChoices(preferred);
@@ -317,10 +318,60 @@
   }
   function cinemaActions(c) {
     const actions = document.createElement('div'); actions.className = 'actions';
-    [['Films & prices',c.scheduleUrl],['Directions',`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(c.name+' '+c.address)}${origin ? '&origin='+encodeURIComponent(origin[1]+','+origin[0]) : ''}`]].forEach(([text,url])=>{
+    const directions = ['Directions',`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(c.name+' '+c.address)}${origin ? '&origin='+encodeURIComponent(origin[1]+','+origin[0]) : ''}`];
+    // Without the saved schedule, the source listing is the only way to see this cinema's films;
+    // with it, the popup lists them and the source listing stays a small secondary link.
+    (showtimes ? [directions,['Source listing ↗',c.scheduleUrl]] : [['Films & prices',c.scheduleUrl],directions]).forEach(([text,url])=>{
       const a = document.createElement('a'); a.textContent=text; a.href=url; a.target='_blank'; a.rel='noopener'; actions.append(a);
+      if (url === c.scheduleUrl && showtimes) { a.className = 'source-link'; a.setAttribute('aria-label', `JadwalNonton listing for ${c.name}`); }
     });
     return actions;
+  }
+  // The popup lists the films this cinema shows in the saved schedule; each opens in Compare.
+  const FILMS_SHOWN = 3;
+  let expandedFilms = null;
+  const baliToday = () => new Intl.DateTimeFormat('en-CA', {timeZone:'Asia/Makassar', year:'numeric', month:'2-digit', day:'2-digit'}).format(new Date());
+  function cinemaFilmList(c) {
+    if (!showtimes) return null;
+    const films = cinemaFilms(showtimes, c.id);
+    const isToday = showtimes.date === baliToday();
+    const dateText = new Intl.DateTimeFormat('en-GB', {day:'numeric', month:'short', timeZone:'Asia/Makassar'}).format(new Date(`${showtimes.date}T12:00:00+08:00`));
+    const section = document.createElement('section'); section.className = 'cinema-films';
+    const heading = document.createElement('h3'); heading.className = 'films-heading';
+    heading.textContent = `${isToday ? 'Today' : 'Saved listings'} · ${dateText}`;
+    section.append(heading);
+    let note = '';
+    if (!films.length) note = 'No films in the saved schedule.';
+    else if (isToday && films.every(film => !film.next)) note = 'All of today’s sessions have started.';
+    if (note) { const p = document.createElement('p'); p.className = 'films-note'; p.textContent = note; section.append(p); }
+    const shown = expandedFilms === c.id ? films : films.slice(0, FILMS_SHOWN);
+    const list = document.createElement('ul'); list.className = 'film-list';
+    shown.forEach(film => {
+      const item = document.createElement('li');
+      const button = document.createElement('button'); button.type = 'button'; button.className = 'film-today';
+      if (isToday && !film.next) button.classList.add('is-past');
+      const title = document.createElement('strong'); title.textContent = film.title;
+      const meta = document.createElement('span');
+      // One line per film: the source's format names run long, so several show as a count (all in the tooltip).
+      const formats = film.formats.length > 1 ? `${film.formats.length} formats` : film.formats[0];
+      meta.textContent = [film.next ? `Next ${film.next.time}` : isToday ? 'Started' : '', film.lowestPrice !== null ? `from ${rupiah(film.lowestPrice)}` : '', formats].filter(Boolean).join(' · ');
+      button.title = `Compare this film across cinemas · ${film.formats.join(', ')}`;
+      button.append(title, meta);
+      button.addEventListener('click', () => window.dispatchEvent(new CustomEvent('cinema:choose-movie', {detail:film.movieId})));
+      item.append(button); list.append(item);
+    });
+    section.append(list);
+    if (films.length > shown.length) {
+      const hidden = films.length - shown.length;
+      const more = document.createElement('button'); more.type = 'button'; more.className = 'films-more';
+      more.textContent = `${hidden} more ${hidden === 1 ? 'film' : 'films'}`;
+      more.addEventListener('click', () => {
+        expandedFilms = c.id; renderMapLabel();
+        labelPopup?.getElement().querySelectorAll('.film-today')[shown.length]?.focus();
+      });
+      section.append(more);
+    }
+    return section;
   }
   function scheduleLabelExit(id) {
     window.clearTimeout(labelExitTimer);
@@ -348,7 +399,10 @@
       note.textContent = cinema.accuracy === 'approximate' ? 'Approximate pin · use Directions for the venue.' : 'Pin marks the mall location.';
       content.append(note);
     }
+    // Directions stay in view above the film list, which scrolls inside the popup on a small map.
     content.append(cinemaActions(cinema));
+    const films = cinemaFilmList(cinema);
+    if (films) content.append(films);
     content.addEventListener('mouseenter',()=>window.clearTimeout(labelExitTimer));
     content.addEventListener('mouseleave',()=>scheduleLabelExit(cinema.id));
     content.addEventListener('focusin',()=>{window.clearTimeout(labelExitTimer);hovered=cinema.id;});
