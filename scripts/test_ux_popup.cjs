@@ -116,6 +116,7 @@ test('choosing a film in the popup moves keyboard focus to that film in Compare'
   const scope = {showtimes: {movies: [{id: 'claude-test/film'}]}, movieLanguage: {value: 'en'}, reduceMotion: true,
     document: {getElementById: id => (id === 'comparison-title' ? title : null)},
     setMovieExperience: () => steps.push('format'), updateMovieChoices: id => steps.push(`choices ${id}`),
+    dayTicket: 0, showDay: (day, problem, movie, language) => steps.push(`${day} ${movie} language '${language}'`),
     renderComparison: () => steps.push('render'), setView: view => steps.push(`view ${view}`)};
   const call = "window.addEventListener('cinema:choose-movie',";
   assert.ok(app.includes(call), 'app.js handles a film chosen in the popup');
@@ -123,7 +124,7 @@ test('choosing a film in the popup moves keyboard focus to that film in Compare'
   const helper = app.includes('function focusComparisonTitle(') ? functionSource('focusComparisonTitle') : '';
   const onChoose = new Function(...Object.keys(scope), `${helper}\nreturn ${balanced(start).trim()};`)(...Object.values(scope));
   onChoose({detail: 'claude-test/film'});
-  assert.deepEqual(steps, ['format', 'choices claude-test/film', 'render', 'view movies']);
+  assert.deepEqual(steps, ['format', "today claude-test/film language ''", 'render', 'view movies'], 'the popup opens the film on today, filters cleared');
   assert.equal(title.tabIndex, -1, 'the title can hold focus');
   assert.deepEqual(focusCalls, [{preventScroll: true}], 'focus follows the film instead of falling back to the page');
 });

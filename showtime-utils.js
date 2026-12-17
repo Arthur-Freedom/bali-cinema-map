@@ -89,7 +89,34 @@
     }).filter(item => item.venues > 0)
       .sort((a, b) => b.venues - a.venues || a.movie.title.localeCompare(b.movie.title));
   }
-  const helpers = {nextShowtime, matchesMovieType, movieLanguageCodes, matchesMovieLanguage, languageName, cinemaFilms, groupOffersByCinema, summarizeMovies};
+  // Calendar days as YYYY-MM-DD strings (Bali dates); UTC arithmetic has no daylight-saving gaps.
+  function addDays(date, days) {
+    const day = new Date(`${date}T00:00:00Z`);
+    day.setUTCDate(day.getUTCDate() + days);
+    return day.toISOString().slice(0, 10);
+  }
+  function dayLabel(date, today) {
+    if (date === today) return 'Today';
+    if (date === addDays(today, 1)) return 'Tomorrow';
+    if (date === addDays(today, -1)) return 'Yesterday';
+    return new Intl.DateTimeFormat('en-GB', {day:'numeric', month:'short', timeZone:'UTC'}).format(new Date(`${date}T12:00:00Z`));
+  }
+  // The next day's early listings, as announced by the saved snapshot: offered only when they are
+  // for the day after it, list at least one film, and fall on today or tomorrow in Bali.
+  function nextDayInfo(schedule, today) {
+    const next = schedule?.next;
+    if (!next || typeof next.date !== 'string' || !Array.isArray(next.movieIds)) return null;
+    const movieIds = next.movieIds.filter(id => typeof id === 'string');
+    if (!movieIds.length || next.date !== addDays(schedule.date, 1) || next.date < today || next.date > addDays(today, 1)) return null;
+    return {date:next.date, movieIds, label:dayLabel(next.date, today)};
+  }
+  // A downloaded showtimes-next.json is used only if it is the day the snapshot announced.
+  function isNextListing(data, offer) {
+    return Boolean(data && offer && data.date === offer.date && Array.isArray(data.movies)
+      && Array.isArray(data.screenings) && data.screenings.length > 0);
+  }
+  const helpers = {nextShowtime, matchesMovieType, movieLanguageCodes, matchesMovieLanguage, languageName, cinemaFilms, groupOffersByCinema, summarizeMovies,
+    addDays, dayLabel, nextDayInfo, isNextListing};
   if (typeof module !== 'undefined' && module.exports) module.exports = helpers;
   else window.CinemaShowtimes = helpers;
 })();

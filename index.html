@@ -19,13 +19,13 @@
   <link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
   <!-- Stylesheets come from this site only, so first paint never waits for another host. -->
   <link rel="stylesheet" href="vendor/maplibre-gl-4.7.1.css">
-  <link rel="stylesheet" href="style.css?v=grouped-results-1">
+  <link rel="stylesheet" href="style.css?v=tomorrow-1">
   <script defer src="owner-refresh.js?v=remember-owner-4"></script>
   <script defer src="movie-alerts.js?v=dated-arrivals-2"></script>
-  <script defer src="showtime-utils.js?v=grouped-results-1"></script>
+  <script defer src="showtime-utils.js?v=tomorrow-1"></script>
   <script defer src="push-notifications.js?v=alert-languages-6"></script>
   <!-- app.js runs before MapLibre (171 kB) arrives: the cinema list never waits for the map library. -->
-  <script defer src="app.js?v=qa-fixes-1"></script>
+  <script defer src="app.js?v=tomorrow-1"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 </head>
 <body>
@@ -83,7 +83,10 @@
         </select>
         <label for="movie-select">Pick a movie</label>
         <select id="movie-select" disabled aria-controls="comparison"><option value="">Loading movies…</option></select>
-        <p id="movie-data-status" role="status">Loading the latest saved listings…</p>
+        <div class="listing-day">
+          <p id="movie-data-status" role="status">Loading the latest saved listings…</p>
+          <div id="day-switch" class="day-switch" role="group" aria-label="Listings day" hidden><button id="day-today" type="button" aria-pressed="true" aria-controls="comparison">Today</button><button id="day-tomorrow" type="button" aria-pressed="false" aria-controls="comparison">Tomorrow</button></div>
+        </div>
       </section>
 
     </aside>
@@ -103,6 +106,7 @@
           <span class="eyebrow">MOVIE · PRICE COMPARISON</span>
           <h2 id="comparison-title">Pick a movie to compare</h2>
           <p id="comparison-summary" role="status">See each venue, studio format, ticket price and showtime in one overview.</p>
+          <p id="early-note" class="early-note" hidden>Early listings: films already on presale. More films are usually added on the day.</p>
           <div id="comparison-sort" class="comparison-sort" hidden><label for="price-sort">Sort</label><select id="price-sort" aria-controls="comparison-rows"><option value="price">Lowest price</option><option value="time">Soonest showtime</option><option value="distance">Nearest to me</option><option value="name">Cinema name</option></select></div>
           <p id="sort-hint" class="sort-hint" role="status" hidden><span>Nearest needs a starting point.</span><button id="sort-use-location" type="button">Use my location</button><button id="sort-choose-point" type="button">Choose on map</button><span id="sort-hint-status"></span></p>
           <p id="time-sort-note" class="time-sort-note" hidden>Venues with no remaining sessions appear last.</p>

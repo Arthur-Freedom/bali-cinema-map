@@ -35,8 +35,8 @@ jobs:
         run: node --test scripts/test_showtime_utils.cjs
       - name: Check page loading order and published files
         run: node --test scripts/test_page_loading.cjs
-      - name: Check Compare controls, grouped results and the map popup
-        run: node --test scripts/test_ux_controls.cjs scripts/test_ux_results.cjs scripts/test_ux_popup.cjs
+      - name: Check Compare controls, grouped results, tomorrow's listings and the map popup
+        run: node --test scripts/test_ux_controls.cjs scripts/test_ux_results.cjs scripts/test_ux_popup.cjs scripts/test_ux_tomorrow.cjs
       - name: Check owner refresh authorization
         run: node --test owner-service/worker.test.mjs owner-service/push.test.mjs scripts/test_movie_alerts.cjs scripts/test_owner_refresh.cjs scripts/test_push_preferences.cjs
       - uses: actions/setup-node@v4
@@ -59,13 +59,14 @@ jobs:
           name: movie-snapshot
           path: |
             showtimes.json
+            showtimes-next.json
             tracking/*.json
           retention-days: 1
           if-no-files-found: error
       - name: Package public files
         run: |
           mkdir _site
-          cp index.html app.js showtime-utils.js owner-refresh.js owner-refresh-config.json movie-alerts.js push-notifications.js sw.js manifest.webmanifest style.css cinemas.json showtimes.json .nojekyll _site/
+          cp index.html app.js showtime-utils.js owner-refresh.js owner-refresh-config.json movie-alerts.js push-notifications.js sw.js manifest.webmanifest style.css cinemas.json showtimes.json showtimes-next.json .nojekyll _site/
           cp -r icons fonts vendor _site/
       - uses: actions/upload-pages-artifact@v4
         with:

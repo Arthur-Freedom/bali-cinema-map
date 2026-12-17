@@ -96,6 +96,28 @@ class SnapshotBackupTests(unittest.TestCase):
         self.assertEqual(json.loads(git(self.remote, 'show', 'main:showtimes.json').stdout), self.old)
         self.assertEqual(json.loads(git(self.remote, 'show', 'main:tracking/snapshot.json').stdout)['date'], '2026-10-06')
 
+    def announce_tomorrow(self, listing_date):
+        new = json.loads(self.snapshot.read_text(encoding='utf-8'))
+        new['next'] = {'date': '2026-10-07', 'movieIds': ['movie'], 'screeningCount': 1}
+        self.snapshot.write_text(json.dumps(new), encoding='utf-8')
+        listing = {'date': listing_date, 'refreshedAt': new['refreshedAt'],
+                   'movies': [{'id': 'movie'}], 'screenings': [{'movieId': 'movie'}]}
+        (self.root / 'showtimes-next.json').write_text(json.dumps(listing), encoding='utf-8')
+        return listing
+
+    def test_tomorrow_listings_are_archived_with_the_snapshot_that_announces_them(self):
+        listing = self.announce_tomorrow('2026-10-07')
+        self.assertEqual(persist_snapshot(self.snapshot, self.head, self.repo), 'saved')
+        self.assertEqual(json.loads(git(self.remote, 'show', 'main:showtimes-next.json').stdout), listing)
+        self.assertIn('next', json.loads(git(self.remote, 'show', 'main:showtimes.json').stdout))
+
+    def test_wrong_day_tomorrow_file_never_blocks_todays_archive(self):
+        self.announce_tomorrow('2026-10-09')
+        self.assertEqual(persist_snapshot(self.snapshot, self.head, self.repo), 'saved')
+        committed = set(git(self.remote, 'diff-tree', '--no-commit-id', '--name-only', '-r', 'main').stdout.splitlines())
+        self.assertIn('showtimes.json', committed)
+        self.assertNotIn('showtimes-next.json', committed)
+
     def test_report_from_another_run_is_rejected(self):
         with self.assertRaisesRegex(ValueError, 'different run'):
             persist_snapshot(self.snapshot, self.head, self.repo, expected_run_id='456')
