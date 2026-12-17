@@ -89,7 +89,7 @@
       "languageInfo": {
         "status": "unknown",
         "codes": [],
-        "checkedAt": "2026-12-17T10:48:04+00:00"
+        "checkedAt": "2026-12-17T15:20:03+00:00"
       },
       "firstSeenAt": "2026-12-16T18:12:04+08:00"
     },
@@ -116,9 +116,14 @@
       "url": "https://jadwalnonton.com/film/2026/pok-ame-ame/",
       "trailerYouTubeId": "Jh0auZxRQS0",
       "languageInfo": {
-        "status": "unknown",
-        "codes": [],
-        "checkedAt": "2026-12-17T10:48:04+00:00"
+        "codes": [
+          "id"
+        ],
+        "reportedLanguage": "Indonesia",
+        "sourceName": "LSF",
+        "sourceUrl": "https://lsf.go.id/film/pok-ame-ame/875",
+        "status": "verified",
+        "checkedAt": "2026-12-17T15:20:03+00:00"
       },
       "firstSeenAt": "2026-12-11T20:01:05+08:00"
     },
