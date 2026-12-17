@@ -3,9 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Bali Cinema Map</title>
-  <meta name="description" content="Find Bali cinemas and compare ticket prices for a movie across venues, studio formats and showtimes.">
+  <title>Bali cinema map</title>
+  <meta name="description" content="Find Bali cinemas and compare ticket prices for a movie across cinemas, studio formats and showtimes.">
   <meta name="theme-color" content="#16433a">
+  <!-- The design is light only: Android Chrome's automatic dark mode would leave the map light inside a dark page. -->
+  <meta name="color-scheme" content="only light">
+  <link rel="canonical" href="https://arthur-freedom.github.io/bali-cinema-map/">
+  <!-- Share previews (no request on page load: only link unfurlers fetch the image). -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Bali cinema map">
+  <meta property="og:title" content="Bali cinema map">
+  <meta property="og:description" content="Find Bali cinemas and compare ticket prices for a movie across cinemas, studio formats and showtimes.">
+  <meta property="og:url" content="https://arthur-freedom.github.io/bali-cinema-map/">
+  <meta property="og:image" content="https://arthur-freedom.github.io/bali-cinema-map/icons/icon-512.png">
+  <meta property="og:image:alt" content="Bali cinema map icon: a cinema symbol on dark green">
+  <meta name="twitter:card" content="summary">
   <script>
     // Start both data downloads now, before the stylesheets, scripts and MapLibre.
     // app.js uses these responses; it reports any failure itself.
@@ -131,7 +143,7 @@
       </div>
     </section>
   </main>
-  <section id="settings-menu" class="settings-menu source-note" popover aria-labelledby="settings-title">
+  <section id="settings-menu" class="settings-menu" popover aria-labelledby="settings-title">
     <header class="settings-heading"><h2 id="settings-title">Settings &amp; help</h2><button type="button" popovertarget="settings-menu" popovertargetaction="hide" aria-label="Close settings">✕</button></header>
         <details id="push-controls" class="push-controls">
           <summary>New-movie alerts</summary>
@@ -172,8 +184,8 @@
         </details>
         <details class="price-explainer">
           <summary>Why do prices differ?</summary>
-          <p>The same film can cost more at a different branch, even in Regular 2D. Prices also change by screening day and studio format.</p>
-          <p>Compare the same studio format to see the venue price difference. Premiere and VIP add comfort and service; IMAX adds a specialised screen and sound experience.</p>
+          <p>The same movie can cost more at a different branch, even in Regular 2D. Prices also change by screening day and studio format.</p>
+          <p>Compare the same studio format to see the price difference between cinemas. Premiere and VIP add comfort and service; IMAX adds a specialised screen and sound experience.</p>
           <p><a href="https://www.cinema21.co.id/faq" target="_blank" rel="noopener">Cinema XXI’s pricing explanation ↗</a></p>
         </details>
         <details class="format-guide">
@@ -181,11 +193,11 @@
           <p>Cinemas use different names for their seating. IMAX describes the screen, projection and sound.</p>
           <dl>
             <dt>Regular or Deluxe · standard seating</dt>
-            <dd>Regular at XXI and Cinépolis, and Deluxe at Denpasar Cineplex, are grouped for comparing standard tickets. Seats and facilities still vary by venue.</dd>
+            <dd>Regular at XXI and Cinépolis, and Deluxe at Denpasar Cineplex, are grouped for comparing standard tickets. Seats and facilities still vary by cinema.</dd>
             <dt><a href="https://www.cinema21.co.id/products-services/cinema/the-premiere" target="_blank" rel="noopener">Premiere · Cinema XXI ↗</a></dt>
             <dd>Reclining seats, a more private auditorium and butler service. Food and drinks cost extra.</dd>
             <dt><a href="https://www.cinepolis.co.id/images/SpecialFormats/VIP/cinema_class_vip.jpg" target="_blank" rel="noopener">VIP · Cinépolis · photo ↗</a></dt>
-            <dd>Reclining seats with food and drinks served by attendants. A comparable comfort-focused experience; seats, menus and service can vary by venue.</dd>
+            <dd>Reclining seats with food and drinks served by attendants. A comparable comfort-focused experience; seats, menus and service can vary by cinema.</dd>
             <dt><a href="https://www.denpasarcineplex.com/images/kursi-executive.jpg" target="_blank" rel="noopener">Executive · Denpasar Cineplex · photo ↗</a></dt>
             <dd>Its room with wide sofa seats, above Deluxe in its seating range. This label does not promise the same recliners or service as Premiere and VIP.</dd>
             <dt><a href="https://www.cinema21.co.id/products-services/cinema/imax" target="_blank" rel="noopener">IMAX ↗</a></dt>
@@ -195,17 +207,17 @@
         </details>
         <details>
           <summary>About this map</summary>
-          <p>The 12 cinemas in <a href="https://jadwalnonton.com/bioskop/di-bali/" target="_blank" rel="noopener">JadwalNonton’s Bali listing</a>, checked 5 October 2026. This listing may not include independent screening venues.</p>
-          <p>Pins use OpenStreetMap cinema or mall locations. Sidewalk Jimbaran’s pin is approximate. Google Maps shows the venue itself.</p>
+          <p>The 12 cinemas in <a href="https://jadwalnonton.com/bioskop/di-bali/" target="_blank" rel="noopener">JadwalNonton’s Bali listing ↗</a>, checked 5 Oct 2026. This listing may not include independent cinemas.</p>
+          <p>Pins use OpenStreetMap cinema or mall locations. Sidewalk Jimbaran’s pin is approximate. Google Maps shows the cinema itself.</p>
           <p>Movie comparisons use a dated snapshot of JadwalNonton’s cinema schedules. Automatic refreshes are scheduled around 07:17 and 13:17 Bali time (WITA), though they may run later. Movies appear or disappear as cinemas change that day’s listings.</p>
           <p>Use “Sign in with GitHub” above, then “Refresh movie data” to update the listings. Only Arthur-Freedom can start a refresh. It usually takes about a minute, and the new listings load automatically. You can also <a href="https://github.com/Arthur-Freedom/bali-cinema-map/actions/workflows/pages.yml" target="_blank" rel="noopener">run a refresh on GitHub ↗</a>. Reloading alone loads the latest saved snapshot.</p>
-          <p>Prices are listed per ticket; later showtimes may have different prices. Check the cinema’s booking page for the final total and seat availability.</p>
-          <p>The Spoken language filter uses explicit film-language information from JadwalNonton, Indonesia’s LSF film guide or a verified distributor source. Dubbing and subtitles can vary by screening; unverified languages stay Unknown.</p>
+          <p>Prices are listed per ticket; later showtimes may have different prices. The cinema confirms the final total and seat availability.</p>
+          <p>The Spoken language filter uses explicit language information from JadwalNonton, Indonesia’s classification board (LSF) or a verified distributor source. Dubbing and subtitles can vary by screening; unverified languages stay Unknown.</p>
           <p>Distances are straight-line estimates, not driving distances. Your starting point is saved only in this browser.</p>
           <p>New-movie notices are remembered in this browser. Personal push alerts are optional for Arthur-Freedom; the device’s push address is stored privately and is never published on GitHub. Turn alerts off above or in your browser settings. Alerts follow successful refreshes, not live cinema updates.</p>
           <p>Basemap: OpenFreeMap, © OpenMapTiles, data from OpenStreetMap. Location data © OpenStreetMap contributors (ODbL).</p>
         </details>
-        <span>Locations checked · 5 Oct 2026 · <a href="https://github.com/Arthur-Freedom/bali-cinema-map" target="_blank" rel="noopener">GitHub</a></span>
+        <span>Locations checked · 5 Oct 2026 · <a href="https://github.com/Arthur-Freedom/bali-cinema-map" target="_blank" rel="noopener">GitHub ↗</a></span>
   </section>
 </body>
 </html>
