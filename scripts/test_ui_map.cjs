@@ -57,7 +57,7 @@ function popupFor(showtimes, today) {
 test('after midnight in Bali the popup calls the saved day Yesterday and says when today arrives', () => {
   const popup = popupFor(schedule('2026-12-17'), '2026-12-18');
   assert.equal(popup.heading, 'Yesterday · 17 Dec');
-  assert.equal(popup.note, 'Today’s listings arrive around 07:17 WITA.');
+  assert.equal(popup.note, 'Today’s listings usually arrive around 07:17 WITA.', 'the same words as Compare');
   assert.ok(popup.rows.every(row => row.classList.contains('is-past')), 'yesterday\'s sessions are greyed out, as in Compare');
 });
 
@@ -109,4 +109,14 @@ test('on phones an open popup hides the half-covered map buttons', () => {
 test('map view section labels share one style', () => {
   assert.match(css, /\.finder > label,\s*\.point-heading h2,\s*\.list-head h2 \{/);
   assert.doesNotMatch(css, /\.(point-heading|list-head) h2 \{[^}]*text-transform: uppercase/);
+});
+
+// One name for the same link and the same state across the page (18 Dec 2026 review).
+test('the popup names the JadwalNonton link as Compare does, and alerts say a language is not listed', () => {
+  const app = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');
+  const alerts = fs.readFileSync(path.join(__dirname, '..', 'movie-alerts.js'), 'utf8');
+  assert.match(app, /\[place,\['JadwalNonton listing ↗',c\.scheduleUrl\]\]/);
+  assert.doesNotMatch(app, /Source listing/);
+  assert.match(alerts, /'Language not listed'/);
+  assert.doesNotMatch(alerts, /Language unknown/);
 });

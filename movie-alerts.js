@@ -67,7 +67,7 @@
         const item=document.createElement('li'), button=document.createElement('button'), language=document.createElement('small');
         button.type='button'; button.textContent=movie.title;
         const codes=root.CinemaShowtimes.movieLanguageCodes(movie);
-        language.textContent=codes.length ? codes.map(root.CinemaShowtimes.languageName).join(', ') : 'Language unknown';
+        language.textContent=codes.length ? codes.map(root.CinemaShowtimes.languageName).join(', ') : 'Language not listed';
         button.addEventListener('click',()=>root.dispatchEvent(new CustomEvent('cinema:choose-movie',{detail:movie.id})));
         item.append(button,language); movies.append(item);
       }

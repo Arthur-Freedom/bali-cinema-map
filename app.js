@@ -538,7 +538,7 @@
     const place = ['Google Maps',`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.name)}${c.googlePlaceId ? '&query_place_id='+encodeURIComponent(c.googlePlaceId) : ''}`];
     // Without the saved schedule, the source listing is the only way to see this cinema's films;
     // with it, the popup lists them and the source listing stays a small secondary link.
-    (showtimes ? [place,['Source listing ↗',c.scheduleUrl]] : [['Movies & prices',c.scheduleUrl],place]).forEach(([text,url])=>{
+    (showtimes ? [place,['JadwalNonton listing ↗',c.scheduleUrl]] : [['Movies & prices',c.scheduleUrl],place]).forEach(([text,url])=>{
       const a = document.createElement('a'); a.textContent=text; a.href=url; a.target='_blank'; a.rel='noopener'; actions.append(a);
       if (url === c.scheduleUrl && showtimes) { a.className = 'source-link'; a.setAttribute('aria-label', `JadwalNonton listing for ${c.name}`); }
     });
@@ -564,7 +564,7 @@
     section.append(heading);
     let note = '';
     if (!films.length) note = 'No movies in the saved listings.';
-    else if (day === 'past') note = 'Today’s listings arrive around 07:17 WITA.';
+    else if (day === 'past') note = 'Today’s listings usually arrive around 07:17 WITA.';
     else if (isToday && films.every(film => !film.next)) note = 'All of today’s sessions have started.';
     if (note) { const p = document.createElement('p'); p.className = 'films-note'; p.textContent = note; section.append(p); }
     const shown = expandedFilms === c.id ? films : films.slice(0, FILMS_SHOWN);
