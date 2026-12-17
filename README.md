@@ -13,10 +13,10 @@ Inspired by the [Australia 462 work map](https://github.com/Arthur-Freedom/au-46
 
 - Choose a starting point on the map, or use your current location, to sort cinemas nearest first.
 - Location can use an approximate position supplied by the browser. If the device's Location setting is off or access is blocked, the page explains how to enable it and offers a retry; choosing a point on the map remains available.
-- Distances are straight-line estimates in kilometres. Open **Directions** for a road route from your starting point.
+- Distances are straight-line estimates in kilometres. **Google Maps** opens the cinema’s place page, not a route.
 - Search by cinema name, chain or area. Cinema icons use chain colors; hover or focus a pin to see its name on the map. Select a pin or list row to keep the name visible and open details.
 - Your starting point has a distinct dot labelled **You**.
-- Selecting a cinema lists the films it shows for the schedule's date: next session, lowest price and formats, with sessions that have started greyed out. Tap a film to compare it across cinemas. **Directions** opens a route, and the JadwalNonton source listing stays linked; without the saved schedule the popup falls back to **Films & prices** on JadwalNonton.
+- Selecting a cinema lists the films it shows for the schedule's date: next session, lowest price and formats, with sessions that have started greyed out. Tap a film to compare it across cinemas. **Google Maps** opens the cinema’s place page, and the JadwalNonton source listing stays linked; without the saved schedule the popup falls back to **Films & prices** on JadwalNonton.
 - Selecting a cinema positions the whole popup inside the map, with room for its action buttons. On phones, the map scrolls into view. Click the map background to close the popup.
 - Your starting point stays in your browser's local storage; it is not included in this public repository.
 - Open **Compare movies**, pick a film, and see venues, studio formats, listed ticket prices and showtimes together. Results are grouped by cinema: each venue appears once with its formats, prices and showtimes, ordered by the chosen sort. Before a film is picked, Compare lists the films with language, venue count, lowest price and next showtime; tap one to compare it.

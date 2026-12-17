@@ -520,10 +520,12 @@
   }
   function cinemaActions(c) {
     const actions = document.createElement('div'); actions.className = 'actions';
-    const directions = ['Directions',`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(c.name+' '+c.address)}${origin ? '&origin='+encodeURIComponent(origin[1]+','+origin[0]) : ''}`];
+    // Opens the cinema's own place page in Google Maps, never a route (owner, 18 Dec 2026).
+    // The place ID pins the exact venue; the name is what Maps searches if it cannot use the ID.
+    const place = ['Google Maps',`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.name)}${c.googlePlaceId ? '&query_place_id='+encodeURIComponent(c.googlePlaceId) : ''}`];
     // Without the saved schedule, the source listing is the only way to see this cinema's films;
     // with it, the popup lists them and the source listing stays a small secondary link.
-    (showtimes ? [directions,['Source listing ↗',c.scheduleUrl]] : [['Films & prices',c.scheduleUrl],directions]).forEach(([text,url])=>{
+    (showtimes ? [place,['Source listing ↗',c.scheduleUrl]] : [['Films & prices',c.scheduleUrl],place]).forEach(([text,url])=>{
       const a = document.createElement('a'); a.textContent=text; a.href=url; a.target='_blank'; a.rel='noopener'; actions.append(a);
       if (url === c.scheduleUrl && showtimes) { a.className = 'source-link'; a.setAttribute('aria-label', `JadwalNonton listing for ${c.name}`); }
     });
@@ -597,10 +599,10 @@
     content.append(name,area,address);
     if(cinema.accuracy !== 'cinema') {
       const note = document.createElement('p'); note.className = 'location-note';
-      note.textContent = cinema.accuracy === 'approximate' ? 'Approximate pin · use Directions for the venue.' : 'Pin marks the mall location.';
+      note.textContent = cinema.accuracy === 'approximate' ? 'Approximate pin · Google Maps shows the venue.' : 'Pin marks the mall location.';
       content.append(note);
     }
-    // Directions stay in view above the film list, which scrolls inside the popup on a small map.
+    // The links stay in view above the film list, which scrolls inside the popup on a small map.
     content.append(cinemaActions(cinema));
     const films = cinemaFilmList(cinema);
     if (films) content.append(films);
@@ -729,7 +731,7 @@
   }
   function startMap() {
     if (!window.maplibregl) {
-      notice.textContent = 'The map is unavailable in this browser. You can still browse cinemas and open Directions.';
+      notice.textContent = 'The map is unavailable in this browser. You can still browse cinemas and open them in Google Maps.';
       home.disabled = true; choosePoint.disabled = true; return;
     }
     try {
@@ -738,7 +740,7 @@
       map = new maplibregl.Map({container:'map',style:'https://tiles.openfreemap.org/styles/positron',bounds:bounds(cinemas),fitBoundsOptions:fitOptions,minZoom:7,maxZoom:17,attributionControl:false,cooperativeGestures:matchMedia('(pointer:coarse)').matches});
     } catch (error) {
       console.error('Unable to initialize the cinema map:', error);
-      notice.textContent = 'The map is unavailable in this browser. You can still browse cinemas and open Directions.';
+      notice.textContent = 'The map is unavailable in this browser. You can still browse cinemas and open them in Google Maps.';
       home.disabled = true; choosePoint.disabled = true; return;
     }
     map.addControl(new maplibregl.AttributionControl({compact:false}),'bottom-right');
