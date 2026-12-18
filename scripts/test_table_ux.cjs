@@ -101,7 +101,7 @@ function chipsFor(offers, by, value) {
     matchesMovieType: utils.matchesMovieType, EXPERIENCES: experiences, movieExperience: () => value,
     seatChips: group, seatChipList: kindList, seatRoomList: roomList, seatRoomLabel: roomLabel,
     movieCount: n => `${n} ${n === 1 ? 'movie' : 'movies'}`, cinemaCount: n => `${n} ${n === 1 ? 'cinema' : 'cinemas'}`};
-  new Function(...Object.keys(scope), `${functionSource('chipText')}\n${functionSource('renderSeatChips')}\nreturn renderSeatChips;`)(...Object.values(scope))(offers, by);
+  new Function(...Object.keys(scope), `${app.includes('function chipText(') ? functionSource('chipText') : ''}\n${functionSource('renderSeatChips')}\nreturn renderSeatChips;`)(...Object.values(scope))(offers, by);
   const read = chip => ({value: chip.dataset.value, text: chip.textContent, pressed: chip.getAttribute('aria-pressed'), disabled: chip.disabled, name: chip.getAttribute('aria-label')});
   const rooms = roomList.children.filter(c => c !== roomLabel);
   // What a narrow phone shows: the room word (.seat-chip-room-name) is hidden there.
