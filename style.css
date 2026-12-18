@@ -898,23 +898,203 @@ h2 {
 .format-guide dd + dd {
   margin-top: var(--space-2);
 }
+/* Showtimes read as times, not buttons (they do nothing when pressed): plain text, the next one highlighted. */
 .showtimes .next-showtime {
+  padding: var(--space-1) 6px;
+  border-radius: var(--radius-sm);
   background: var(--brand-soft);
-  border-color: color-mix(in srgb, var(--brand) 30%, var(--paper));
   color: var(--brand);
   font-weight: var(--weight-bold);
 }
 .showtimes .past-showtime {
   color: var(--muted);
-  background: var(--soft);
 }
-/* Compare: Sort and the movie's language and source share one row under the summary. */
+/* Compare: the results toolbar under the heading (and the trailer): Seats & screen chips, then Sort. */
+/* min-width: 0 keeps the Sort select's natural width from widening the heading grid on 320px phones. */
 .comparison-tools {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-2) var(--space-6);
-  margin: 0 0 var(--space-3);
+  gap: var(--space-3) var(--space-6);
+  min-width: 0;
+  margin: var(--space-4) 0 0;
+}
+.comparison-heading.has-trailer .comparison-tools {
+  grid-column: 1 / -1;
+  margin-top: 0;
+}
+.comparison-tools > .sort-hint,
+.comparison-tools > .time-sort-note {
+  flex-basis: 100%;
+}
+/* Seats & screen: the one control for it, as chips with how many movies or cinemas list each kind. */
+.seat-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.seat-chips-label {
+  margin-right: var(--space-1);
+  font-size: var(--text-md);
+  font-weight: var(--weight-bold);
+  color: var(--ink);
+}
+.seat-chip-list {
+  display: contents;
+}
+/* A text button: the room guide in Settings. */
+.room-guide-open {
+  min-height: var(--control-h);
+  padding: 0 var(--space-1);
+  border: 0;
+  background: none;
+  color: var(--brand);
+  font-size: var(--text-sm);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (hover: hover) {
+  .room-guide-open:hover {
+    text-decoration-thickness: 2px;
+  }
+}
+/* Phones: scrolled-to controls and titles stop under the sticky view switch, as the map does. */
+@media (max-width: 860px) {
+  .comparison-tools,
+  .comparison-heading h2 {
+    scroll-margin-top: 76px;
+  }
+}
+/* The second tier, once Big seats is picked: each chain's big-seat room, lighter than the kinds above it. */
+.seat-room-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  flex-basis: 100%;
+  padding-left: var(--space-3);
+  border-left: 2px solid var(--warm-line);
+}
+.seat-room-label {
+  margin-right: var(--space-1);
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+.seat-chip.seat-chip-room {
+  gap: var(--space-1);
+  padding: 0 var(--space-2);
+  border-color: var(--line);
+  font-size: var(--text-xs);
+}
+/* Narrow results (phones): labels sit above their chips so the chips get the full width, "What do these mean?"
+   ends the chip row, and the chain chips name only the chain, so the three fit one row at 390px. */
+@container (max-width: 560px) {
+  .seat-chips-label,
+  .seat-room-label {
+    flex-basis: 100%;
+  }
+  .seat-room-list {
+    row-gap: var(--space-1);
+  }
+  .seat-chip-room-name {
+    display: none;
+  }
+}
+.seat-chip.seat-chip-room[aria-pressed="true"] {
+  background: var(--warm-soft);
+  border-color: var(--accent-line);
+  color: var(--accent);
+}
+.seat-chip.seat-chip-room[aria-pressed="true"] .seat-chip-count {
+  background: var(--paper);
+  color: var(--accent);
+}
+.seat-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-h);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--control-line);
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+}
+.seat-chip-count {
+  min-width: 1.5em;
+  padding: 1px var(--space-1);
+  border-radius: var(--radius-sm);
+  background: var(--soft);
+  color: var(--muted);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.seat-chip[aria-pressed="true"] {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: var(--paper);
+}
+.seat-chip[aria-pressed="true"] .seat-chip-count {
+  background: color-mix(in srgb, var(--paper) 18%, var(--brand));
+  color: var(--paper);
+}
+.seat-chip:disabled {
+  border-style: dashed;
+  background: var(--soft);
+  color: var(--muted);
+  cursor: default;
+}
+@media (hover: hover) {
+  .seat-chip:not(:disabled):hover[aria-pressed="false"] {
+    background: var(--brand-soft);
+  }
+}
+/* Sortable column headers (wide screens): the header text is the button; an arrow marks the sorted column. */
+.comparison-table thead th:has(.sort-head) {
+  padding: 0;
+}
+.sort-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  width: 100%;
+  min-height: var(--control-h);
+  padding: 0 var(--space-3);
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.sort-arrow::after {
+  content: "\2195";
+  font-size: var(--text-xs);
+  opacity: 0.5;
+}
+.comparison-table th[aria-sort] .sort-head {
+  color: var(--ink);
+}
+.comparison-table th[aria-sort] .sort-arrow::after {
+  content: "\2191";
+  color: var(--brand);
+  opacity: 1;
+}
+@media (hover: hover) {
+  .sort-head:hover {
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+.sort-head:focus-visible {
+  outline-offset: -3px;
 }
 /* min-width: 0 lets the row shrink below the select's natural width on narrow phones. */
 .comparison-sort {
@@ -1178,16 +1358,32 @@ h2 {
 .venue-links a:hover {
   text-decoration-thickness: 2px;
 }
-.format-tag {
+/* Seats & screen cell: the kind in the filter's words, then the cinema's own name for the room.
+   A tinted label with no border, so it never looks like a button (the chips above are the filter). */
+.room-kind {
   display: inline-block;
   color: var(--ink);
   background: var(--soft);
-  border: 1px solid var(--line);
-  padding: var(--space-1) var(--space-2);
+  padding: 2px var(--space-2);
   border-radius: var(--radius-sm);
   font-size: var(--text-2xs);
   font-weight: var(--weight-semibold);
-  line-height: 1.3;
+  line-height: 1.4;
+}
+.room-kind[data-kind="big-seats"] {
+  color: var(--accent);
+  background: var(--warm-soft);
+}
+.room-kind[data-kind="imax"] {
+  color: var(--brand);
+  background: var(--brand-soft);
+}
+.room-name {
+  display: block;
+  margin-top: var(--space-1);
+  font-size: var(--text-xs);
+  line-height: 1.4;
+  color: var(--muted);
 }
 .ticket-price strong {
   font-size: var(--text-xl);
@@ -1208,11 +1404,8 @@ h2 {
   font-size: var(--text-xs);
   line-height: 1.3;
   font-variant-numeric: tabular-nums;
-  border: 1px solid var(--line);
-  padding: var(--space-1) 6px;
-  border-radius: var(--radius-sm);
-  margin: 0 var(--space-1) var(--space-1) 0;
-  background: var(--paper);
+  padding: var(--space-1) 2px;
+  margin: 0 var(--space-2) var(--space-1) 0;
 }
 .comparison-updated {
   font-size: var(--text-2xs);
@@ -1516,12 +1709,9 @@ h2 {
     grid-template-areas: "studio price" "times times";
     padding-top: var(--space-2);
   }
-  .comparison-table .studio .format-tag {
-    background: none;
-    border: 0;
-    padding: 0;
-    font-size: var(--text-sm);
-    color: var(--ink);
+  .comparison-table .studio .room-name {
+    display: inline;
+    margin: 0 0 0 var(--space-2);
   }
   .comparison-table tr:last-child {
     padding-bottom: var(--space-3);
@@ -1940,9 +2130,6 @@ h2 {
   font-size: var(--text-xs);
   color: var(--muted);
 }
-#movie-type {
-  margin-bottom: var(--space-5);
-}
 #movie-language {
   margin-bottom: var(--space-5);
 }
@@ -2095,8 +2282,9 @@ h2 {
   .comparison-heading.has-trailer {
     gap: var(--space-4);
   }
+  /* Dense on phones: the results start one small step under Sort. */
   .comparison-heading {
-    margin-bottom: var(--space-5);
+    margin-bottom: var(--space-3);
   }
   .settings-menu {
     inset: var(--space-3) auto auto var(--space-3);

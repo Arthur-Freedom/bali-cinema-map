@@ -5,7 +5,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const {cinemaFilms, dayLabel} = require('../showtime-utils.js');
+const {cinemaFilms, dayLabel, roomKind, SEAT_KINDS} = require('../showtime-utils.js');
 
 const root = path.join(__dirname, '..');
 const app = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
@@ -42,7 +42,7 @@ const schedule = date => ({
 });
 function popupFor(showtimes, today) {
   const scope = {
-    showtimes, cinemaFilms, dayLabel, baliToday: () => today,
+    showtimes, cinemaFilms, dayLabel, roomKind, SEAT_KINDS, baliToday: () => today,
     rupiah: price => `Rp${price}`, expandedFilms: null, FILMS_SHOWN: 3,
     renderMapLabel() {}, labelPopup: null, document: {createElement: element}, window: {dispatchEvent() {}},
   };

@@ -128,7 +128,7 @@ test('every visible string in Compare says "movie" and "cinema", never "film" or
   const compare = html.slice(html.indexOf('<section id="movie-finder"'), html.indexOf('</main>'));
   const visible = compare.replace(/<(?:[^>"]|"[^"]*")*>/g, ' ') + [...compare.matchAll(/aria-label="([^"]*)"/g)].map(m => m[1]).join(' ');
   assert.doesNotMatch(visible, /\b(?:films?|venues?|studio)\b/i);
-  assert.match(compare, /<th scope="col">Format<\/th>/, 'the column matches the "Cinema format" filter');
+  assert.match(compare, /<th scope="col">Seats &amp; screen<\/th>/, 'the column has the Seats & screen filter\'s name');
 });
 
 test('Compare controls are touch-sized and the language and source share one sentence', () => {

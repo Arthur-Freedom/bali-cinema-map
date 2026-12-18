@@ -31,13 +31,13 @@
   <link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
   <!-- Stylesheets come from this site only, so first paint never waits for another host. -->
   <link rel="stylesheet" href="vendor/maplibre-gl-4.7.1.css">
-  <link rel="stylesheet" href="style.css?v=big-seats-1">
+  <link rel="stylesheet" href="style.css?v=table-ux-3">
   <script defer src="owner-refresh.js?v=remember-owner-4"></script>
   <script defer src="movie-alerts.js?v=ui-polish-1"></script>
-  <script defer src="showtime-utils.js?v=flow-1"></script>
+  <script defer src="showtime-utils.js?v=table-ux-3"></script>
   <script defer src="push-notifications.js?v=alert-languages-6"></script>
   <!-- app.js runs before MapLibre (171 kB) arrives: the cinema list never waits for the map library. -->
-  <script defer src="app.js?v=flow-1"></script>
+  <script defer src="app.js?v=table-ux-3"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 </head>
 <body>
@@ -79,20 +79,6 @@
         <div id="empty" class="empty" hidden>No cinema matches your search.<button id="clear-search" type="button">Show all cinemas</button></div>
       </div>
       <section id="movie-finder" class="movie-finder" aria-label="Movie comparison controls" hidden>
-        <label for="movie-type">Seats &amp; screen</label>
-        <select id="movie-type" disabled aria-controls="movie-select comparison-rows">
-          <option value="">Any seats or screen</option>
-          <optgroup label="What you get">
-            <option value="big-seats" data-label="big seats">Big seats · recliners &amp; sofas</option>
-            <option value="imax" data-label="IMAX">Big screen · XXI IMAX</option>
-            <option value="regular" data-label="regular seats">Regular seats</option>
-          </optgroup>
-          <optgroup label="One cinema chain’s room">
-            <option value="premiere" data-label="XXI Premiere">XXI Premiere · recliners</option>
-            <option value="vip" data-label="Cinépolis VIP">Cinépolis VIP · recliners</option>
-            <option value="executive" data-label="Cineplex Executive">Cineplex Executive · sofas</option>
-          </optgroup>
-        </select>
         <label for="movie-language">Spoken language</label>
         <select id="movie-language" disabled aria-controls="movie-select comparison">
           <option value="">Any language</option>
@@ -123,25 +109,26 @@
           <h2 id="comparison-title">Pick a movie to compare</h2>
           <p id="comparison-summary" role="status">Compare ticket prices and showtimes at every cinema.</p>
           <p id="early-note" class="early-note" hidden>Early listings: only movies already on presale. More are usually added on the day.</p>
-          <div class="comparison-tools">
-            <div id="comparison-sort" class="comparison-sort" hidden><label for="price-sort">Sort</label><select id="price-sort" aria-controls="comparison-rows"><option value="price">Lowest price</option><option value="time">Soonest showtime</option><option value="distance">Nearest to me</option><option value="name">Cinema name</option></select></div>
-            <p id="movie-meta" class="movie-meta" hidden><span id="movie-language-info" class="movie-language-info"></span><span class="meta-separator" aria-hidden="true"> · </span><a id="movie-source" target="_blank" rel="noopener">JadwalNonton listing ↗</a></p>
-          </div>
-          <p id="sort-hint" class="sort-hint" role="status" hidden><span>Nearest needs a starting point.</span><button id="sort-use-location" type="button">Use my location</button><button id="sort-choose-point" type="button">Choose on map</button><span id="sort-hint-status"></span></p>
-          <p id="time-sort-note" class="time-sort-note" hidden>Cinemas with no sessions left appear last.</p>
+          <p id="movie-meta" class="movie-meta" hidden><span id="movie-language-info" class="movie-language-info"></span><span class="meta-separator" aria-hidden="true"> · </span><a id="movie-source" target="_blank" rel="noopener">JadwalNonton listing ↗</a></p>
         </div>
         <div id="movie-trailer" class="movie-trailer" role="group" aria-label="Movie trailer" hidden>
           <div id="trailer-player" class="trailer-player"></div>
+        </div>
+        <div class="comparison-tools">
+          <div id="seat-chips" class="seat-chips" role="group" aria-labelledby="seat-chips-label" hidden><span id="seat-chips-label" class="seat-chips-label">Seats &amp; screen</span><span id="seat-chip-list" class="seat-chip-list"></span><button id="room-guide-open" class="room-guide-open" type="button" aria-controls="settings-menu">What do these mean?</button><span id="seat-room-list" class="seat-room-list" role="group" aria-labelledby="seat-room-label" hidden><span id="seat-room-label" class="seat-room-label">Big seats by chain</span></span></div>
+          <div id="comparison-sort" class="comparison-sort" hidden><label for="price-sort">Sort</label><select id="price-sort" aria-controls="comparison-rows"><option value="price">Lowest price</option><option value="time">Soonest showtime</option><option value="distance">Nearest to me</option><option value="name">Cinema name</option></select></div>
+          <p id="sort-hint" class="sort-hint" role="status" hidden><span>Nearest needs a starting point.</span><button id="sort-use-location" type="button">Use my location</button><button id="sort-choose-point" type="button">Choose on map</button><span id="sort-hint-status"></span></p>
+          <p id="time-sort-note" class="time-sort-note" hidden>Cinemas with no sessions left appear last.</p>
         </div>
       </header>
       <div id="comparison-results" hidden>
         <p class="comparison-note">Prices per ticket · times in Bali time (WITA)</p>
         <table class="comparison-table">
-          <caption class="sr-only">Cinemas, formats, listed ticket prices and showtimes</caption>
-          <thead><tr><th scope="col">Cinema</th><th scope="col">Format</th><th scope="col">Ticket price</th><th scope="col">Showtimes · WITA</th></tr></thead>
+          <caption class="sr-only">Cinemas, seats and screens, listed ticket prices and showtimes. Column headers with a button sort the table.</caption>
+          <thead><tr><th scope="col"><button type="button" class="sort-head" data-sort="name" aria-controls="comparison-rows">Cinema<span class="sort-arrow" aria-hidden="true"></span></button></th><th scope="col">Seats &amp; screen</th><th scope="col"><button type="button" class="sort-head" data-sort="price" aria-controls="comparison-rows">Ticket price<span class="sort-arrow" aria-hidden="true"></span></button></th><th scope="col"><button type="button" class="sort-head" data-sort="time" aria-controls="comparison-rows">Showtimes · WITA<span class="sort-arrow" aria-hidden="true"></span></button></th></tr></thead>
           <tbody id="comparison-rows"></tbody>
         </table>
-        <p id="comparison-empty" class="empty" hidden><span id="comparison-empty-text">No listings for this format.</span> <button id="comparison-reset" type="button" hidden>Show all formats</button></p>
+        <p id="comparison-empty" class="empty" hidden><span id="comparison-empty-text">No listings in these seats.</span> <button id="comparison-reset" type="button" hidden>Show any seats or screen</button></p>
         <details id="unlisted-venues" class="unlisted-venues" hidden><summary id="unlisted-summary"></summary><p id="unlisted-names"></p></details>
         <p id="comparison-updated" class="comparison-updated"></p>
       </div>
@@ -192,18 +179,18 @@
           <p>Compare the same kind of room to see the price difference between cinemas. Big seats (Premiere, VIP, Executive) add comfort; IMAX adds a bigger screen and sound.</p>
           <p><a href="https://www.cinema21.co.id/faq" target="_blank" rel="noopener">Cinema XXI’s pricing explanation ↗</a></p>
         </details>
-        <details class="format-guide">
+        <details id="room-guide" class="format-guide">
           <summary>Big seats, big screen or regular?</summary>
-          <p>Each chain has its own name for its big-seat room. Choose <strong>Big seats</strong> in Seats &amp; screen to see them all together.</p>
+          <p>Each chain has its own name for its big-seat room. Pick <strong>Big seats</strong> in Seats &amp; screen to see them all together, then a chain’s room if you want just one.</p>
           <dl>
             <dt>Big seats</dt>
             <dd><a href="https://www.cinema21.co.id/products-services/cinema/the-premiere" target="_blank" rel="noopener">XXI Premiere ↗</a>: reclining seats, a more private room and butler service; food and drinks cost extra.</dd>
             <dd><a href="https://www.cinepolis.co.id/images/SpecialFormats/VIP/cinema_class_vip.jpg" target="_blank" rel="noopener">Cinépolis VIP · photo ↗</a>: reclining seats with food and drinks served by attendants.</dd>
-            <dd><a href="https://www.denpasarcineplex.com/images/kursi-executive.jpg" target="_blank" rel="noopener">Cineplex Executive · photo ↗</a>: wide sofa seats at Denpasar Cineplex; not recliners, and no served food.</dd>
+            <dd><a href="https://www.denpasarcineplex.com/images/kursi-executive.jpg" target="_blank" rel="noopener">Denpasar Cineplex Executive · photo ↗</a>: big leather armchairs with cupholders at Denpasar Cineplex.</dd>
             <dt>Big screen</dt>
             <dd><a href="https://www.cinema21.co.id/products-services/cinema/imax" target="_blank" rel="noopener">XXI IMAX ↗</a>: a large screen with specialised projection and sound, and ordinary seats. IMAX 2D needs no 3D glasses.</dd>
             <dt>Regular seats</dt>
-            <dd>Regular at XXI and Cinépolis, and Deluxe at Denpasar Cineplex (its standard room, despite the name). Seats still vary by cinema.</dd>
+            <dd>Regular at XXI and Cinépolis, and Deluxe at Denpasar Cineplex (its standard room, despite the name). Cinépolis Magnify8 is a regular room whose seats vibrate with the movie. Seats still vary by cinema.</dd>
           </dl>
         </details>
         <details>

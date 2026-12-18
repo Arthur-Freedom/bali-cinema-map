@@ -14,16 +14,47 @@
     }
     return next;
   }
+  // What a listed room gives you, in plain words. This is the ONE place a format string is read: the
+  // Seats & screen filter, its chips' counts and each row's label all use it, so they never disagree.
+  // Kinds carry the filter's own values: big-seats, imax (the big screen), regular, other.
+  const ROOMS = [
+    {room:'premiere', test:/\bpremiere\b/i, kind:'big-seats'}, // XXI: recliners
+    {room:'vip', test:/\bvip\b/i, kind:'big-seats'}, // Cinépolis: recliners
+    {room:'executive', test:/\bexecutive\b/i, kind:'big-seats'}, // Denpasar Cineplex: big leather armchairs
+    {room:'imax', test:/\bimax\b/i, kind:'imax'}, // XXI: a big screen with ordinary seats
+    // Cinépolis Magnify8 (Lumma): ordinary seats that vibrate with the movie, listed as "Regular - (Magnify8) 2D".
+    {room:'magnify8', test:/\bmagnify\s*8\b/i, kind:'regular', note:'seats vibrate'},
+    {room:'deluxe', test:/\bdeluxe\b/i, kind:'regular'}, // Denpasar Cineplex's standard room, despite the name
+    {room:'regular', test:/\bregul[ae]r\b/i, kind:'regular'}, // XXI lists "Reguler" (Indonesian), Cinépolis "Regular"
+  ];
+  const SEAT_KINDS = {'big-seats':'Big seats', imax:'Big screen', regular:'Regular seats', other:'Other rooms'};
+  // Each chain's room and the kind it belongs to: XXI Premiere is one of the Big seats rooms.
+  const SEAT_ROOMS = Object.fromEntries(ROOMS.map(({room, kind}) => [room, kind]));
+  function roomKind(format) {
+    const text = typeof format === 'string' ? format : '';
+    const match = ROOMS.find(room => room.test.test(text));
+    // The cinema's own name for the room, tidied: "Reguler 2D" → "Regular 2D", "Regular - (Magnify8) 2D" → "Magnify8 2D".
+    const name = text.replace(/\bReguler\b/i, 'Regular').replace(/^Regular\s*-\s*\(\s*(Magnify\s*8)\s*\)\s*/i, 'Magnify8 ')
+      .replace(/\s*,\s*/g, ', ').replace(/[,\s]+$/, '').trim();
+    return {kind: match ? match.kind : 'other', room: match ? match.room : '', name: name || 'Room not listed',
+      note: match?.note || '', threeD: /\b3D\b/i.test(text) && !/\b2D\b/i.test(text)};
+  }
   function matchesMovieType(format, type) {
     if (!type) return true;
-    const category = /premiere/i.test(format) ? 'premiere' : /\bvip\b/i.test(format) ? 'vip' : /\bimax\b/i.test(format) ? 'imax' : '';
-    if (type === 'regular') return /\b(?:regul[ae]r|deluxe)\b/i.test(format); // XXI writes "Reguler" (Indonesian) at some cinemas
-    if (type === 'deluxe') return /\bdeluxe\b/i.test(format);
-    if (type === 'executive') return /\bexecutive\b/i.test(format);
-    // Big seats: the recliner and sofa rooms of every chain (XXI Premiere, Cinépolis VIP, Cineplex Executive).
-    // IMAX is left out: it is a big screen with ordinary seats.
-    if (type === 'big-seats') return category === 'premiere' || category === 'vip' || /\bexecutive\b/i.test(format);
-    return type === 'premium' ? Boolean(category) : category === type;
+    const {kind, room} = roomKind(format);
+    if (Object.hasOwn(SEAT_KINDS, type)) return kind === type;
+    if (type === 'premium') return ['premiere', 'vip', 'imax'].includes(room); // older shared links: the Premiere/VIP/IMAX mix
+    return room === type; // one chain's room: premiere, vip, executive or deluxe
+  }
+  // How many cinemas (or movies, with by = 'movieId') list each kind of room, and in total: the Seats & screen chips.
+  function countSeatKinds(offers, by = 'cinemaId') {
+    const found = {all:new Set()};
+    for (const offer of offers) {
+      const {kind} = roomKind(offer.format);
+      (found[kind] ||= new Set()).add(offer[by]);
+      found.all.add(offer[by]);
+    }
+    return Object.fromEntries(Object.entries(found).map(([kind, ids]) => [kind, ids.size]));
   }
   function movieLanguageCodes(movie) {
     const info = movie?.languageInfo;
@@ -137,7 +168,7 @@
     return Boolean(data && offer && data.date === offer.date && Array.isArray(data.movies)
       && Array.isArray(data.screenings) && data.screenings.length > 0);
   }
-  const helpers = {nextShowtime, matchesMovieType, movieLanguageCodes, matchesMovieLanguage, languageFilterKeeps, languageName, cinemaFilms, groupOffersByCinema, summarizeMovies,
+  const helpers = {nextShowtime, roomKind, SEAT_KINDS, SEAT_ROOMS, countSeatKinds, matchesMovieType, movieLanguageCodes, matchesMovieLanguage, languageFilterKeeps, languageName, cinemaFilms, groupOffersByCinema, summarizeMovies,
     addDays, dayLabel, nextDayInfo, isNextListing, scheduleNotice, listingsName};
   if (typeof module !== 'undefined' && module.exports) module.exports = helpers;
   else window.CinemaShowtimes = helpers;

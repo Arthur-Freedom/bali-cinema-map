@@ -13,18 +13,28 @@
   const pointHint = document.getElementById('point-hint');
   const app = document.querySelector('.app');
   const movieSelect = document.getElementById('movie-select');
-  const movieType = document.getElementById('movie-type');
   const movieLanguage = document.getElementById('movie-language');
   const movieLanguageInfo = document.getElementById('movie-language-info');
   const languageName = window.CinemaShowtimes.languageName;
-  const selectedExperience = () => movieType.selectedOptions[0];
-  const movieExperience = () => selectedExperience().value;
+  // Seats & screen is ONE choice (the `experience` link parameter) with ONE control: the chips above the results.
+  // Only setMovieExperience writes it. Each name reads inside a sentence ("No listings in big seats").
+  const EXPERIENCES = {'':'any seats or screen', 'big-seats':'big seats', imax:'big-screen rooms', regular:'regular seats', other:'other rooms',
+    premiere:'XXI Premiere', vip:'Cinépolis VIP', executive:'Denpasar Cineplex Executive'};
+  let experience = '';
+  const movieExperience = () => experience;
+  const experienceName = () => EXPERIENCES[experience];
   function setMovieExperience(value) {
     if (value==='deluxe') value='regular'; // Preserve older shared links after grouping standard seating.
     if (value === 'premium') value = 'big-seats'; // The old Premiere/VIP/IMAX mix: its links now open Big seats.
-    movieType.value = value;
+    experience = Object.hasOwn(EXPERIENCES, value) ? value : '';
   }
   const priceSort = document.getElementById('price-sort');
+  // Column headers sort the table: the same state as the Sort select, never a second copy of it.
+  const seatChips = document.getElementById('seat-chips');
+  const seatChipList = document.getElementById('seat-chip-list');
+  const seatRoomList = document.getElementById('seat-room-list');
+  const seatRoomLabel = document.getElementById('seat-room-label');
+  const sortHeads = [...document.querySelectorAll('.sort-head')];
   const comparisonReset = document.getElementById('comparison-reset');
   // "Nearest to me" picked before a starting point exists: applied as soon as one is set.
   let wantsNearest = false, lastSort = 'price';
@@ -63,10 +73,10 @@
   const languageParam = new URL(window.location.href).searchParams.get('language');
   const requestedLanguage = /^(?:[a-z]{2,3}|unknown)$/.test(languageParam || '') ? languageParam : '';
   let requestedDay = new URL(window.location.href).searchParams.get('day') === 'tomorrow' ? 'tomorrow' : '';
-  const {nextShowtime, matchesMovieType, movieLanguageCodes, matchesMovieLanguage, languageFilterKeeps, cinemaFilms, dayLabel, nextDayInfo, isNextListing, scheduleNotice} = window.CinemaShowtimes;
+  const {nextShowtime, roomKind, SEAT_KINDS, SEAT_ROOMS, countSeatKinds, matchesMovieType, movieLanguageCodes, matchesMovieLanguage, languageFilterKeeps, cinemaFilms, dayLabel, nextDayInfo, isNextListing, scheduleNotice} = window.CinemaShowtimes;
   // A movie whose spoken language no source reports yet: said the same way in the filter, the results and the overview.
   const NO_LANGUAGE = 'Language not listed';
-  if (['premium','big-seats','premiere','vip','imax','regular','deluxe','executive'].includes(requestedExperience)) setMovieExperience(requestedExperience);
+  if (requestedExperience) setMovieExperience(requestedExperience);
   if (['price','time','distance','name'].includes(requestedSort)) priceSort.value = requestedSort;
   if ([...movieLanguage.options].some(option=>option.value===requestedLanguage)) movieLanguage.value = requestedLanguage;
 
@@ -131,7 +141,9 @@
     movieSelect.value = movies.some(movie=>movie.id===preferred) || kept ? preferred : '';
     movieSelect.disabled = !movies.length && !kept;
     const dateText = new Intl.DateTimeFormat('en-GB', {day:'numeric', month:'short', timeZone:'Asia/Makassar'}).format(new Date(`${listing.date}T12:00:00+08:00`));
-    movieDataStatus.textContent = `${movies.length} ${movies.length === 1 ? 'movie' : 'movies'}${compareDay === 'tomorrow' ? ' on presale' : ' · listings'} for ${dateText}`;
+    // The picker is narrowed by the chips in the results, so its count names that choice: "1 movie in big seats".
+    const seats = movieExperience() ? ` in ${experienceName()}` : '';
+    movieDataStatus.textContent = `${movies.length} ${movies.length === 1 ? 'movie' : 'movies'}${seats}${compareDay === 'tomorrow' ? ' on presale' : ' · listings'} for ${dateText}`;
   }
   // One line under Sort: the spoken language (linked to whoever reports it) and the movie's source listing.
   function renderMovieLanguage(movie) {
@@ -193,6 +205,55 @@
     document.getElementById('sort-hint').hidden = !wantsNearest;
     if (!wantsNearest) document.getElementById('sort-hint-status').textContent = '';
     document.getElementById('time-sort-note').hidden = priceSort.value !== 'time';
+    renderSortHeads();
+  }
+  const SORT_NAMES = {name:'cinema name, A to Z', price:'lowest price first', time:'soonest showtime first'};
+  function renderSortHeads() {
+    for (const head of sortHeads) {
+      const active = head.dataset.sort === priceSort.value;
+      if (active) head.parentElement.setAttribute('aria-sort', 'ascending'); else head.parentElement.removeAttribute('aria-sort');
+      head.title = `${active ? 'Sorted' : 'Sort'}: ${SORT_NAMES[head.dataset.sort]}`;
+    }
+  }
+  // One chip per kind of room, with how many cinemas (or, before a movie is picked, movies) list it.
+  // Kinds no listing has are shown disabled, so "no big seats" is visible rather than missing.
+  // A kind's chips: broad kinds first; once Big seats is picked, each chain's big-seat room as a second row.
+  // A count is the cinemas listing it (before a movie is picked, the movies), as in the summary line.
+  // A chain room chip names the chain, then the room ("XXI" + " Premiere"); narrow phones show only the chain,
+  // under the row's label "Big seats by chain". The spoken name is always the whole one.
+  function chipText(label, tier) {
+    const [, chain, room] = tier === 'room' ? label.match(/^(.*)( \S+)$/) || [] : [];
+    if (!room) return [label];
+    const roomName = document.createElement('span'); roomName.className = 'seat-chip-room-name'; roomName.textContent = room;
+    return [chain, roomName];
+  }
+  function renderSeatChips(offers, by) {
+    const counts = countSeatKinds(offers, by);
+    const value = movieExperience();
+    const family = SEAT_ROOMS[value] || value; // XXI Premiere is one of the Big seats rooms
+    const unit = by === 'movieId' ? movieCount : cinemaCount;
+    const focusedValue = seatChips.contains(document.activeElement) ? document.activeElement.dataset.value : null;
+    const chip = (choice, label, total, pressed, tier) => {
+      const button = document.createElement('button'); button.type = 'button'; button.className = `seat-chip seat-chip-${tier}`;
+      button.dataset.value = choice; button.dataset.tier = tier;
+      button.setAttribute('aria-pressed', String(pressed));
+      // Greyed out, not hidden: options that come and go confuse people. The chosen one and Any (the way back)
+      // always stay usable.
+      button.disabled = !total && !pressed && choice !== '';
+      button.setAttribute('aria-label', `${label}, ${unit(total)}`);
+      const number = document.createElement('span'); number.className = 'seat-chip-count'; number.textContent = total;
+      button.append(...chipText(label, tier), number);
+      return button;
+    };
+    const kinds = [['', 'Any'], ...Object.entries(SEAT_KINDS).filter(([kind]) => kind !== 'other' || counts.other || family === 'other')];
+    seatChipList.replaceChildren(...kinds.map(([kind, label]) => chip(kind, label, kind ? counts[kind] || 0 : counts.all || 0, kind === family, 'kind')));
+    const rooms = family === 'big-seats' ? Object.keys(SEAT_ROOMS).filter(room => SEAT_ROOMS[room] === 'big-seats') : [];
+    const roomCount = room => new Set(offers.filter(offer => matchesMovieType(offer.format, room)).map(offer => offer[by])).size;
+    seatRoomList.replaceChildren(seatRoomLabel, ...rooms.map(room => chip(room, EXPERIENCES[room], roomCount(room), room === value, 'room')));
+    seatRoomList.hidden = !rooms.length;
+    seatChips.hidden = !counts.all && !value; // the only Seats & screen control: never hidden while a choice is set
+    if (focusedValue) seatChips.querySelector(`[data-value="${focusedValue}"]`)?.focus();
+    else if (focusedValue === '') seatChipList.querySelector('[data-value=""]')?.focus();
   }
   // Compare results: one block per cinema, an overview of today's films before one is picked,
   // and a plain notice once every session of the day has started.
@@ -317,7 +378,8 @@
     const when = early ? `on presale for ${label.toLowerCase()}` : today ? 'showing today'
       : label === 'Yesterday' ? 'in yesterday’s listings' : `in the listings for ${label}`;
     filmOverview.setAttribute('aria-label', `Movies ${when}`);
-    if (items.length) comparisonSummary.textContent = `${movieCount(items.length)} ${when}.`;
+    const seats = movieExperience() ? ` · ${experienceName()}` : '';
+    if (items.length) comparisonSummary.textContent = `${movieCount(items.length)} ${when}${seats}.`;
     items.forEach(({movie, venues, lowest, next}) => {
       const codes = movieLanguageCodes(movie);
       const pick = document.createElement('button'); pick.type = 'button';
@@ -333,13 +395,24 @@
       const item = document.createElement('li'); item.append(pick); filmOverview.append(item);
     });
   }
+  // What you get in plain words first (the filter's words), then the cinema's own name for the room.
+  function seatCell(offer) {
+    const room = roomKind(offer.format);
+    const cell = document.createElement('td'); cell.dataset.label = 'Seats & screen'; cell.className = 'studio';
+    const kind = document.createElement('span'); kind.className = 'room-kind'; kind.dataset.kind = room.kind;
+    kind.textContent = `${room.kind === 'other' ? 'Other room' : SEAT_KINDS[room.kind]}${room.threeD ? ' · 3D' : ''}`;
+    const name = document.createElement('span'); name.className = 'room-name';
+    name.textContent = [room.name, room.note].filter(Boolean).join(' · ');
+    cell.append(kind, name);
+    return cell;
+  }
   function venueCell(group, note) {
     const c = group.cinema;
     const venue = document.createElement('th'); venue.scope = 'row'; venue.rowSpan = group.offers.length;
     const name = document.createElement('strong'); name.textContent = c.name;
     name.style.setProperty('--chain', colors[c.chain] || 'var(--muted)');
     const area = document.createElement('span'); area.className = 'venue-meta';
-    const formats = group.offers.length > 1 && group.lowest !== null ? ` · ${group.offers.length} formats from ${rupiah(group.lowest)}` : '';
+    const formats = group.offers.length > 1 && group.lowest !== null ? ` · ${group.offers.length} room types from ${rupiah(group.lowest)}` : '';
     area.textContent = `${c.area} · ${c.chain}${origin ? ' · ' + distanceText(c) : ''}${formats}`;
     const links = document.createElement('div'); links.className = 'venue-links';
     const onMap = document.createElement('button'); onMap.type = 'button'; onMap.textContent = 'Show on map';
@@ -366,7 +439,9 @@
     document.getElementById('comparison-results').hidden = !movie;
     movieSource.hidden = !movie;
     if (!movie) {
-      document.getElementById('comparison-summary').textContent = listing && movieSelect.disabled ? 'No movies match these filters. Try Any format or Any language.' : 'Compare ticket prices and showtimes at every cinema.';
+      document.getElementById('comparison-summary').textContent = listing && movieSelect.disabled ? 'No movies match these filters. Try Any in Seats & screen, or Any language.' : 'Compare ticket prices and showtimes at every cinema.';
+      const shown = new Set((listing?.movies || []).filter(m => languageFilterKeeps(m, movieLanguage.value)).map(m => m.id)); // as the movie list
+      renderSeatChips((listing?.screenings || []).filter(s => shown.has(s.movieId)), 'movieId');
       renderFilmOverview();
       return;
     }
@@ -375,6 +450,7 @@
     const all = movieOffers();
     const now = Date.now();
     const languageMatches = languageFilterKeeps(movie, movieLanguage.value);
+    renderSeatChips(languageMatches ? all : [], 'cinemaId');
     const offers = all.filter(s => languageMatches && matchesMovieType(s.format, movieExperience()))
       .map(s => ({...s, next:nextShowtime(listing.date, s.times, now), cinema: cinemas.find(c => c.id === s.cinemaId)})).filter(s => s.cinema);
     const priced = offers.filter(s => Number.isFinite(s.price));
@@ -384,10 +460,10 @@
     const dateText = new Intl.DateTimeFormat('en-GB', {day:'numeric', month:'short', year:'numeric', timeZone:'Asia/Makassar'}).format(new Date(`${listing.date}T12:00:00+08:00`));
     const early = compareDay === 'tomorrow';
     // Each option carries a short name that reads inside a sentence ("big seats", "XXI Premiere").
-    const formatLabel = movieExperience() ? selectedExperience().dataset.label : 'all formats';
+    const formatLabel = experienceName();
     // A word joiner keeps a price range on one line ("Rp30.000–Rp150.000" never breaks at the dash).
     const range = minimum === null ? '' : ` · ${rupiah(minimum)}${maximum !== minimum ? '–\u2060' + rupiah(maximum) : ''}`;
-    document.getElementById('comparison-summary').textContent = `${early ? dayLabel(listing.date, baliToday()) + ' · ' : ''}${dateText} · ${venueCount ? cinemaCount(venueCount) : 'no matching listings'}${range} · ${formatLabel}${priceSort.value === 'time' ? ' · soonest upcoming first' : ''}`;
+    document.getElementById('comparison-summary').textContent = `${early ? dayLabel(listing.date, baliToday()) + ' · ' : ''}${dateText} · ${venueCount ? cinemaCount(venueCount) : 'no matching listings'}${range}${movieExperience() ? ' · ' + formatLabel : ''}${priceSort.value === 'time' ? ' · soonest upcoming first' : ''}`;
     // Sort and the price note only make sense when there are results to sort and read.
     document.getElementById('comparison-sort').hidden = !offers.length;
     const day = scheduleDay();
@@ -410,9 +486,7 @@
         row.className = index ? 'venue-more' : 'venue-first';
         if (ended && today) row.classList.add('is-ended');
         if (!index) row.append(venueCell(group, note));
-        const format = document.createElement('td'); format.dataset.label = 'Format'; format.className = 'studio';
-        const formatTag = document.createElement('span'); formatTag.className = 'format-tag'; formatTag.textContent = offer.format;
-        format.append(formatTag);
+        const format = seatCell(offer);
         const price = document.createElement('td'); price.dataset.label = 'Ticket price'; price.className = 'ticket-price';
         const amount = document.createElement('strong'); amount.textContent = Number.isFinite(offer.price) ? rupiah(offer.price) : 'Not listed'; price.append(amount);
         if (offer.price !== null && offer.price === minimum) {
@@ -433,7 +507,7 @@
     const unlisted = cinemas.filter(c => !listedIds.has(c.id));
     document.getElementById('unlisted-venues').hidden = !unlisted.length;
     document.getElementById('unlisted-summary').textContent = `${cinemaCount(unlisted.length)} ${unlisted.length === 1 ? 'doesn’t' : 'don’t'} list ${filteringFormats ? `it in ${formatLabel}` : 'this movie'}`;
-    document.getElementById('unlisted-names').textContent = `${unlisted.map(c => c.name).join(' · ')}. ${filteringFormats ? `No listing in ${formatLabel} in the saved schedule; the movie may play in another format.` : early ? 'No early listing yet; more movies are usually added on the day.' : 'Not in the saved schedule, which doesn’t always mean it isn’t showing.'}`;
+    document.getElementById('unlisted-names').textContent = `${unlisted.map(c => c.name).join(' · ')}. ${filteringFormats ? `No listing in ${formatLabel} in the saved schedule; the movie may play in other rooms.` : early ? 'No early listing yet; more movies are usually added on the day.' : 'Not in the saved schedule, which doesn’t always mean it isn’t showing.'}`;
     const refreshed = new Intl.DateTimeFormat('en-GB', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit', hourCycle:'h23', timeZone:'Asia/Makassar'}).format(new Date(listing.refreshedAt));
     const checked = early ? `early listings from ${cinemaCount(new Set(listing.screenings.map(s => s.cinemaId)).size)}` : `${listing.sources.length} cinema schedules checked`;
     document.getElementById('comparison-updated').textContent = `Source: JadwalNonton · ${checked} · refreshed ${refreshed} WITA. A listed price can follow the first showtime, so the final price may differ.`;
@@ -446,10 +520,10 @@
     const known = movieLanguageCodes(movie).map(languageName).join(', ');
     document.getElementById('comparison-empty-text').textContent = resetFilter === 'language'
       ? (movieLanguage.value === 'unknown' ? `${movie.title} has a listed language: ${known}.` : `${movie.title} is not listed in ${movieLanguage.selectedOptions[0].textContent}.`)
-      : resetFilter === 'format' ? `No listings for ${movie.title} in ${selectedExperience().dataset.label}.` : 'No listings for this movie.';
+      : resetFilter === 'format' ? `No listings for ${movie.title} in ${experienceName()}.` : 'No listings for this movie.';
     comparisonReset.hidden = !resetFilter;
     comparisonReset.dataset.filter = resetFilter;
-    comparisonReset.textContent = resetFilter === 'language' ? 'Show any language' : 'Show all formats';
+    comparisonReset.textContent = resetFilter === 'language' ? 'Show any language' : 'Show any seats or screen';
   }
   // index.html starts the cinema and schedule downloads; each is used once, then requests are fresh.
   const earlyRequests = window.cinemaRequests || {};
@@ -475,7 +549,6 @@
       nextListing = null; // a newer snapshot may announce different early listings
       window.CinemaMovieAlerts?.update(data);
       renderMapLabel(); // an open cinema popup now lists this schedule's films
-      movieType.disabled = false;
       const ticket = ++dayTicket;
       const shown = await resolveDay(wantedDay);
       if (ticket === dayTicket) showDay(shown.day, shown.problem, preferred, preferredLanguage);
@@ -502,14 +575,54 @@
   }
   document.getElementById('view-map').addEventListener('click', () => switchView('map'));
   document.getElementById('view-movies').addEventListener('click', () => switchView('movies'));
-  movieType.addEventListener('change', () => {updateMovieChoices(); renderComparison(); updateMovieUrl();});
   movieLanguage.addEventListener('change', () => {updateMovieChoices(); renderComparison(); updateMovieUrl();});
   movieSelect.addEventListener('change', () => {updateMovieChoices(); renderComparison(); updateMovieUrl();});
   priceSort.addEventListener('change', () => {
     wantsNearest = priceSort.value === 'distance' && !origin;
     if (wantsNearest) priceSort.value = lastSort;
     renderComparison(); updateMovieUrl();
+    keepResultsInView();
   });
+  function chooseExperience(value) {
+    setMovieExperience(value);
+    updateMovieChoices(); renderComparison(); updateMovieUrl();
+  }
+  // After a chip or Sort change the page never jumps to the top. If the first result is no longer on screen,
+  // the toolbar (chips and Sort) moves to the top, under the phone's sticky bar, with the first rows below it.
+  const comparisonTools = document.querySelector('.comparison-tools');
+  function keepResultsInView() {
+    const first = comparisonTable.hidden ? null : comparisonRows.firstElementChild || (filmOverview.hidden ? null : filmOverview.firstElementChild);
+    if (!first) return;
+    const toolsTop = comparisonTools.getBoundingClientRect().top, firstTop = first.getBoundingClientRect().top;
+    if (toolsTop >= 0 && firstTop + RESULT_PEEK <= window.innerHeight) return;
+    comparisonTools.scrollIntoView({block:'start', behavior:reduceMotion ? 'instant' : 'smooth'});
+  }
+  const RESULT_PEEK = 96; // enough of the first result to read its cinema and price
+  // "What do these mean?" beside the chips: Settings opens on the room guide, unfolded and focused.
+  function openRoomGuide(source) {
+    const menu = document.getElementById('settings-menu'), guide = document.getElementById('room-guide');
+    if (!menu.matches(':popover-open')) menu.showPopover({source});
+    guide.open = true;
+    guide.querySelector('summary').focus({preventScroll:true});
+    guide.scrollIntoView({block:'start', behavior:reduceMotion ? 'instant' : 'smooth'});
+  }
+  document.getElementById('room-guide-open').addEventListener('click', event => openRoomGuide(event.currentTarget));
+  seatChips.addEventListener('click', event => {
+    const chip = event.target.closest('.seat-chip');
+    if (!chip) return;
+    let value = chip.dataset.value;
+    if (value === movieExperience()) {
+      if (chip.dataset.tier !== 'room') return; // the chosen kind stays chosen; Any is the way back
+      value = SEAT_ROOMS[value]; // pressing the chosen chain's room again shows all big seats
+    }
+    chooseExperience(value);
+    keepResultsInView();
+  });
+  sortHeads.forEach(head => head.addEventListener('click', () => {
+    if (priceSort.value === head.dataset.sort) return;
+    priceSort.value = head.dataset.sort;
+    priceSort.dispatchEvent(new Event('change'));
+  }));
   comparisonReset.addEventListener('click', () => {
     if (comparisonReset.dataset.filter === 'language') movieLanguage.value = '';
     else setMovieExperience('');
@@ -592,10 +705,10 @@
       if (day !== 'future' && !film.next) button.classList.add('is-past');
       const title = document.createElement('strong'); title.textContent = film.title;
       const meta = document.createElement('span');
-      // One line per film: the source's format names run long, so several show as a count (all in the tooltip).
-      const formats = film.formats.length > 1 ? `${film.formats.length} formats` : film.formats[0];
+      // One line per film, in the filter's words: one room by its kind, several as a count (all in the tooltip).
+      const formats = film.formats.length > 1 ? `${film.formats.length} room types` : film.formats.length ? SEAT_KINDS[roomKind(film.formats[0]).kind] : '';
       meta.textContent = [film.next ? `Next ${film.next.time}` : isToday ? 'Started' : '', film.lowestPrice !== null ? `from ${rupiah(film.lowestPrice)}` : '', formats].filter(Boolean).join(' · ');
-      button.title = `Compare this movie across cinemas · ${film.formats.join(', ')}`;
+      button.title = `Compare this movie across cinemas · ${film.formats.map(format => roomKind(format).name).join(', ')}`;
       button.append(title, meta);
       button.addEventListener('click', () => window.dispatchEvent(new CustomEvent('cinema:choose-movie', {detail:film.movieId})));
       item.append(button); list.append(item);

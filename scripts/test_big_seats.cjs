@@ -5,21 +5,22 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const {matchesMovieType, summarizeMovies} = require('../showtime-utils.js');
+const {matchesMovieType, summarizeMovies, SEAT_KINDS, SEAT_ROOMS} = require('../showtime-utils.js');
 
 const root = path.join(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const app = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
-const select = html.slice(html.indexOf('<select id="movie-type"'), html.indexOf('</select>', html.indexOf('<select id="movie-type"')));
-const options = [...select.matchAll(/<option value="([^"]*)"(?: data-label="([^"]*)")?>([^<]*)<\/option>/g)]
-  .map(([, value, label, text]) => ({value, label, text}));
-const option = value => options.find(item => item.value === value);
+// The one list of names that read inside a sentence ("No listings in big seats"), in app.js.
+const names = new Function(`return ${app.match(/const EXPERIENCES = (\{[\s\S]*?\});/)[1]}`)();
+// Every Seats & screen chip: Any, the kinds, and (once Big seats is picked) each chain's big-seat room.
+const bigSeatRooms = Object.keys(SEAT_ROOMS).filter(room => SEAT_ROOMS[room] === 'big-seats');
+const choices = ['', ...Object.keys(SEAT_KINDS), ...bigSeatRooms];
 
 // Real format names from the saved schedules (Dec 2026), one per room type.
 const BIG_SEATS = ['Premiere 2D', 'VIP 2D', 'Executive'];
 const NOT_BIG_SEATS = ['IMAX 2D', 'Reguler 2D', 'Regular 2D', 'Regular 3D', 'Regular - (Magnify8) 2D', 'Regular 2D,3D,Atmos', 'Deluxe'];
 
-test('"Big seats" matches the recliner and sofa rooms of every chain, and nothing else', () => {
+test('"Big seats" matches the recliner and armchair rooms of every chain, and nothing else', () => {
   for (const format of BIG_SEATS) assert.equal(matchesMovieType(format, 'big-seats'), true, format);
   for (const format of NOT_BIG_SEATS) assert.equal(matchesMovieType(format, 'big-seats'), false, format);
 });
@@ -37,26 +38,23 @@ test('"Regular seats" matches the standard room of every chain, in either spelli
 });
 
 test('the filter leads with the goal and names each chain beside its room', () => {
-  assert.match(html, /<label for="movie-type">Seats &amp; screen<\/label>/);
-  assert.equal(select.indexOf('value="big-seats"') < select.indexOf('value="premiere"'), true, 'Big seats comes before the brand names');
-  assert.match(option('big-seats').text, /^Big seats/);
-  assert.match(option('big-seats').text, /recliners/);
-  assert.match(option('imax').text, /^Big screen/, 'IMAX is a screen, not a seat');
-  assert.match(option('premiere').text, /XXI/);
-  assert.match(option('vip').text, /Cinépolis/);
-  assert.match(option('executive').text, /Cineplex/);
-  assert.equal(option('premium'), undefined, 'the old "Premiere, VIP or IMAX" mix is gone: it put IMAX\'s normal seats in and left Executive\'s sofas out');
+  assert.match(html, /<span id="seat-chips-label" class="seat-chips-label">Seats &amp; screen<\/span>/);
+  assert.deepEqual(Object.keys(SEAT_KINDS).slice(0, 3), ['big-seats', 'imax', 'regular'], 'Big seats comes first; chain rooms only after it is picked');
+  assert.equal(SEAT_KINDS.imax, 'Big screen', 'IMAX is a screen, not a seat');
+  assert.deepEqual(bigSeatRooms, ['premiere', 'vip', 'executive']);
+  assert.deepEqual(bigSeatRooms.map(room => names[room]), ['XXI Premiere', 'Cinépolis VIP', 'Denpasar Cineplex Executive']);
+  assert.equal(names.premium, undefined, 'the old "Premiere, VIP or IMAX" mix is gone: it put IMAX\'s normal seats in and left Executive\'s armchairs out');
 });
 
-test('every option reads well inside a sentence (summary, empty state)', () => {
-  for (const item of options.filter(o => o.value)) assert.ok(item.label, `${item.value} needs data-label`);
-  assert.equal(option('big-seats').label, 'big seats');
-  assert.match(app, /selectedExperience\(\)\.dataset\.label/);
+test('every choice reads well inside a sentence (summary, empty state)', () => {
+  for (const value of choices) assert.ok(names[value], `${value || 'Any'} needs a name in EXPERIENCES`);
+  assert.equal(names['big-seats'], 'big seats');
+  assert.match(app, /const formatLabel = experienceName\(\);/);
 });
 
 test('old links to the "premium" mix open Big seats', () => {
   assert.match(app, /if \(value === 'premium'\) value = 'big-seats';/);
-  assert.match(app, /\['premium','big-seats',/);
+  assert.match(app, /if \(requestedExperience\) setMovieExperience\(requestedExperience\);/);
 });
 
 test('with no movie picked, Big seats lists only the movies that play in big seats', () => {
