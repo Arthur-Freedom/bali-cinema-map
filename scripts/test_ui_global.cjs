@@ -38,7 +38,10 @@ test('the home-screen icon declares any and maskable separately, on the phone pa
   const manifest = JSON.parse(read('manifest.webmanifest'));
   for (const icon of manifest.icons) assert.notEqual(icon.purpose, 'any maskable', `${icon.src}: one purpose per entry`);
   for (const purpose of ['any', 'maskable']) assert.ok(manifest.icons.some(icon => icon.purpose === purpose), purpose);
-  assert.equal(manifest.background_color.toLowerCase(), '#ffffff');
+  // The launch screen is the page's own paper colour (Island, 18 Dec 2026), so opening the app never flashes white.
+  const paper = read('style.css').match(/--paper:\s*(#[0-9a-f]{6})/i)[1];
+  assert.match(read('style.css'), /html \{\s*background: var\(--paper\);/, 'the page itself is paper');
+  assert.equal(manifest.background_color.toLowerCase(), paper.toLowerCase());
 });
 
 test('every link that leaves the site opens a new tab safely and says so with ↗', () => {

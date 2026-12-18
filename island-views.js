@@ -68,7 +68,9 @@
     }}, text);
   }
   // A link that leaves the site: https only, so a damaged listing can never put a script: or data: address in the page.
-  const external = (text, href, props = {}) => (/^https:\/\//.test(href || '') ? h('a', {...props, href, target:'_blank', rel:'noopener'}, text) : h('span', {}, text));
+  // The ↗ is glued to the last word with a no-break space, so it never wraps onto a line of its own.
+  const glueArrow = text => text.replace(/ ↗$/, '\u00a0↗');
+  const external = (text, href, props = {}) => (/^https:\/\//.test(href || '') ? h('a', {...props, href, target:'_blank', rel:'noopener'}, glueArrow(text)) : h('span', {}, glueArrow(text)));
   function placeUrl(cinema) {
     // The cinema's own place page in Google Maps, never a route (owner, 18 Dec 2026). The ID pins the exact venue.
     return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(cinema.name)}${cinema.googlePlaceId ? `&query_place_id=${encodeURIComponent(cinema.googlePlaceId)}` : ''}`;
@@ -385,7 +387,7 @@
           accuracy ? h('p', {class:'address'}, accuracy) : null)),
       h('div', {class:'actions-row'},
         h('a', {class:'btn primary', href:placeUrl(cinema), target:'_blank', rel:'noopener'}, svg('0 0 16 16', ICON.pin), 'Google Maps'),
-        h('a', {class:'btn', href:cinema.scheduleUrl, target:'_blank', rel:'noopener'}, 'Check listing ↗')),
+        h('a', {class:'btn', href:cinema.scheduleUrl, target:'_blank', rel:'noopener'}, glueArrow('Check listing ↗'))),
     ];
     if (!m.listing) return [...view, notice('Movie listings could not load. Check listing ↗ has this cinema’s movies and prices.')];
     const here = offersFor(ctx, m, {cinema:cinema.id});

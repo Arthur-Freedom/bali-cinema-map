@@ -231,3 +231,53 @@ test('a damaged listing can never put a script address in a link: outside links 
   assert.deepEqual(K.findAll(view, node => node.tag === 'a' && !/^(?:https:\/\/|\?|https:\/\/arthur-freedom)/.test(node.props.href || '')).map(node => node.props.href), []);
   assert.match(K.squash(K.byClass(view, 'lang-line')[0]), /JadwalNonton listing ↗$/, 'the words stay, as plain text');
 });
+
+// ---------- polish after the first live look (18 Dec 2026) ----------
+test('an outside link keeps its ↗ on the same line as its last word', () => {
+  // Seen live at 1440 px: "JadwalNonton listing" ended one line and its ↗ sat alone on the next.
+  // The movie page links its language source and JadwalNonton; the cinema page links Check listing.
+  for (const [query, count] of [[`?movie=${DUNE}`, 2], ['?cinema=icon-bali-xxi', 1]]) {
+    const links = K.findAll(K.page(query).view(), node => node.tag === 'a' && K.text(node).endsWith('↗'));
+    assert.ok(links.length >= count, `${query} shows its outside links`);
+    for (const link of links) assert.match(K.text(link), /\S\u00a0↗$/, `"${K.text(link)}" joins its ↗ with a no-break space`);
+  }
+});
+
+// The few PNG bits these icons use: 8-bit RGB, RGBA or palette, every row filter.
+function decodePng(file) {
+  const zlib = require('node:zlib');
+  const buf = fs.readFileSync(file), idat = [];
+  let pos = 8, width = 0, height = 0, colorType = -1, palette = null;
+  while (pos < buf.length) {
+    const len = buf.readUInt32BE(pos), type = buf.toString('ascii', pos + 4, pos + 8), data = buf.subarray(pos + 8, pos + 8 + len);
+    if (type === 'IHDR') { width = data.readUInt32BE(0); height = data.readUInt32BE(4); assert.equal(data[8], 8, 'an 8-bit PNG'); colorType = data[9]; }
+    if (type === 'PLTE') palette = data;
+    if (type === 'IDAT') idat.push(data);
+    pos += 12 + len;
+  }
+  const bpp = {2:3, 3:1, 6:4}[colorType];
+  assert.ok(bpp, `PNG colour type ${colorType} is RGB, palette or RGBA`);
+  const stride = width * bpp, raw = zlib.inflateSync(Buffer.concat(idat)), out = Buffer.alloc(height * stride);
+  for (let y = 0; y < height; y++) {
+    const filter = raw[y * (stride + 1)];
+    for (let x = 0; x < stride; x++) {
+      const a = x >= bpp ? out[y * stride + x - bpp] : 0, b = y ? out[(y - 1) * stride + x] : 0, c = x >= bpp && y ? out[(y - 1) * stride + x - bpp] : 0;
+      const p = a + b - c, pa = Math.abs(p - a), pb = Math.abs(p - b), pc = Math.abs(p - c);
+      out[y * stride + x] = (raw[y * (stride + 1) + 1 + x] + [0, a, b, (a + b) >> 1, pa <= pb && pa <= pc ? a : pb <= pc ? b : c][filter]) & 255;
+    }
+  }
+  const pixel = (x, y) => colorType === 3 ? [...palette.subarray(out[y * stride + x] * 3, out[y * stride + x] * 3 + 3)] : [...out.subarray(y * stride + x * bpp, y * stride + x * bpp + 3)];
+  return {width, height, pixel};
+}
+const near = (rgb, hex) => rgb.every((v, i) => Math.abs(v - parseInt(hex.slice(1 + 2 * i, 3 + 2 * i), 16)) <= 8);
+
+test('the home-screen and share icons wear the Island colours, not the old green', () => {
+  for (const size of [192, 512]) {
+    const icon = decodePng(path.join(__dirname, '..', 'icons', `icon-${size}.png`));
+    assert.deepEqual([icon.width, icon.height], [size, size]);
+    // Full bleed for "maskable": sea-teal to the corners, the amber disc inside the safe zone.
+    assert.ok(near(icon.pixel(0, 0), '#0f3a45'), `icon-${size} corner is sea-teal, got rgb(${icon.pixel(0, 0)})`);
+    assert.ok(near(icon.pixel(size / 2, Math.round(size * 9 / 32)), '#ffb547'), `icon-${size} disc is projector amber, got rgb(${icon.pixel(size / 2, Math.round(size * 9 / 32))})`);
+  }
+  assert.doesNotMatch(K.read('index.html'), /og:image:alt" content="[^"]*green/i, 'the share image text no longer says green');
+});
