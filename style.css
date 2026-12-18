@@ -908,11 +908,13 @@ h2 {
   color: var(--muted);
 }
 /* Compare: the results toolbar under the heading (and the trailer): Seats & screen chips, then Sort. */
+/* min-width: 0 keeps the Sort select's natural width from widening the heading grid on 320px phones. */
 .comparison-tools {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-3) var(--space-6);
+  min-width: 0;
   margin: var(--space-4) 0 0;
 }
 .comparison-heading.has-trailer .comparison-tools {

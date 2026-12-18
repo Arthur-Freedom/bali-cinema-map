@@ -262,3 +262,11 @@ test('row labels and showtimes do not look like buttons: no borders; the next sh
   assert.doesNotMatch(rule('.showtimes span'), /border:|background:/);
   assert.match(rule('.showtimes .next-showtime'), /background: var\(--brand-soft\);/);
 });
+
+test('the toolbar never widens a 320px phone: the Sort select\'s natural width cannot stretch the heading grid', () => {
+  // A grid item's automatic minimum is its min-content width; the Sort select's is 310px, which pushed the
+  // whole heading 50px past a 320px screen until the toolbar was allowed to shrink.
+  const at = css.indexOf('\n.comparison-tools {');
+  assert.ok(at >= 0);
+  assert.match(css.slice(at, css.indexOf('}', at)), /min-width: 0;/);
+});
