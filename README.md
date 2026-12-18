@@ -86,6 +86,7 @@ Phones on mobile data are the main audience, so the page shows the cinema list a
 - A Compare link (`?movie=…`) does not build the hidden map; it starts the first time the map is shown.
 - Stylesheets and the heading font come from this site, so first paint does not wait for another host. The font is deliberately not preloaded: on a slow phone a font preload held first paint back by about 0.4 s.
 - The trailer is a poster image until pressed (see Use).
+- The publishing workflow minifies the site's own scripts and stylesheet in the package only (`scripts/minify_site.cjs`, pinned esbuild); the files in this repository stay readable. `scripts/test_minify.cjs` runs that step on a copy, checks the minified schedule helpers give the same answers on the real schedule, and keeps those seven files under 36 kB compressed (about 32 kB on 18 December 2026, against 45 kB unminified).
 
 `scripts/test_page_loading.cjs` runs in the publishing workflow. It fails if any of these regress, if the vendored MapLibre stylesheet's version differs from the script's, or if a file the page requests is missing from the Pages package.
 
