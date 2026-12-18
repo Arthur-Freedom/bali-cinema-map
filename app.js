@@ -157,7 +157,7 @@
     movieLanguageInfo.append(document.createTextNode('Language: '));
     try {
       const url = new URL(movie.languageInfo?.sourceUrl);
-      if (codes.length && url.protocol === 'https:' && ['lsf.go.id','jadwalnonton.com','www.jadwalnonton.com','cmc-pictures.com'].includes(url.hostname)) {
+      if (codes.length && url.protocol === 'https:' && ['lsf.go.id','jadwalnonton.com','www.jadwalnonton.com','cmc-pictures.com','www.cgv.id','www.wikidata.org','en.wikipedia.org','id.wikipedia.org'].includes(url.hostname)) {
         const source = document.createElement('a'); source.href = url.href;
         source.textContent = `${label} ↗`; source.target = '_blank'; source.rel = 'noopener';
         source.title = `Language reported by ${movie.languageInfo.sourceName}`;

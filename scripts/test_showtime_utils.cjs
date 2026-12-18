@@ -10,6 +10,17 @@ test('supported languages have readable names even when browser locale data omit
     assert.notEqual(languageName(code),code);
 });
 
+test('every language the lookup can report has a name on the page (Fjord is Norwegian)', () => {
+  const fs = require('fs'), path = require('path');
+  const lookup = fs.readFileSync(path.join(__dirname, 'movie_languages.py'), 'utf8');
+  const block = lookup.slice(lookup.indexOf('LANGUAGES = {'), lookup.indexOf('ALIASES = '));
+  const codes = [...block.matchAll(/'([a-z]{2,3})': \(/g)].map(match => match[1]);
+  assert.ok(codes.length >= 40, `read ${codes.length} codes from movie_languages.py`);
+  for (const code of codes) assert.notEqual(languageName(code), code, `${code} has no name`);
+  assert.equal(languageName('no'), 'Norwegian');
+  assert.equal(languageName('he'), 'Hebrew');
+});
+
 test('finds the soonest remaining session, skipping already started screenings', () => {
   const now = Date.parse('2026-10-05T16:45:30+08:00');
   assert.deepEqual(nextShowtime('2026-10-05', ['19:00', '12:30', '16:45', '17:05'], now),

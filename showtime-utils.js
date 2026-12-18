@@ -2,7 +2,10 @@
 (() => {
   const languageLabels = {en:'English',id:'Indonesian',ko:'Korean',ja:'Japanese',zh:'Chinese',cmn:'Mandarin',
     yue:'Cantonese',th:'Thai',ms:'Malay',hi:'Hindi',ta:'Tamil',te:'Telugu',ml:'Malayalam',kn:'Kannada',
-    fr:'French',es:'Spanish',de:'German',it:'Italian',ar:'Arabic',jv:'Javanese',su:'Sundanese',ban:'Balinese'};
+    fr:'French',es:'Spanish',de:'German',it:'Italian',ar:'Arabic',jv:'Javanese',su:'Sundanese',ban:'Balinese',
+    no:'Norwegian',ro:'Romanian',he:'Hebrew',pt:'Portuguese',ru:'Russian',tr:'Turkish',vi:'Vietnamese',tl:'Tagalog',
+    fa:'Persian',nl:'Dutch',sv:'Swedish',da:'Danish',pl:'Polish',uk:'Ukrainian',el:'Greek',bn:'Bengali',pa:'Punjabi',
+    mr:'Marathi',ur:'Urdu'};
   function languageName(code) { return languageLabels[code] || code; }
   function nextShowtime(date, times, now = Date.now()) {
     let next = null;
