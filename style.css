@@ -61,6 +61,7 @@
   --text-2xl: 23px; /* page and section titles */
   --text-3xl: 26px;
   --text-display: clamp(24px, 2.8vw, 34px);
+  --weight-regular: 400;
   --weight-semibold: 650;
   --weight-bold: 700;
   --radius-sm: 6px; /* tags, chips, showtime pills */
@@ -908,6 +909,7 @@ h2 {
 }
 .showtimes .past-showtime {
   color: var(--muted);
+  text-decoration: line-through;
 }
 /* Compare: the results toolbar under the heading (and the trailer): Seats & screen chips, then Sort. */
 /* min-width: 0 keeps the Sort select's natural width from widening the heading grid on 320px phones. */
@@ -1136,9 +1138,33 @@ h2 {
 .sort-hint button:hover {
   background: var(--brand-soft);
 }
-.sort-hint > span:first-child,
+.sort-hint > p,
 #sort-hint-status {
   flex-basis: 100%;
+  margin: 0;
+}
+/* Wide screens: the sentence and its two buttons share one line; the area centres follow. */
+@media (min-width: 861px) {
+  .sort-hint > p {
+    flex-basis: auto;
+  }
+}
+/* Area centres: a second, quieter row of the same buttons, in one wrapping line on wide screens. */
+.sort-areas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  flex-basis: 100%;
+}
+#sort-areas-label {
+  margin-right: var(--space-1);
+  color: var(--muted);
+}
+.sort-hint .sort-areas button {
+  padding: 0 var(--space-2);
+  color: var(--ink);
+  font-weight: var(--weight-regular);
 }
 #sort-hint-status {
   color: var(--muted);
@@ -2029,7 +2055,7 @@ h2 {
 .settings-menu p a,
 .settings-menu dt a,
 .settings-menu dd a,
-.settings-menu > span a,
+.settings-footer a,
 .settings-menu > details > a {
   padding-block: 14px;
 }
@@ -2123,12 +2149,17 @@ h2 {
   line-height: 1.5;
   margin: var(--space-1) 0 var(--space-3);
 }
-.settings-menu > span {
-  display: block;
+.settings-footer {
   padding-top: var(--space-3);
   border-top: 1px solid var(--line);
   font-size: var(--text-xs);
   color: var(--muted);
+}
+.settings-footer p {
+  margin: 0;
+}
+.settings-footer .owner-entry {
+  margin-left: var(--space-4);
 }
 #movie-language {
   margin-bottom: var(--space-5);

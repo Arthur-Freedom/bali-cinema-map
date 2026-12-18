@@ -36,8 +36,6 @@
   const seatRoomLabel = document.getElementById('seat-room-label');
   const sortHeads = [...document.querySelectorAll('.sort-head')];
   const comparisonReset = document.getElementById('comparison-reset');
-  // "Nearest to me" picked before a starting point exists: applied as soon as one is set.
-  let wantsNearest = false, lastSort = 'price';
   const movieDataStatus = document.getElementById('movie-data-status');
   const comparisonRows = document.getElementById('comparison-rows');
   const movieSource = document.getElementById('movie-source');
@@ -54,6 +52,8 @@
   let cinemas = [], selected = null, map = null, ready = false;
   let mapLibraryDone = false, mapStarted = false;
   let origin = null, originMarker = null, choosing = false;
+  // The area whose centre is the starting point, when one of the Nearest hint's area buttons set it.
+  let originArea = '';
   // Set when Compare's Nearest hint sends someone to the map: placing the point, Cancel or Escape takes them back.
   let returnToCompare = false;
   let hovered = null, focused = null, labelPopup = null;
@@ -62,6 +62,7 @@
   try {
     const saved = JSON.parse(localStorage.getItem('bali-cinema-starting-point'));
     if (Array.isArray(saved) && saved.length === 2 && saved.every(Number.isFinite) && Math.abs(saved[0]) <= 180 && Math.abs(saved[1]) <= 90) origin = saved;
+    if (origin) originArea = (localStorage.getItem('bali-cinema-starting-area') || '').slice(0, 40);
   } catch {}
   const pins = new Map();
   const rows = new Map();
@@ -71,16 +72,20 @@
   const requestedExperience = new URL(window.location.href).searchParams.get('experience');
   const requestedSort = new URL(window.location.href).searchParams.get('sort');
   const languageParam = new URL(window.location.href).searchParams.get('language');
-  const requestedLanguage = /^(?:[a-z]{2,3}|unknown)$/.test(languageParam || '') ? languageParam : '';
+  const LANGUAGE_PARAM = /^(?:[a-z]{2,3}|unknown)$/, SORTS = ['price', 'time', 'distance', 'name'];
+  const requestedLanguage = LANGUAGE_PARAM.test(languageParam || '') ? languageParam : '';
   let requestedDay = new URL(window.location.href).searchParams.get('day') === 'tomorrow' ? 'tomorrow' : '';
   const {nextShowtime, roomKind, SEAT_KINDS, SEAT_ROOMS, countSeatKinds, matchesMovieType, movieLanguageCodes, matchesMovieLanguage, languageFilterKeeps, cinemaFilms, dayLabel, nextDayInfo, isNextListing, scheduleNotice} = window.CinemaShowtimes;
   // A movie whose spoken language no source reports yet: said the same way in the filter, the results and the overview.
   const NO_LANGUAGE = 'Language not listed';
+  const NO_POINT = 'Set a starting point to sort cinemas by distance.';
   if (requestedExperience) setMovieExperience(requestedExperience);
-  if (['price','time','distance','name'].includes(requestedSort)) priceSort.value = requestedSort;
+  if (SORTS.includes(requestedSort)) priceSort.value = requestedSort;
   if ([...movieLanguage.options].some(option=>option.value===requestedLanguage)) movieLanguage.value = requestedLanguage;
 
-  function setView(value) {
+  // `push` adds a history entry, so Back returns here: the view switch, a picked movie, Show on map.
+  // Filters, sort and chips only replace the address.
+  function setView(value, push = false) {
     comparing = value === 'movies';
     updateTrailer(listing?.movies.find(movie => movie.id === movieSelect.value));
     if (comparing) { returnToCompare = false; setChoosing(false); window.clearTimeout(labelExitTimer); hovered = null; focused = null; if (labelPopup) labelPopup.remove(); }
@@ -90,11 +95,11 @@
     document.getElementById('movie-finder').hidden = !comparing;
     document.getElementById('comparison').hidden = !comparing;
     document.getElementById('map-view').hidden = comparing;
-    updateMovieUrl();
+    updateMovieUrl(push);
     requestMap();
     if (!comparing && map) requestAnimationFrame(() => { map.resize(); renderMapLabel(); });
   }
-  function updateMovieUrl() {
+  function updateMovieUrl(push = false) {
     const url = new URL(window.location.href);
     if (comparing && movieSelect.value) url.searchParams.set('movie', movieSelect.value);
     else url.searchParams.delete('movie');
@@ -106,7 +111,28 @@
     else url.searchParams.delete('language');
     if (comparing && compareDay === 'tomorrow') url.searchParams.set('day', 'tomorrow');
     else url.searchParams.delete('day');
-    window.history.replaceState(null, '', url);
+    // The entry remembers its view: Compare with nothing picked has the same address as the map.
+    const state = {view: comparing ? 'movies' : 'map'};
+    const same = url.href === window.location.href && window.history.state?.view === state.view;
+    if (push && !same) window.history.pushState(state, '', url);
+    else window.history.replaceState(state, '', url);
+  }
+  // Back and Forward: the entry's address and view say what to show. Nothing is pushed while restoring.
+  async function restoreFromHistory(state) {
+    const params = new URL(window.location.href).searchParams;
+    const linked = ['movie', 'experience', 'sort', 'language', 'day'].some(name => params.has(name));
+    const view = state?.view === 'map' || state?.view === 'movies' ? state.view : linked ? 'movies' : 'map';
+    const sort = params.get('sort'), language = params.get('language') || '';
+    setMovieExperience(params.get('experience') || '');
+    priceSort.value = SORTS.includes(sort) ? sort : 'price';
+    if (showtimes) {
+      const ticket = ++dayTicket;
+      const shown = await resolveDay(params.get('day') === 'tomorrow' ? 'tomorrow' : 'today');
+      if (ticket !== dayTicket) return;
+      showDay(shown.day, shown.problem, params.get('movie') || '', LANGUAGE_PARAM.test(language) ? language : '');
+      renderComparison();
+    }
+    setView(view);
   }
   function movieOffers() {
     return (listing?.screenings || []).filter(s => s.movieId === movieSelect.value);
@@ -197,14 +223,16 @@
     }, {once:true});
     trailerPlayer.append(start);
   }
+  // Nearest to me stays chosen, and in the address, while there is no starting point: the results are
+  // ordered soonest first until one is set, and one line under Sort offers the ways to set it.
+  function effectiveSort() {
+    return priceSort.value === 'distance' && !origin ? 'time' : priceSort.value;
+  }
   function renderSortChoice() {
-    if (origin && wantsNearest) { priceSort.value = 'distance'; wantsNearest = false; if (comparing) updateMovieUrl(); }
-    if (!origin && priceSort.value === 'distance') { priceSort.value = 'price'; wantsNearest = true; }
-    lastSort = priceSort.value;
-    priceSort.querySelector('option[value="distance"]').textContent = origin ? 'Nearest to me' : 'Nearest to me (set a starting point)';
-    document.getElementById('sort-hint').hidden = !wantsNearest;
-    if (!wantsNearest) document.getElementById('sort-hint-status').textContent = '';
-    document.getElementById('time-sort-note').hidden = priceSort.value !== 'time';
+    const waiting = priceSort.value === 'distance' && !origin;
+    document.getElementById('sort-hint').hidden = !waiting;
+    if (!waiting) document.getElementById('sort-hint-status').textContent = '';
+    document.getElementById('time-sort-note').hidden = effectiveSort() !== 'time';
     renderSortHeads();
   }
   const SORT_NAMES = {name:'cinema name, A to Z', price:'lowest price first', time:'soonest showtime first'};
@@ -390,7 +418,7 @@
         next ? `${early ? 'first' : 'next'} ${next.time}` : today && !finished ? 'no more sessions today' : ''].filter(Boolean).join(' · ');
       pick.append(name, meta);
       pick.addEventListener('click', () => {
-        movieSelect.value = movie.id; renderComparison(); updateMovieUrl(); focusComparisonTitle();
+        movieSelect.value = movie.id; renderComparison(); updateMovieUrl(true); focusComparisonTitle();
       });
       const item = document.createElement('li'); item.append(pick); filmOverview.append(item);
     });
@@ -418,7 +446,7 @@
     const onMap = document.createElement('button'); onMap.type = 'button'; onMap.textContent = 'Show on map';
     onMap.setAttribute('aria-label', `Show ${c.name} on map`);
     onMap.addEventListener('click', () => {
-      search.value = ''; renderSearch(); setView('map'); showCinema(c);
+      search.value = ''; renderSearch(); setView('map', true); showCinema(c);
       pins.get(c.id)?.element.focus({preventScroll:true});
     });
     const source = document.createElement('a'); source.textContent = 'Check listing ↗'; source.href = c.scheduleUrl; source.target = '_blank'; source.rel = 'noopener';
@@ -463,12 +491,12 @@
     const formatLabel = experienceName();
     // A word joiner keeps a price range on one line ("Rp30.000–Rp150.000" never breaks at the dash).
     const range = minimum === null ? '' : ` · ${rupiah(minimum)}${maximum !== minimum ? '–\u2060' + rupiah(maximum) : ''}`;
-    document.getElementById('comparison-summary').textContent = `${early ? dayLabel(listing.date, baliToday()) + ' · ' : ''}${dateText} · ${venueCount ? cinemaCount(venueCount) : 'no matching listings'}${range}${movieExperience() ? ' · ' + formatLabel : ''}${priceSort.value === 'time' ? ' · soonest upcoming first' : ''}`;
+    document.getElementById('comparison-summary').textContent = `${early ? dayLabel(listing.date, baliToday()) + ' · ' : ''}${dateText} · ${venueCount ? cinemaCount(venueCount) : 'no matching listings'}${range}${movieExperience() ? ' · ' + formatLabel : ''}${priceSort.value === 'distance' && origin ? ` · nearest first, ${originLabel()}` : effectiveSort() === 'time' ? ' · soonest upcoming first' : ''}`;
     // Sort and the price note only make sense when there are results to sort and read.
     document.getElementById('comparison-sort').hidden = !offers.length;
     const day = scheduleDay();
     const today = day === 'today';
-    const groups = groupOffersByCinema(offers, priceSort.value, distance);
+    const groups = groupOffersByCinema(offers, effectiveSort(), distance);
     const allPast = day !== 'future' && groups.length > 0 && groups.every(group => group.next === null);
     const showRows = !allPast || pastShownFor === movie.id;
     comparisonTable.hidden = !showRows;
@@ -480,7 +508,7 @@
     comparisonRows.replaceChildren();
     groups.forEach(group => {
       const ended = group.next === null && !allPast;
-      const note = ended ? (today ? 'No more sessions today' : priceSort.value === 'time' ? 'No upcoming sessions in this schedule' : '') : '';
+      const note = ended ? (today ? 'No more sessions today' : effectiveSort() === 'time' ? 'No upcoming sessions in this schedule' : '') : '';
       group.offers.forEach((offer, index) => {
         const row = document.createElement('tr');
         row.className = index ? 'venue-more' : 'venue-first';
@@ -532,6 +560,12 @@
     earlyRequests[name] = null;
     return request || fallback();
   }
+  // Settings' footer: when the listings were last refreshed, next to when the locations were checked.
+  const listingsRefreshed = document.getElementById('listings-refreshed');
+  function listingsRefreshedText(refreshedAt) {
+    const time = new Intl.DateTimeFormat('en-GB', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit', hourCycle:'h23', timeZone:'Asia/Makassar'}).format(new Date(refreshedAt));
+    return `Listings refreshed ${`${time} WITA`.replaceAll(' ', '\u00a0')}`; // the time never breaks across lines
+  }
   async function loadMovies({since} = {}) {
     try {
       const response = await (since ? fetch(`./showtimes.json?refresh=${Date.now()}`, {cache:'no-store'})
@@ -546,6 +580,7 @@
       const wantedDay = compareDay === 'tomorrow' || requestedDay ? 'tomorrow' : 'today';
       requestedDay = '';
       showtimes = data;
+      if (Number.isFinite(Date.parse(data.refreshedAt))) { listingsRefreshed.textContent = ` · ${listingsRefreshedText(data.refreshedAt)}`; listingsRefreshed.hidden = false; }
       nextListing = null; // a newer snapshot may announce different early listings
       window.CinemaMovieAlerts?.update(data);
       renderMapLabel(); // an open cinema popup now lists this schedule's films
@@ -567,19 +602,18 @@
     if(!showtimes?.movies.some(movie=>movie.id===event.detail)) return;
     // The popup lists today's films, so Compare returns to today for them.
     ++dayTicket; setMovieExperience(''); showDay('today', '', event.detail, '');
-    renderComparison(); setView('movies'); focusComparisonTitle();
+    renderComparison(); setView('movies', true); focusComparisonTitle();
   });
+  window.addEventListener('popstate', event => restoreFromHistory(event.state));
   function switchView(view) {
-    setView(view);
+    setView(view, true);
     if(matchMedia('(max-width:860px)').matches) window.scrollTo(0,0);
   }
   document.getElementById('view-map').addEventListener('click', () => switchView('map'));
   document.getElementById('view-movies').addEventListener('click', () => switchView('movies'));
   movieLanguage.addEventListener('change', () => {updateMovieChoices(); renderComparison(); updateMovieUrl();});
-  movieSelect.addEventListener('change', () => {updateMovieChoices(); renderComparison(); updateMovieUrl();});
+  movieSelect.addEventListener('change', () => {updateMovieChoices(); renderComparison(); updateMovieUrl(true);});
   priceSort.addEventListener('change', () => {
-    wantsNearest = priceSort.value === 'distance' && !origin;
-    if (wantsNearest) priceSort.value = lastSort;
     renderComparison(); updateMovieUrl();
     keepResultsInView();
   });
@@ -628,11 +662,22 @@
     else setMovieExperience('');
     updateMovieChoices(); renderComparison(); updateMovieUrl(); focusComparisonTitle();
   });
-  // The location answer appears beside the map; while the hint is open, show it here as well.
+  // The location answer appears beside the map; while the hint is open, show it here as well,
+  // but never the map's idle sentence, which would repeat the hint's own.
   const sortHintStatus = document.getElementById('sort-hint-status');
-  document.getElementById('sort-use-location').addEventListener('click', () => { useLocation.click(); sortHintStatus.textContent = pointStatus.textContent; });
-  const pointStatusMirror = new MutationObserver(() => { if (wantsNearest) sortHintStatus.textContent = pointStatus.textContent; });
-  pointStatusMirror.observe(pointStatus, {childList:true, characterData:true, subtree:true});
+  function mirrorPointStatus() {
+    if (document.getElementById('sort-hint').hidden) return;
+    sortHintStatus.textContent = pointStatus.textContent === NO_POINT ? '' : pointStatus.textContent;
+  }
+  document.getElementById('sort-use-location').addEventListener('click', () => { useLocation.click(); mirrorPointStatus(); });
+  new MutationObserver(mirrorPointStatus).observe(pointStatus, {childList:true, characterData:true, subtree:true});
+  // Or the centre of an area: straight-line distances from there, said so in the results.
+  const sortAreas = document.getElementById('sort-areas');
+  sortAreas.addEventListener('click', event => {
+    const button = event.target.closest('button[data-area]');
+    if (!button) return;
+    setOrigin([Number(button.dataset.lng), Number(button.dataset.lat)], button.dataset.area);
+  });
   // Nearest needs a starting point: choose it on the map, then come back to the same comparison.
   function chooseFromCompare() {
     returnToCompare = true;
@@ -642,7 +687,7 @@
   document.getElementById('sort-choose-point').addEventListener('click', chooseFromCompare);
   // Keep next-session ordering and the film overview current while preserving focus on any result.
   function refreshUpcoming() {
-    if (comparing && (priceSort.value === 'time' || !movieSelect.value) && !document.hidden && !document.getElementById('comparison').contains(document.activeElement)) renderComparison();
+    if (comparing && (effectiveSort() === 'time' || !movieSelect.value) && !document.hidden && !document.getElementById('comparison').contains(document.activeElement)) renderComparison();
   }
   window.setInterval(refreshUpcoming, 30000);
   document.addEventListener('visibilitychange', refreshUpcoming);
@@ -783,13 +828,16 @@
   function returnFromChoosing() {
     if (!returnToCompare) return;
     returnToCompare = false;
-    setView('movies');
+    setView('movies', true);
     // A point was set: show the re-sorted results. Cancelled: focus goes back to the button that left.
     if (origin) { focusComparisonTitle(); return; }
     const trigger = document.getElementById('sort-choose-point');
     trigger.focus({preventScroll:true}); trigger.scrollIntoView({behavior:reduceMotion?'instant':'smooth', block:'center'});
   }
   function distanceText(c) { return `${distance(c).toFixed(1)} km away`; }
+  function originLabel() {
+    return originArea ? `straight line from the centre of ${originArea}` : 'straight line from your starting point';
+  }
   function setChoosing(value) {
     choosing = value; choosePoint.textContent = value ? 'Cancel choosing' : 'Choose on map';
     const comparedTitle = returnToCompare ? listing?.movies.find(movie => movie.id === movieSelect.value)?.title : '';
@@ -803,24 +851,25 @@
     if (!origin || !map) return;
     const element = document.createElement('div'); element.className = 'origin-pin'; element.title = 'You · starting point';
     const dot = document.createElement('span'); dot.className = 'origin-dot';
-    const label = document.createElement('span'); label.className = 'origin-label'; label.textContent = 'You';
+    const label = document.createElement('span'); label.className = 'origin-label'; label.textContent = originArea || 'You';
     element.append(dot,label);
     originMarker = new maplibregl.Marker({element}).setLngLat(origin).addTo(map);
     element.setAttribute('aria-label','You · starting point');
   }
   function renderOrigin() {
     clearPoint.hidden = !origin;
-    pointStatus.textContent = origin ? 'Nearest first · straight-line distance. Saved in this browser.' : 'Set a starting point to sort cinemas by distance.';
+    pointStatus.textContent = origin ? `Nearest first · ${originLabel()}. Saved in this browser.` : NO_POINT;
     renderOriginMarker();
     renderSearch();
     if (selected) showCinema(cinemas.find(c=>c.id===selected));
     renderComparison();
   }
-  function setOrigin(coords) {
+  function setOrigin(coords, area = '') {
     // Use my location from the Nearest hint closes the hint: keyboard focus moves from its button to the Sort it unlocked.
     const sortHint = document.getElementById('sort-hint'), hintHadFocus = sortHint.contains(document.activeElement);
-    origin = coords; setChoosing(false);
+    origin = coords; originArea = coords ? area : ''; setChoosing(false);
     try { if(origin) localStorage.setItem('bali-cinema-starting-point',JSON.stringify(origin)); else localStorage.removeItem('bali-cinema-starting-point'); } catch {}
+    try { if(originArea) localStorage.setItem('bali-cinema-starting-area',originArea); else localStorage.removeItem('bali-cinema-starting-area'); } catch {}
     renderOrigin();
     if(origin && ready) fit([...(matched().length ? matched() : cinemas), {coordinates:origin}]);
     if(hintHadFocus && comparing && sortHint.hidden) priceSort.focus();
@@ -920,7 +969,7 @@
       element.addEventListener('focus',()=>{focused=c.id;hovered=null;renderMapLabel();});
       element.addEventListener('blur',event=>{
         if(focused===c.id)focused=null;
-        if(labelPopup?.getElement().contains(event.relatedTarget)){hovered=c.id;return;}
+        if(labelPopup?.getElement()?.contains(event.relatedTarget)){hovered=c.id;return;}
         renderMapLabel();
       });
       element.addEventListener('click',event => {if(choosing){event.stopPropagation();setOrigin(c.coordinates);}else showCinema(c);});

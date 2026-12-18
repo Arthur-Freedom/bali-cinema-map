@@ -28,6 +28,11 @@
   const reconnect = document.getElementById('owner-reconnect');
   const status = document.getElementById('owner-status');
   const runLink = document.getElementById('owner-run');
+  // Visitors see Settings' help only. The owner panels appear once the owner is on this device (a saved or
+  // returning sign-in) and stay for this page view, so a sign-out or rejected session can still be read.
+  // Everyone else gets one small "Owner sign-in" link at the bottom.
+  const entry = document.getElementById('owner-entry');
+  let ownerHere = Boolean(session) || returningFromLogin;
   // Only a sign-in return opens the menu automatically; ordinary browsing stays clear.
   if(returningFromLogin) document.getElementById('settings-menu')?.showPopover?.();
   let service = '', currentRun = null, busy = false, generation = 0;
@@ -35,6 +40,7 @@
   window.CinemaOwner = Object.freeze({api,
     get signedIn() { return authenticated; },
     get hasSavedSignIn() { return Boolean(session); },
+    get present() { return ownerHere; },
     reconnect:checkSession,
     get loginUrl() { const url=new URL('/auth/login', service || location.origin); url.searchParams.set('return',location.href.split('#')[0]); return url.href; }
   });
@@ -42,8 +48,14 @@
     currentRun = run;
     try { if (run) sessionStorage.setItem(runKey, JSON.stringify(run)); else sessionStorage.removeItem(runKey); } catch {}
   }
+  function showOwnerPanels() {
+    if (authenticated || session) ownerHere = true;
+    panel.hidden = !service || !ownerHere;
+    entry.hidden = !service || ownerHere;
+  }
   function signedIn(value) {
     authenticated = value;
+    showOwnerPanels();
     login.hidden = value || Boolean(session);
     refresh.hidden = !value;
     signout.hidden = !value && !session;
@@ -128,11 +140,13 @@
       }
     }
   }
-  login.addEventListener('click', () => {
+  function startLogin(link) {
     const target = new URL('/auth/login', service);
     target.searchParams.set('return', window.location.href.split('#')[0]);
-    login.href = target.href;
-  });
+    link.href = target.href;
+  }
+  login.addEventListener('click', () => startLogin(login));
+  entry.addEventListener('click', () => startLogin(entry));
   refresh.addEventListener('click', async()=>{
     if (busy) return;
     const token = generation;
@@ -205,8 +219,7 @@
       const local = ['localhost', '127.0.0.1'].includes(window.location.hostname) && ['localhost', '127.0.0.1'].includes(target.hostname);
       if (!local && (target.protocol !== 'https:' || target.hostname !== 'bali-cinema-owner-refresh.honeymooninbali.workers.dev')) return;
       service = target.origin;
-      login.href = service+'/auth/login';
-      panel.hidden = false;
+      login.href = entry.href = service+'/auth/login';
       signedIn(false);
       if (loginError) { status.textContent = loginError; panel.open = true; }
       if (!session) return;

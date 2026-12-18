@@ -31,13 +31,13 @@
   <link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
   <!-- Stylesheets come from this site only, so first paint never waits for another host. -->
   <link rel="stylesheet" href="vendor/maplibre-gl-4.7.1.css">
-  <link rel="stylesheet" href="style.css?v=table-ux-3">
-  <script defer src="owner-refresh.js?v=remember-owner-4"></script>
+  <link rel="stylesheet" href="style.css?v=phase0-1">
+  <script defer src="owner-refresh.js?v=phase0-1"></script>
   <script defer src="movie-alerts.js?v=ui-polish-1"></script>
   <script defer src="showtime-utils.js?v=languages-1"></script>
-  <script defer src="push-notifications.js?v=alert-languages-6"></script>
+  <script defer src="push-notifications.js?v=phase0-1"></script>
   <!-- app.js runs before MapLibre (171 kB) arrives: the cinema list never waits for the map library. -->
-  <script defer src="app.js?v=languages-1"></script>
+  <script defer src="app.js?v=phase0-2"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 </head>
 <body>
@@ -117,7 +117,9 @@
         <div class="comparison-tools">
           <div id="seat-chips" class="seat-chips" role="group" aria-labelledby="seat-chips-label" hidden><span id="seat-chips-label" class="seat-chips-label">Seats &amp; screen</span><span id="seat-chip-list" class="seat-chip-list"></span><button id="room-guide-open" class="room-guide-open" type="button" aria-controls="settings-menu">What do these mean?</button><span id="seat-room-list" class="seat-room-list" role="group" aria-labelledby="seat-room-label" hidden><span id="seat-room-label" class="seat-room-label">Big seats by chain</span></span></div>
           <div id="comparison-sort" class="comparison-sort" hidden><label for="price-sort">Sort</label><select id="price-sort" aria-controls="comparison-rows"><option value="price">Lowest price</option><option value="time">Soonest showtime</option><option value="distance">Nearest to me</option><option value="name">Cinema name</option></select></div>
-          <p id="sort-hint" class="sort-hint" role="status" hidden><span>Nearest needs a starting point.</span><button id="sort-use-location" type="button">Use my location</button><button id="sort-choose-point" type="button">Choose on map</button><span id="sort-hint-status"></span></p>
+          <div id="sort-hint" class="sort-hint" hidden><p role="status">Nearest needs a starting point.</p><button id="sort-use-location" type="button">Use my location</button><button id="sort-choose-point" type="button">Choose on map</button><span id="sort-hint-status" role="status"></span>
+            <div id="sort-areas" class="sort-areas" role="group" aria-labelledby="sort-areas-label"><span id="sort-areas-label">Or from the centre of</span><button type="button" data-area="Canggu" data-lat="-8.6478" data-lng="115.1385">Canggu</button><button type="button" data-area="Seminyak" data-lat="-8.6913" data-lng="115.1682">Seminyak</button><button type="button" data-area="Kuta" data-lat="-8.7180" data-lng="115.1710">Kuta</button><button type="button" data-area="Jimbaran" data-lat="-8.7900" data-lng="115.1600">Jimbaran</button><button type="button" data-area="Nusa Dua" data-lat="-8.8000" data-lng="115.2300">Nusa Dua</button><button type="button" data-area="Sanur" data-lat="-8.6880" data-lng="115.2620">Sanur</button><button type="button" data-area="Denpasar" data-lat="-8.6560" data-lng="115.2160">Denpasar</button><button type="button" data-area="Ubud" data-lat="-8.5069" data-lng="115.2625">Ubud</button></div>
+          </div>
           <p id="time-sort-note" class="time-sort-note" hidden>Cinemas with no sessions left appear last.</p>
         </div>
       </header>
@@ -136,7 +138,7 @@
   </main>
   <section id="settings-menu" class="settings-menu" popover aria-labelledby="settings-title">
     <header class="settings-heading"><h2 id="settings-title">Settings &amp; help</h2><button type="button" popovertarget="settings-menu" popovertargetaction="hide" aria-label="Close settings">✕</button></header>
-        <details id="push-controls" class="push-controls">
+        <details id="push-controls" class="push-controls" hidden>
           <summary>New-movie alerts</summary>
           <div class="push-preferences">
             <label id="push-language-label" for="push-language">Alert languages</label>
@@ -198,14 +200,17 @@
           <p>The 12 cinemas in <a href="https://jadwalnonton.com/bioskop/di-bali/" target="_blank" rel="noopener">JadwalNonton’s Bali listing ↗</a>, checked 5 Oct 2026. This listing may not include independent cinemas.</p>
           <p>Pins use OpenStreetMap cinema or mall locations. Sidewalk Jimbaran’s pin is approximate. Google Maps shows the cinema itself.</p>
           <p>Movie comparisons use a dated snapshot of JadwalNonton’s cinema schedules. Automatic refreshes are scheduled around 07:17 and 13:17 Bali time (WITA), though they may run later. Movies appear or disappear as cinemas change that day’s listings.</p>
-          <p>Use “Sign in with GitHub” above, then “Refresh movie data” to update the listings. Only Arthur-Freedom can start a refresh. It usually takes about a minute, and the new listings load automatically. You can also <a href="https://github.com/Arthur-Freedom/bali-cinema-map/actions/workflows/pages.yml" target="_blank" rel="noopener">run a refresh on GitHub ↗</a>. Reloading alone loads the latest saved snapshot.</p>
+          <p>Only the site owner can start a refresh, from Owner sign-in below. It usually takes about a minute, and the new listings load automatically. Reloading alone loads the latest saved snapshot.</p>
           <p>Prices are listed per ticket; later showtimes may have different prices. The cinema confirms the final total and seat availability.</p>
-          <p>The Spoken language filter uses explicit language information from JadwalNonton, Indonesia’s classification board (LSF) or a verified distributor source. Dubbing and subtitles can vary by screening; unverified languages stay Unknown.</p>
+          <p>The Spoken language filter uses explicit language information from JadwalNonton, Indonesia’s classification board (LSF) or a verified distributor source. Dubbing and subtitles can vary by screening; a movie without a verified language says Language not listed.</p>
           <p>Distances are straight-line estimates, not driving distances. Your starting point is saved only in this browser.</p>
-          <p>New-movie notices are remembered in this browser. Personal push alerts are optional for Arthur-Freedom; the device’s push address is stored privately and is never published on GitHub. Turn alerts off above or in your browser settings. Alerts follow successful refreshes, not live cinema updates.</p>
+          <p>New-movie notices are remembered in this browser. Personal push alerts are for the site owner; the device’s push address is stored privately and is never published on GitHub. Alerts follow successful refreshes, not live cinema updates.</p>
           <p>Basemap: OpenFreeMap, © OpenMapTiles, data from OpenStreetMap. Location data © OpenStreetMap contributors (ODbL).</p>
         </details>
-        <span>Locations checked · 5 Oct 2026 · <a href="https://github.com/Arthur-Freedom/bali-cinema-map" target="_blank" rel="noopener">GitHub ↗</a></span>
+        <footer class="settings-footer">
+          <p>Locations checked · 5 Oct 2026<span id="listings-refreshed" hidden></span></p>
+          <p><a href="https://github.com/Arthur-Freedom/bali-cinema-map" target="_blank" rel="noopener">GitHub ↗</a><a id="owner-entry" class="owner-entry" hidden>Owner sign-in</a></p>
+        </footer>
   </section>
 </body>
 </html>
