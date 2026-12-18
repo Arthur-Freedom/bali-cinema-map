@@ -102,4 +102,6 @@ Measured 17 December 2026 on identical local copies served over HTTP/2 (median o
 | Desktop · Compare table shown | 0.55 s | 0.21 s |
 | Desktop · map fully drawn | 1.96 s | 1.21 s |
 
+Measured again 18 December 2026, same method: that day's UI work (filter buttons, sortable table, Big seats) added 9.4 kB compressed and cost the phone about 60 ms on every milestone. With the package minified, the site matched the morning within 5 ms on every milestone (phone: list 0.77 s, Compare table 0.89 s, first paint 0.75 s) and downloaded 4–5 kB less.
+
 Repeat visits after GitHub Pages' 10-minute cache keep the same first paint. The heading font is ready about 0.15 s later than Google Fonts' year-long cache allowed, so the fallback font shows briefly before it. To measure again, install Playwright (`npm install --no-save playwright && npx playwright install chromium`) and run `node scripts/measure_page_speed.cjs URL[,URL] [labels] [runs]`; it opens no browser window.
