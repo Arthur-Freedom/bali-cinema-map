@@ -1,5 +1,6 @@
 'use strict';
-// A cinema's popup lists the films it shows today, from the saved schedule (showtimes.json).
+// A cinema lists the movies it shows today, from the saved schedule (showtimes.json). The map popup became the
+// cinema's own page in the island redesign (18 Dec 2026): the same promises, on a real place page.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -54,77 +55,47 @@ test('late at night every film is listed with no next session', () => {
   assert.deepEqual(films.map(film => film.title), ['Avengers: Doomsday', 'Dune: Part Three', 'POK AME AME'], 'alphabetical when none is upcoming');
 });
 
-test('the map popup lists today\'s films and opens a film in Compare', () => {
-  const app = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');
-  const label = app.slice(app.indexOf('function renderMapLabel('), app.indexOf('function distance('));
-  assert.match(label, /cinemaFilmList\(cinema\)/, 'the popup includes the film list');
-  assert.match(app, /function cinemaFilmList\(c\) \{[^]*?cinemaFilms\(showtimes, c\.id\)/, 'the film list is built from the saved schedule');
-  assert.match(app, /dispatchEvent\(new CustomEvent\('cinema:choose-movie'/, 'a film opens in Compare');
+const K = require('./island_kit.cjs');
+const mapSource = fs.readFileSync(path.join(__dirname, '..', 'island-map.js'), 'utf8');
+const appSource = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');
+
+test('a cinema\'s page lists today\'s movies, soonest first, rooms cheapest first, and each opens that movie', () => {
+  const p = K.page('?cinema=icon-bali-xxi', {now:K.at('2026-12-18', '16:00')});
+  const view = p.view();
+  const blocks = K.findAll(view, node => K.hasClass(node, 'film-block'));
+  assert.deepEqual(blocks.map(block => K.squash(K.find(block, node => node.tag === 'h3'))), ['Avengers: Doomsday', 'Dune: Part Three'], 'soonest next session first');
+  const avengers = blocks[0];
+  const prices = K.byClass(avengers, 'price').map(node => Number(K.squash(node).replace(/\D/g, '')));
+  assert.deepEqual(prices, [...prices].sort((a, b) => a - b), 'rooms cheapest first');
+  p.press('film:2026/avengers-doomsday');
+  assert.equal(p.state.movie, '2026/avengers-doomsday', 'a movie opens');
+  assert.equal(p.state.cinema, '', 'its cinemas, all of them');
+  assert.deepEqual(p.effects.at(-1), ['opened'], 'as a new view');
 });
 
-const app = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');
-function balanced(from) {
-  let depth = 0;
-  for (let i = app.indexOf('{', from); i < app.length; i++) {
-    if (app[i] === '{') depth++;
-    if (app[i] === '}' && --depth === 0) return app.slice(from, i + 1);
-  }
-  throw new Error('unbalanced braces');
-}
-const functionSource = name => {
-  const at = app.indexOf(`function ${name}(`);
-  assert.ok(at >= 0, `app.js should define ${name}`);
-  return balanced(at);
-};
-
-// MapLibre GL 4.7.1 (the version index.html loads), Map#flyTo: when the user prefers reduced motion
-// and the move is not essential, it becomes jumpTo with only center, zoom, bearing, pitch and around.
-function mapLibreMap({prefersReducedMotion, height}) {
-  const keep = ['center', 'zoom', 'bearing', 'pitch', 'around'];
-  return {
-    camera: null,
-    getZoom: () => 11,
-    getContainer: () => ({clientHeight: height}),
-    flyTo(options) {
-      if (!options.essential && prefersReducedMotion) return this.jumpTo(Object.fromEntries(keep.filter(key => key in options).map(key => [key, options[key]])));
-      this.camera = options;
-    },
-    jumpTo(options) { this.camera = options; },
-  };
-}
-
-function selectCinema({prefersReducedMotion}) {
-  const map = mapLibreMap({prefersReducedMotion, height: 369}); // the phone map, 390×844
-  const scope = {rows: new Map(), pins: new Map(), renderMapLabel() {}, map, reduceMotion: prefersReducedMotion,
-    labelPopup: {getElement: () => ({offsetHeight: 293})}, matchMedia: () => ({matches: false}), document: {}, innerHeight: 844};
-  const showCinema = new Function(...Object.keys(scope), `let selected, hovered, focused;\n${functionSource('showCinema')}\nreturn showCinema;`)(...Object.values(scope));
-  showCinema({id: 'claude-test-cinema', coordinates: [115.17, -8.72]});
-  return map.camera;
-}
-
-test('a tall popup stays inside the phone map when the user prefers reduced motion', () => {
-  // 293 px popup + 24 px pin offset + 16 px margin, minus half the 369 px map: the pin sits 148.5 px low.
-  assert.deepEqual(selectCinema({prefersReducedMotion: false}).offset, [0, 148.5]);
-  const reduced = selectCinema({prefersReducedMotion: true});
-  assert.deepEqual(reduced.offset, [0, 148.5], 'without the offset the popup top is 142 px above the map');
-  assert.equal(reduced.duration, 0, 'still no animation');
+test('a movie whose sessions here have all started goes last on the cinema page, with nothing marked next', () => {
+  // Beachwalk XXI's last Dune starts 18:15; Avengers plays later.
+  const p = K.page('?cinema=beachwalk-xxi', {now:K.at('2026-12-18', '19:00')});
+  const blocks = K.findAll(p.view(), node => K.hasClass(node, 'film-block'));
+  assert.deepEqual(blocks.map(block => K.squash(K.find(block, node => node.tag === 'h3'))), ['Avengers: Doomsday', 'Dune: Part Three']);
+  const dune = blocks.at(-1);
+  assert.equal(K.byClass(dune, 'next').length, 0, 'nothing marked next');
+  assert.match(K.squash(dune), /none later today/);
 });
 
-test('choosing a film in the popup moves keyboard focus to that film in Compare', () => {
-  const focusCalls = [], steps = [];
-  const title = {tabIndex: 0, focus(options) { focusCalls.push(options); }, scrollIntoView() {}};
-  const scope = {showtimes: {movies: [{id: 'claude-test/film'}]}, movieLanguage: {value: 'en'}, reduceMotion: true,
-    document: {getElementById: id => (id === 'comparison-title' ? title : null)},
-    setMovieExperience: () => steps.push('format'), updateMovieChoices: id => steps.push(`choices ${id}`),
-    dayTicket: 0, showDay: (day, problem, movie, language) => steps.push(`${day} ${movie} language '${language}'`),
-    renderComparison: () => steps.push('render'), setView: view => steps.push(`view ${view}`)};
-  const call = "window.addEventListener('cinema:choose-movie',";
-  assert.ok(app.includes(call), 'app.js handles a film chosen in the popup');
-  const start = app.indexOf(call) + call.length;
-  const helper = app.includes('function focusComparisonTitle(') ? functionSource('focusComparisonTitle') : '';
-  const onChoose = new Function(...Object.keys(scope), `${helper}\nreturn ${balanced(start).trim()};`)(...Object.values(scope));
-  onChoose({detail: 'claude-test/film'});
-  assert.deepEqual(steps, ['format', "today claude-test/film language ''", 'render', 'view movies'], 'the popup opens the film on today, filters cleared');
-  assert.equal(title.tabIndex, -1, 'the title can hold focus');
-  assert.deepEqual(focusCalls, [{preventScroll: true}], 'focus follows the film instead of falling back to the page');
+test('on phones the camera keeps the cinema you are reading inside the porthole, also with reduced motion', () => {
+  const camera = mapSource.slice(mapSource.indexOf('function camera('), mapSource.indexOf('// ---------- phones'));
+  assert.match(camera, /map\.easeTo\(\{center:cinema\.coordinates, zoom:13\.4, padding:\{top:0, bottom:stageHeight\(\) - PORTHOLE, left:0, right:0\}, duration, essential:true\}\)/,
+    'centred in the porthole; essential, so reduced motion still moves the camera (without animation)');
+  assert.match(camera, /const duration = animate && !reduceMotion\(\) \? 700 : 0;/);
+});
+
+test('choosing a movie on a cinema\'s page or in the new-movies notice moves keyboard focus to that movie\'s title', () => {
+  assert.match(appSource, /opened:\(\) => \{ closeMapIfOpen\(\); toTop\(\); focusTitle\(\); \}/, 'every opened view focuses its title');
+  const choose = appSource.slice(appSource.indexOf("window.addEventListener('cinema:choose-movie'"), appSource.indexOf('// Keep "next" times'));
+  assert.match(choose, /act\.open\(\{movie:event\.detail, cinema:'', day:'today', experience:'', language:''\}\)/, 'a notice opens the movie on today, filters cleared');
+  const p = K.page('?cinema=icon-bali-xxi&experience=big-seats&language=en');
+  p.act.open({movie:'2026/avengers-doomsday', cinema:'', day:'today', experience:'', language:''});
+  assert.equal(K.squash(K.byId(p.view(), 'view-title')), 'Avengers: Doomsday');
+  assert.equal(K.byId(p.view(), 'view-title').props.tabindex, '-1', 'the title can hold focus');
 });

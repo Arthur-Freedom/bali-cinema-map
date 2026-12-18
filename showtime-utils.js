@@ -171,7 +171,35 @@
     return Boolean(data && offer && data.date === offer.date && Array.isArray(data.movies)
       && Array.isArray(data.screenings) && data.screenings.length > 0);
   }
-  const helpers = {nextShowtime, roomKind, SEAT_KINDS, SEAT_ROOMS, countSeatKinds, matchesMovieType, movieLanguageCodes, matchesMovieLanguage, languageFilterKeeps, languageName, cinemaFilms, groupOffersByCinema, summarizeMovies,
+  // One room's showtimes around the clock. Times before the clock fold away as "N earlier"; a session that
+  // has started (`now`, or null when nothing can have: early listings) is past and folds too, marked as past.
+  // `next` is the first time still to come at or after the clock.
+  const VALID_TIME = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
+  const startOf = (date, time) => Date.parse(`${date}T${time}:00+08:00`);
+  function splitTimes(date, times, clock, now = null) {
+    const sessions = [...new Set((times || []).filter(time => VALID_TIME.test(time)))]
+      .map(time => ({time, start:startOf(date, time), past:now !== null && startOf(date, time) <= now}))
+      .sort((a, b) => a.start - b.start);
+    const earlier = sessions.filter(session => session.past || session.start < clock);
+    const later = sessions.filter(session => !earlier.includes(session));
+    return {earlier, later, next:later[0] || null};
+  }
+  // Every session still to come at one cinema, soonest first, across its movies and rooms.
+  function cinemaSessions(screenings, cinemaId, date, clock, now = null) {
+    return screenings.filter(screening => screening.cinemaId === cinemaId)
+      .flatMap(screening => splitTimes(date, screening.times, clock, now).later.map(session => ({...session, screening})))
+      .sort((a, b) => a.start - b.start || (a.screening.price ?? Infinity) - (b.screening.price ?? Infinity));
+  }
+  // Prices as cinemas list them ("Rp25.000"), and short on pins and cards ("Rp25k", "Rp27.5k").
+  const rupiah = price => `Rp${new Intl.NumberFormat('id-ID').format(price)}`;
+  const shortRupiah = price => `Rp${Math.round(price / 100) / 10}k`;
+  // "in 20 min", "in 1 h 05": how long until a session, from now.
+  function startsIn(start, now) {
+    const minutes = Math.max(0, Math.round((start - now) / 60000));
+    if (minutes < 60) return `in ${minutes} min`;
+    return `in ${Math.floor(minutes / 60)} h${minutes % 60 ? ' ' + String(minutes % 60).padStart(2, '0') : ''}`;
+  }
+  const helpers = {nextShowtime, splitTimes, cinemaSessions, rupiah, shortRupiah, startsIn, roomKind, SEAT_KINDS, SEAT_ROOMS, countSeatKinds, matchesMovieType, movieLanguageCodes, matchesMovieLanguage, languageFilterKeeps, languageName, cinemaFilms, groupOffersByCinema, summarizeMovies,
     addDays, dayLabel, nextDayInfo, isNextListing, scheduleNotice, listingsName};
   if (typeof module !== 'undefined' && module.exports) module.exports = helpers;
   else window.CinemaShowtimes = helpers;

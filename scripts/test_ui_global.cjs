@@ -85,62 +85,32 @@ test('a missing page shows an on-brand 404 that leads back to the map, with noth
   assert.match(page, /<meta name="viewport"/);
 });
 
-// Just enough DOM for the failure state: elements keep their text, children, attributes and listeners.
-function element(tag) {
-  return {
-    tag, children: [], attributes: {}, listeners: {}, textContent: '', disabled: false,
-    append(...nodes) { this.children.push(...nodes.map(node => typeof node === 'string' ? {tag: '#text', textContent: node} : node)); },
-    replaceChildren(...nodes) { this.children = []; this.textContent = ''; this.append(...nodes); },
-    setAttribute(name, value) { this.attributes[name] = value; },
-    addEventListener(type, listener) { this.listeners[type] = listener; },
-  };
-}
-const text = node => node.children?.length ? node.children.map(text).join("") : node.textContent;
-function functionSource(name) {
-  const at = app.indexOf(`function ${name}(`);
-  assert.ok(at >= 0, `app.js should define ${name}`);
-  let depth = 0;
-  for (let i = app.indexOf('{', at); i < app.length; i++) {
-    if (app[i] === '{') depth++;
-    if (app[i] === '}' && --depth === 0) return app.slice(at, i + 1);
-  }
-  throw new Error('unbalanced braces');
-}
-
-test('when the cinema list cannot load, both views say so and offer a retry, instead of loading forever', () => {
-  const scope = {
-    document: {createElement: element},
-    location: {reloaded: 0, reload() { this.reloaded++; }},
-    Option: function (label, value) { return {tag: 'option', textContent: label, value}; },
-    list: element('ul'), count: element('span'), notice: element('p'), home: element('button'),
-    movieSelect: element('select'), movieDataStatus: element('p'),
-  };
-  scope.movieDataStatus.textContent = 'Loading the latest saved listings…';
-  const run = new Function(...Object.keys(scope), `${functionSource('sourceListingLink')}\n${functionSource('showDataFailure')}\nshowDataFailure();`);
-  run(...Object.values(scope));
-
-  assert.match(scope.count.textContent, /Unable to load/);
-  assert.match(scope.notice.textContent, /could not load/);
-  assert.equal(scope.home.disabled, true);
-  const [item] = scope.list.children;
-  assert.match(text(item), /Cinema data could not load/);
-  const links = item.children.filter(child => child.tag === 'a');
+// Island (18 Dec 2026): one view replaces the list and Compare, so the failure is one view too.
+test('when the cinema list cannot load, the page says so and offers a retry, instead of loading forever', () => {
+  const K = require('./island_kit.cjs');
+  const p = K.page('?movie=2026/dune-messiah');
+  const view = {tag:'view', props:{}, children:K.V.renderFailure(p.ctx())};
+  const alert = K.find(view, node => node.props.role === 'alert');
+  assert.match(K.squash(alert), /Cinema data could not load/);
+  assert.doesNotMatch(K.squash(view), /Loading/);
+  const links = K.findAll(alert, node => node.tag === 'a');
   assert.equal(links.length, 1);
-  assert.equal(links[0].target, '_blank');
-  assert.equal(links[0].rel, 'noopener');
-  assert.match(links[0].textContent, /↗$/);
-  const retry = item.children.find(child => child.tag === 'button');
-  assert.equal(retry.textContent, 'Try again');
-  retry.listeners.click();
-  assert.equal(scope.location.reloaded, 1, 'Try again reloads the page');
-
-  // Compare no longer claims it is loading.
-  assert.doesNotMatch(text(scope.movieDataStatus), /Loading/);
-  assert.match(text(scope.movieDataStatus), /could not load/);
-  assert.equal(scope.movieSelect.children[0].textContent, 'Movies unavailable');
-  assert.equal(scope.movieSelect.disabled, true);
+  assert.equal(links[0].props.target, '_blank');
+  assert.equal(links[0].props.rel, 'noopener');
+  assert.match(K.squash(links[0]), /↗$/);
+  const retry = K.byKey(view, 'retry-data');
+  assert.equal(K.squash(retry), 'Try again');
+  retry.props.onclick();
+  assert.deepEqual(p.effects.at(-1), ['reload'], 'Try again asks for the data again');
 });
 
-test('the cinema data request hands every failure to showDataFailure', () => {
-  assert.match(app, /takeEarlyRequest\('cinemas'[^]*?\.catch\(showDataFailure\)/);
+test('the cinema data request hands every failure to the failure view, the map stops saying Loading, and Try again starts over', () => {
+  const load = app.slice(app.indexOf('async function loadCinemas('), app.indexOf('async function loadMovies('));
+  assert.match(load, /takeEarlyRequest\('cinemas'/);
+  assert.match(load, /catch \(error\) \{[^}]*failed = true;\s*return false;/);
+  assert.match(app, /if \(!\(await loadCinemas\(\)\)\) \{ loaded = true; render\(\); return; \}/);
+  assert.match(app, /patch\(\$\('view'\), failed \? V\.renderFailure\(c\) : V\.renderView\(c\)\)/);
+  assert.match(app, /if \(failed\) \{ \$\('when'\)\.hidden = true; \$\('map-notice'\)\.textContent = 'The map needs the cinema list\.'; return; \}/);
+  assert.match(app, /reload:retry,/);
+  assert.match(app, /async function retry\(\) \{\s*if \(failed\) \{ await start\(\); return; \}/);
 });

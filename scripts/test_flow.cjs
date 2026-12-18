@@ -1,189 +1,122 @@
 'use strict';
-// Flow fixes from the newcomer test (18 Dec 2026):
-// 1. "Choose on map" from Compare's Nearest hint brings the person back to the same comparison
-//    once the point is set, and on Cancel or Escape without changing anything.
-// 2. A language filter keeps movies whose language no source lists yet, marked as not listed,
-//    instead of hiding them (Avengers: Doomsday vanished under English).
+// Flows a person actually runs, on the island (concept 3, 18 Dec 2026):
+// 1. The owner's question, "the cheapest Big seats for movie X", takes no more taps than before.
+// 2. Tapping the map for a starting point keeps the same movie, now nearest first; cancelling changes nothing.
+// 3. A language filter keeps movies whose language no source lists yet, marked as not listed, instead of hiding them
+//    (Avengers: Doomsday vanished under English once).
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
-const utils = require('../showtime-utils.js');
+const K = require('./island_kit.cjs');
+const utils = K.U;
 
-const root = path.join(__dirname, '..');
-const app = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
-const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
+const app = K.read('app.js'), map = K.read('island-map.js'), readme = K.read('README.md');
+const AVENGERS = '2026/avengers-doomsday', DUNE = '2026/dune-messiah';
+const rowPrices = row => K.byClass(row, 'price').map(node => Number(K.squash(node).replace(/\D/g, '')));
 
-function functionSource(name) {
-  const at = app.indexOf(`function ${name}(`);
-  assert.ok(at >= 0, `app.js should define ${name}`);
-  let depth = 0;
-  for (let i = app.indexOf('{', at); i < app.length; i++) {
-    if (app[i] === '{') depth++;
-    if (app[i] === '}' && --depth === 0) return app.slice(at, i + 1);
-  }
-  throw new Error('unbalanced braces');
-}
+// 1. Before the redesign (origin/main, 18 Dec 2026): "Compare movies", pick the movie in the select, then the
+// Big seats chip; the table was cheapest first by default. Three taps.
+const OLD_TAPS = 3;
+test('the owner\'s "cheapest Big seats for movie X" takes no more taps than before, and fewer once Cheapest is remembered', () => {
+  const p = K.page('');
+  let taps = 0;
+  const tap = key => { p.press(key); taps++; };
+  tap(`movie:${AVENGERS}`); // the movie's card on the island
+  tap('seat:big-seats');
+  tap('sort:price');
+  assert.ok(taps <= OLD_TAPS, `${taps} taps, no more than ${OLD_TAPS}`);
+  const view = p.view();
+  const offers = K.page('').data.today.screenings.filter(s => s.movieId === AVENGERS && utils.matchesMovieType(s.format, 'big-seats'));
+  const cheapest = Math.min(...offers.map(s => s.price));
+  const first = K.rows(view)[0];
+  assert.equal(Math.min(...rowPrices(first)), cheapest, 'the first row is the cheapest big-seat room for the movie');
+  assert.match(K.squash(first), /Big seats/);
+  assert.match(K.squash(first), /Lowest listed/, 'and says so');
+  assert.match(p.location.href, /movie=2026\/avengers-doomsday&experience=big-seats&sort=price/, 'the answer is a link');
+  // Next visit: Cheapest is remembered, so it is two taps.
+  const next = K.page('', {storage:p.storage});
+  next.press(`movie:${AVENGERS}`);
+  next.press('seat:big-seats');
+  assert.equal(Math.min(...rowPrices(K.rows(next.view())[0])), cheapest, 'two taps on the next visit');
+});
 
-// A <select> the way the DOM does it: options inside an <optgroup> are still in select.options,
-// and setting value selects them.
-class FakeOption { constructor(text, value) { this.textContent = text; this.value = value; } }
-function fakeOptgroup() { return {tag: 'optgroup', label: '', children: [], append(...nodes) { this.children.push(...nodes); }}; }
-function fakeSelect() {
-  let children = [], value = '';
-  const flat = () => children.flatMap(node => (node.tag === 'optgroup' ? node.children : [node]));
-  return {
-    disabled: false,
-    get children() { return children; },
-    get options() { return flat(); },
-    replaceChildren(...nodes) { children = nodes; value = flat()[0]?.value ?? ''; },
-    add(node) { children.push(node); },
-    get value() { return value; },
-    set value(next) { value = flat().some(option => option.value === next) ? next : ''; },
-  };
-}
+// 2. A starting point from the map.
+test('Tap the map from the Nearest card asks the map to pick, and the point keeps the same movie, nearest first', () => {
+  const p = K.page(`?movie=${DUNE}&sort=distance`);
+  p.press('pick');
+  assert.deepEqual(p.effects.at(-1), ['pick'], 'the map takes over (full screen on phones)');
+  assert.equal(p.history.length, 1, 'nothing navigates away from the movie');
+  p.act.point(115.1682, -8.6913, 'your point on the map'); // what CinemaMap.onPick calls
+  assert.equal(p.state.movie, DUNE, 'the same movie');
+  assert.equal(p.state.sort, 'distance');
+  const km = K.rows(p.view()).map(row => Number(K.squash(K.find(row, node => K.hasClass(node, 'meta'))).match(/([\d.]+) km/)[1]));
+  assert.deepEqual(km, [...km].sort((a, b) => a - b), 'nearest first');
+  assert.match(app, /onPick:\(lng, lat\) => act\.point\(lng, lat, 'your point on the map'\)/);
+});
 
-const english = {id: 'test/english', title: 'CLAUDE-TEST English Movie', languageInfo: {status: 'verified', codes: ['en']}};
-const unlisted = {id: 'test/unlisted', title: 'CLAUDE-TEST Language Not Listed', languageInfo: {status: 'unavailable'}};
-const indonesian = {id: 'test/indonesian', title: 'CLAUDE-TEST Indonesian Movie', languageInfo: {status: 'verified', codes: ['id']}};
-const listing = {date: '2026-12-18', movies: [english, unlisted, indonesian],
-  screenings: [english, unlisted, indonesian].map(movie => ({movieId: movie.id, cinemaId: 'claude-test-cinema', format: 'Regular 2D', price: 30000, times: ['20:00']}))};
+test('once a point is set, keyboard focus lands on "Change" beside it, not on the page', () => {
+  const p = K.page(`?movie=${DUNE}&sort=distance`);
+  p.press('area:sanur');
+  assert.deepEqual(p.effects.at(-1), ['originSet']);
+  assert.ok(K.byKey(p.view(), 'change-origin'), 'Change is there to receive focus');
+  assert.match(app, /originSet:\(\) => focusKey\('change-origin'\)/);
+});
 
-function pickerFor(language) {
-  const movieSelect = fakeSelect(), movieDataStatus = {textContent: ''};
-  const scope = {listing, compareDay: 'today', movieSelect, movieLanguage: {value: language}, movieDataStatus,
-    matchesMovieType: utils.matchesMovieType, matchesMovieLanguage: utils.matchesMovieLanguage, languageFilterKeeps: utils.languageFilterKeeps,
-    NO_LANGUAGE: 'Language not listed', Option: FakeOption, document: {createElement: tag => (tag === 'optgroup' ? fakeOptgroup() : null)},
-    movieExperience: () => ''};
-  const update = new Function(...Object.keys(scope), `${functionSource('updateMovieChoices')}\nreturn updateMovieChoices;`)(...Object.values(scope));
-  update('');
-  return {movieSelect, movieDataStatus};
-}
+test('Cancel or Escape while picking returns to the same movie without setting a point; focus goes back to Tap the map', () => {
+  assert.match(map, /if \(event\.key === 'Escape' && \(isOpen\(\) \|\| picking\)\) closeMap\(\);/, 'Escape closes the map');
+  assert.match(map, /if \(wasPicking\) options\.onPickCancel\(\);/, 'and says the pick was cancelled');
+  assert.match(app, /onPickCancel:\(\) => \{ store\.setUi\(\{picking:false\}\); focusKey\('pick'\); \}/);
+  const p = K.page(`?movie=${DUNE}&sort=distance`);
+  p.press('pick');
+  assert.equal(p.state.origin, null, 'no point was set');
+  assert.ok(K.find(p.view(), node => K.hasClass(node, 'where')), 'the card is still asking');
+});
+
+// 3. Languages.
+const english = {id:'test/english', title:'CLAUDE-TEST English Movie', languageInfo:{status:'verified', codes:['en']}, url:'https://jadwalnonton.com/film/claude-test-english/'};
+const unlisted = {id:'test/unlisted', title:'CLAUDE-TEST Language Not Listed', languageInfo:{status:'unavailable'}, url:'https://jadwalnonton.com/film/claude-test-unlisted/'};
+const indonesian = {id:'test/indonesian', title:'CLAUDE-TEST Indonesian Movie', languageInfo:{status:'verified', codes:['id']}, url:'https://jadwalnonton.com/film/claude-test-indonesian/'};
+const cinemas = K.json('cinemas.json').cinemas;
+const listing = {date:'2026-12-18', refreshedAt:'2026-12-18T07:30:00+08:00', sources:[], movies:[unlisted, english, indonesian],
+  screenings:[unlisted, english, indonesian].map(movie => ({movieId:movie.id, cinemaId:cinemas[0].id, format:'Regular 2D', price:30000, times:['20:00']}))};
+const testPage = query => K.page(query, {data:K.realData({today:listing, nextDay:null, cinemas})});
+const railTitles = view => K.byClass(view, 'card-title').map(K.squash);
 
 test('a language filter keeps movies whose language is not listed yet, and only those it cannot rule out', () => {
-  assert.equal(typeof utils.languageFilterKeeps, 'function', 'showtime-utils.js exports languageFilterKeeps');
   assert.equal(utils.languageFilterKeeps(unlisted, 'en'), true, 'not listed may well be English');
   assert.equal(utils.languageFilterKeeps(english, 'en'), true);
   assert.equal(utils.languageFilterKeeps(indonesian, 'en'), false, 'a listed other language rules it out');
   assert.equal(utils.languageFilterKeeps(unlisted, 'unknown'), true);
   assert.equal(utils.languageFilterKeeps(english, 'unknown'), false, '"Language not listed" still shows only those movies');
   assert.equal(utils.languageFilterKeeps(indonesian, ''), true);
-  // Confirming a language is unchanged: never from subtitles, titles or a missing record.
-  assert.equal(utils.matchesMovieLanguage(unlisted, 'en'), false);
+  assert.equal(utils.matchesMovieLanguage(unlisted, 'en'), false, 'confirming a language never comes from a missing record');
 });
 
-test('under English the picker lists English movies, then "Language not listed yet" movies in their own group', () => {
-  const {movieSelect, movieDataStatus} = pickerFor('en');
-  const top = movieSelect.children.filter(node => node.tag !== 'optgroup').map(option => option.value);
-  assert.deepEqual(top, ['', 'test/english'], 'listed-language movies first, never the unlisted one among them');
-  const group = movieSelect.children.find(node => node.tag === 'optgroup');
-  assert.ok(group, 'an optgroup holds the movies whose language is not listed');
-  assert.equal(group.label, 'Language not listed yet');
-  assert.deepEqual(group.children.map(option => option.textContent), ['CLAUDE-TEST Language Not Listed']);
-  assert.ok(!movieSelect.options.some(option => option.value === 'test/indonesian'), 'a listed other language stays out');
-  movieSelect.value = 'test/unlisted';
-  assert.equal(movieSelect.value, 'test/unlisted', 'the unlisted movie can be picked');
-  assert.match(movieDataStatus.textContent, /^2 movies/);
+test('under English the movie rail lists English movies first, then the ones whose language is not listed, marked so', () => {
+  const view = testPage('?language=en').view();
+  assert.deepEqual(railTitles(view), ['CLAUDE-TEST English Movie', 'CLAUDE-TEST Language Not Listed'], 'listed English first, never a listed other language');
+  const card = K.find(view, node => node.props['data-key'] === 'movie:test/unlisted');
+  assert.match(K.squash(card), /Language not listed$/);
 });
 
-test('without a language filter the picker has no extra group', () => {
-  const {movieSelect} = pickerFor('');
-  assert.ok(!movieSelect.children.some(node => node.tag === 'optgroup'));
-  assert.deepEqual(movieSelect.options.slice(1).map(option => option.value), ['test/english', 'test/unlisted', 'test/indonesian']);
-  const only = pickerFor('unknown').movieSelect;
-  assert.deepEqual(only.options.slice(1).map(option => option.value), ['test/unlisted'], '"Language not listed" lists only those movies');
-  assert.ok(!only.children.some(node => node.tag === 'optgroup'));
+test('without a language filter nothing is reordered; "Language not listed" lists only those movies', () => {
+  assert.deepEqual(railTitles(testPage('').view()).sort(), ['CLAUDE-TEST English Movie', 'CLAUDE-TEST Indonesian Movie', 'CLAUDE-TEST Language Not Listed']);
+  assert.deepEqual(railTitles(testPage('?language=unknown').view()), ['CLAUDE-TEST Language Not Listed']);
 });
 
-test('the picked movie\'s language line never claims the filtered language', () => {
-  const info = {textContent: '', children: [], replaceChildren() { this.children = []; this.textContent = ''; }, append(...nodes) { this.children.push(...nodes); }};
-  const document = {getElementById: () => ({hidden: false}), createTextNode: text => ({text}), createElement: () => ({})};
-  const render = language => new Function('document', 'movieLanguageInfo', 'NO_LANGUAGE', 'movieLanguage', 'movieLanguageCodes', 'languageName', 'URL',
-    `${functionSource('renderMovieLanguage')}\nreturn renderMovieLanguage;`)(document, info, 'Language not listed', {value: language}, utils.movieLanguageCodes, utils.languageName, URL);
-  render('en')(unlisted);
-  assert.equal(info.textContent, 'Language not listed · may not be in English');
-  render('')(unlisted);
-  assert.equal(info.textContent, 'Language not listed');
-  render('unknown')(unlisted);
-  assert.equal(info.textContent, 'Language not listed');
+test('the opened movie\'s language line never claims the filtered language', () => {
+  const line = query => K.squash(K.find(testPage(query).view(), node => K.hasClass(node, 'unlisted')));
+  assert.equal(line('?movie=test/unlisted&language=en'), 'Language not listed · may not be in English');
+  assert.equal(line('?movie=test/unlisted'), 'Language not listed');
+  assert.equal(line('?movie=test/unlisted&language=unknown'), 'Language not listed');
 });
 
-test('the results use the same rule as the picker, so a picked unlisted movie shows its cinemas', () => {
-  const source = functionSource('renderComparison');
-  assert.match(source, /const languageMatches = languageFilterKeeps\(movie, movieLanguage\.value\);/);
-  assert.match(functionSource('updateMovieChoices'), /languageFilterKeeps\(movie, movieLanguage\.value\)/);
+test('the movie view uses the same rule as the rail, so an unlisted movie opened under English shows its cinemas', () => {
+  assert.equal(K.rows(testPage('?movie=test/unlisted&language=en').view()).length, 1);
+  assert.equal(K.rows(testPage('?movie=test/indonesian&language=en').view()).length, 0, 'a listed other language is ruled out');
 });
 
-// The map side: Choose on map → back to Compare.
-function chooser({origin = null, comparing = false} = {}) {
-  const calls = [];
-  const trigger = {focused: false, focus() { this.focused = true; calls.push('focus trigger'); }, scrollIntoView() {}};
-  const choosePoint = {textContent: '', attrs: {}, setAttribute(name, value) { this.attrs[name] = value; }, click() { calls.push('choosePoint.click'); setChoosingRef(true); }};
-  let setChoosingRef;
-  const pointHint = {hidden: true, textContent: ''};
-  const sortHint = {hidden: false, holdsFocus: false, contains() { return this.holdsFocus; }};
-  const priceSort = {focus() { calls.push('focus sort'); }};
-  const scope = {
-    choosePoint, pointHint, map: null, renderMapLabel() {}, listing: {movies: [unlisted]}, movieSelect: {value: 'test/unlisted'},
-    localStorage: {setItem() {}, removeItem() {}}, renderOrigin() { calls.push('renderOrigin'); sortHint.hidden = true; }, priceSort, comparing, ready: false, fit() {}, matched: () => [], cinemas: [],
-    setView: view => calls.push(`setView ${view}`), switchView: view => calls.push(`switchView ${view}`),
-    focusComparisonTitle: () => calls.push('focus title'), reduceMotion: true,
-    document: {activeElement: null, getElementById: id => ({'sort-choose-point': trigger, 'sort-hint': sortHint})[id] || null},
-  };
-  const body = `let origin = ${JSON.stringify(origin)}, choosing = false, returnToCompare = false;
-    ${functionSource('setChoosing')}\n${functionSource('returnFromChoosing')}\n${functionSource('setOrigin')}\n${functionSource('chooseFromCompare')}\n${functionSource('cancelChoosing')}
-    return {setChoosing, setOrigin, chooseFromCompare, cancelChoosing, state: () => ({origin, choosing, returnToCompare})};`;
-  const fns = new Function(...Object.keys(scope), body)(...Object.values(scope));
-  setChoosingRef = fns.setChoosing;
-  return {...fns, calls, pointHint, trigger, sortHint};
-}
-
-test('Choose on map from Compare: placing the point returns to the same comparison, sorted by distance', () => {
-  const c = chooser();
-  c.chooseFromCompare();
-  assert.deepEqual(c.calls, ['switchView map', 'choosePoint.click']);
-  assert.equal(c.state().choosing, true);
-  assert.equal(c.pointHint.textContent, 'Tap your starting point on the map, then you go back to CLAUDE-TEST Language Not Listed.');
-  c.calls.length = 0;
-  c.setOrigin([115.17, -8.72]);
-  assert.deepEqual(c.calls, ['renderOrigin', 'setView movies', 'focus title'], 'the results re-render with the point, then Compare comes back');
-  assert.equal(c.state().returnToCompare, false, 'a later point set on the map itself stays on the map');
-  c.calls.length = 0;
-  c.setOrigin([115.2, -8.7]);
-  assert.deepEqual(c.calls, ['renderOrigin'], 'no return when the person came from the map');
-});
-
-test('Use my location from the Nearest hint keeps keyboard focus on Sort once the hint closes', () => {
-  const c = chooser({comparing: true});
-  c.sortHint.holdsFocus = true; // focus is on the hint's "Use my location" button
-  c.setOrigin([115.17, -8.72]);
-  assert.deepEqual(c.calls, ['renderOrigin', 'focus sort']);
-  const away = chooser({comparing: true});
-  away.setOrigin([115.17, -8.72]);
-  assert.deepEqual(away.calls, ['renderOrigin'], 'focus elsewhere is left alone');
-});
-
-test('Cancel or Escape after Choose on map returns to Compare without setting a point', () => {
-  const c = chooser();
-  c.chooseFromCompare();
-  c.calls.length = 0;
-  c.cancelChoosing();
-  assert.deepEqual(c.calls, ['setView movies', 'focus trigger'], 'focus goes back to the button that left Compare');
-  assert.equal(c.state().origin, null);
-  assert.equal(c.state().choosing, false);
-  c.calls.length = 0;
-  c.cancelChoosing();
-  assert.deepEqual(c.calls, [], 'Escape elsewhere changes nothing');
-});
-
-test('the Nearest hint, the map\'s Cancel button and Escape are wired to these steps', () => {
-  assert.match(app, /getElementById\('sort-choose-point'\)\.addEventListener\('click', chooseFromCompare\);/);
-  assert.match(app, /choosePoint\.addEventListener\('click',\(\)=>\{\s*if\(choosing\)\{cancelChoosing\(\);return;\}/);
-  assert.match(app, /event\.key==='Escape'\)\{[^}]*cancelChoosing\(\);/);
-  assert.match(functionSource('setView'), /if \(comparing\) \{ returnToCompare = false;/, 'switching to Compare by hand ends the round trip');
-});
-
-test('the README describes both', () => {
-  assert.match(readme, /Language not listed yet/);
-  assert.match(readme, /back to the same comparison/);
+test('the README describes the flows', () => {
+  assert.match(readme, /Language not listed/);
+  assert.match(readme, /keeps the same movie/);
+  assert.match(readme, /cheapest Big seats/i);
 });

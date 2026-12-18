@@ -1,169 +1,94 @@
 'use strict';
-// Guards the Compare controls (UX review, 17 Dec 2026): a format or language filter must never
-// drop the movie someone picked, Sort lives with the results it orders, and "Nearest to me"
-// says why it needs a starting point instead of sitting greyed out.
-// Runs the real updateMovieChoices and updateMovieUrl from app.js against a select that behaves
-// like a browser's: assigning a value no option carries leaves it empty.
-// PAGE_ROOT=<dir> runs the same checks against another copy of the site.
+// Guards the movie controls (UX review, 17 Dec 2026; island redesign, 18 Dec 2026): a seats or language filter
+// never drops the movie someone opened, the sort lives with the rows it orders, and Nearest says why it needs a
+// starting point instead of sitting greyed out. Runs the real views and store on CLAUDE-TEST listings.
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
-const root = process.env.PAGE_ROOT || path.join(__dirname, '..');
-const read = file => fs.readFileSync(path.join(root, file), 'utf8');
-const app = read('app.js'), html = read('index.html');
-const {matchesMovieType, matchesMovieLanguage, languageFilterKeeps} = require(path.join(root, 'showtime-utils.js'));
+const K = require('./island_kit.cjs');
 
-// The source of one function declaration in app.js, braces balanced.
-function functionSource(name) {
-  const start = app.indexOf(`function ${name}(`);
-  assert.ok(start >= 0, `app.js should define ${name}`);
-  let depth = 0;
-  for (let i = app.indexOf('{', start); i < app.length; i++) {
-    if (app[i] === '{') depth++;
-    if (app[i] === '}' && --depth === 0) return app.slice(start, i + 1);
-  }
-  throw new Error(`unbalanced braces in ${name}`);
-}
+const app = K.read('app.js');
+const cinemas = K.json('cinemas.json').cinemas;
+const movies = [
+  {id:'test/film-without-imax', title:'CLAUDE-TEST Film Without IMAX', languageInfo:{status:'verified', codes:['id']}, url:'https://jadwalnonton.com/film/claude-test-a/'},
+  {id:'test/imax-film', title:'CLAUDE-TEST IMAX Film', languageInfo:{status:'verified', codes:['en']}, url:'https://jadwalnonton.com/film/claude-test-b/'},
+];
+const listing = {date:'2026-12-18', refreshedAt:'2026-12-18T07:30:00+08:00', sources:[], movies, screenings:[
+  {movieId:'test/film-without-imax', cinemaId:cinemas[0].id, format:'Regular 2D', price:30000, times:['20:00']},
+  {movieId:'test/imax-film', cinemaId:cinemas[1].id, format:'IMAX 2D', price:70000, times:['21:00']},
+]};
+const page = query => K.page(query, {data:K.realData({today:listing, nextDay:null, cinemas})});
+const title = view => K.squash(K.byId(view, 'view-title'));
+const params = p => new URL(p.location.href).searchParams;
 
-class FakeOption { constructor(text, value) { this.textContent = text; this.value = value; } }
-// A <select> as browsers treat it: a value no option carries selects nothing.
-function fakeSelect() {
-  let options = [], value = '';
-  return {
-    disabled: false,
-    get options() { return options; },
-    replaceChildren(...children) { options = children; value = children[0]?.value ?? ''; },
-    add(option) { options.push(option); },
-    get value() { return value; },
-    set value(next) { value = options.some(option => option.value === next) ? next : ''; },
-  };
-}
-
-const showtimes = {
-  date: '2026-12-17',
-  movies: [
-    {id: 'test/film-without-imax', title: 'CLAUDE-TEST Film Without IMAX', languageInfo: {status: 'verified', codes: ['id']}},
-    {id: 'test/imax-film', title: 'CLAUDE-TEST IMAX Film', languageInfo: {status: 'verified', codes: ['en']}},
-  ],
-  screenings: [
-    {movieId: 'test/film-without-imax', format: 'Regular 2D'},
-    {movieId: 'test/imax-film', format: 'IMAX 2D'},
-  ],
-};
-
-// The names each Seats & screen choice reads with inside a sentence, as app.js has them.
-const EXPERIENCES = new Function(`return ${app.match(/const EXPERIENCES = (\{[\s\S]*?\});/)[1]}`)();
-function controls() {
-  const state = {experience: '', comparing: true};
-  const movieSelect = fakeSelect(), movieLanguage = {value: ''}, priceSort = {value: 'price'};
-  const movieDataStatus = {textContent: ''};
-  const window = {location: {href: 'https://example.test/bali-cinema-map/'}, history: {replaceState(_, __, url) { window.location.href = String(url); }}};
-  // Compare reads `listing` (today's snapshot unless the early listings are shown).
-  const scope = {showtimes, listing: showtimes, compareDay: 'today', movieSelect, movieLanguage, priceSort, movieDataStatus, matchesMovieType, matchesMovieLanguage, languageFilterKeeps,
-    NO_LANGUAGE: 'Language not listed', Option: FakeOption, window, movieExperience: () => state.experience, experienceName: () => EXPERIENCES[state.experience]};
-  const body = `${functionSource('updateMovieChoices')}\n${functionSource('updateMovieUrl')}\nreturn {updateMovieChoices, updateMovieUrl};`;
-  const fns = new Function(...Object.keys(scope), 'getComparing', body.replace(/\bcomparing\b/g, 'getComparing()'))(...Object.values(scope), () => state.comparing);
-  const search = () => new URL(window.location.href).searchParams;
-  return {state, movieSelect, movieLanguage, movieDataStatus, search, ...fns};
-}
-
-function pick(c, movieId) {
-  c.updateMovieChoices();
-  c.movieSelect.value = movieId;
-  c.updateMovieChoices();
-  c.updateMovieUrl();
-}
-
-test('a format that excludes the picked movie keeps the movie and its ?movie= link', () => {
-  const c = controls();
-  pick(c, 'test/film-without-imax');
-  c.state.experience = 'imax';
-  c.updateMovieChoices(); c.updateMovieUrl();
-  assert.equal(c.movieSelect.value, 'test/film-without-imax', 'the picked movie stays selected');
-  assert.equal(c.movieSelect.disabled, false, 'the movie picker stays usable');
-  assert.equal(c.search().get('movie'), 'test/film-without-imax', 'the shared link keeps the movie');
-  assert.equal(c.search().get('experience'), 'imax');
-  const picked = c.movieSelect.options.find(option => option.value === 'test/film-without-imax');
-  assert.match(picked.textContent, /not in these filters/, 'the picker says the movie is outside the filters');
-  assert.match(c.movieDataStatus.textContent, /^1 movie in big-screen rooms\b/, 'the count still counts only movies that match, and names the chips\' choice');
+test('a seats choice that excludes the opened movie keeps the movie and its ?movie= link', () => {
+  // The chip itself is greyed out when the movie has no such room, so this arrives by a shared link.
+  assert.equal(K.byKey(page('?movie=test/film-without-imax').view(), 'seat:imax').props.disabled, true);
+  const p = page('?movie=test/film-without-imax&experience=imax');
+  p.press('sort:price'); // any change rewrites the address
+  const view = p.view();
+  assert.equal(title(view), 'CLAUDE-TEST Film Without IMAX', 'the movie stays open');
+  assert.equal(params(p).get('movie'), 'test/film-without-imax', 'the shared link keeps the movie');
+  assert.equal(params(p).get('experience'), 'imax');
+  assert.match(K.squash(view), /No listings for CLAUDE-TEST Film Without IMAX in big-screen rooms\./, 'the view says which filter hides it');
 });
 
-test('going back to Any format shows the same movie again', () => {
-  const c = controls();
-  pick(c, 'test/film-without-imax');
-  c.state.experience = 'imax'; c.updateMovieChoices();
-  c.state.experience = ''; c.updateMovieChoices(); c.updateMovieUrl();
-  assert.equal(c.movieSelect.value, 'test/film-without-imax');
-  assert.equal(c.search().get('movie'), 'test/film-without-imax');
-  assert.equal(c.movieSelect.options.find(option => option.value === 'test/film-without-imax').textContent, 'CLAUDE-TEST Film Without IMAX');
+test('going back to Any seats shows the same movie\'s cinemas again', () => {
+  const p = page('?movie=test/film-without-imax&experience=imax');
+  p.press('seat:');
+  assert.equal(title(p.view()), 'CLAUDE-TEST Film Without IMAX');
+  assert.equal(K.rows(p.view()).length, 1);
+  assert.equal(params(p).get('experience'), null);
 });
 
-test('a spoken language that excludes the picked movie keeps the movie too', () => {
-  const c = controls();
-  pick(c, 'test/film-without-imax');
-  c.movieLanguage.value = 'en';
-  c.updateMovieChoices(); c.updateMovieUrl();
-  assert.equal(c.movieSelect.value, 'test/film-without-imax');
-  assert.equal(c.search().get('movie'), 'test/film-without-imax');
-  assert.equal(c.search().get('language'), 'en');
+test('a spoken language that excludes the opened movie keeps the movie too', () => {
+  const p = page('?movie=test/film-without-imax');
+  p.choose('language', 'en');
+  const view = p.view();
+  assert.equal(title(view), 'CLAUDE-TEST Film Without IMAX');
+  assert.equal(params(p).get('language'), 'en');
+  assert.match(K.squash(view), /CLAUDE-TEST Film Without IMAX is not listed in English\./);
 });
 
-test('without a picked movie, a filter still lists only the movies that match', () => {
-  const c = controls();
-  c.state.experience = 'imax'; c.updateMovieChoices();
-  assert.deepEqual(c.movieSelect.options.slice(1).map(option => option.value), ['test/imax-film']);
-  assert.equal(c.movieSelect.value, '');
+test('without an opened movie, a filter lists only the movies that match', () => {
+  const view = page('?experience=imax').view();
+  assert.deepEqual(K.byClass(view, 'card-title').map(K.squash), ['CLAUDE-TEST IMAX Film']);
+  assert.match(K.squash(K.find(view, node => K.hasClass(node, 'sub'))), /^1 movie at 1 of 12 cinemas · big-screen rooms\./, 'and says what narrowed it');
 });
 
-test('the results say which filter hides the movie and offer a one-tap reset', () => {
-  assert.match(html, /<button id="comparison-reset" type="button"[^>]*>/, 'index.html has the reset button in the empty results message');
-  assert.match(app, /comparisonReset\.addEventListener\('click'/, 'app.js resets the filter that hides the movie');
-  assert.match(app, /Show any language/);
-  assert.match(app, /Show any seats or screen/, 'the reset says the filter\'s own words');
+test('the view says which filter hides the movie and offers a one-tap reset in that filter\'s words', () => {
+  const seats = page('?movie=test/film-without-imax&experience=imax');
+  assert.equal(K.squash(K.byKey(seats.view(), 'reset-seats')), 'Show any seats or screen');
+  seats.press('reset-seats');
+  assert.equal(seats.state.experience, '');
+  const language = page('?movie=test/film-without-imax&language=en');
+  assert.equal(K.squash(K.byKey(language.view(), 'reset-language')), 'Show any language');
+  language.press('reset-language');
+  assert.equal(language.state.language, '');
 });
 
-test('Sort sits in the results header, not in the filter stack', () => {
-  const finder = html.slice(html.indexOf('<section id="movie-finder"'), html.indexOf('</section>', html.indexOf('<section id="movie-finder"')));
-  const heading = html.slice(html.indexOf('<header class="comparison-heading">'), html.indexOf('</header>', html.indexOf('<header class="comparison-heading">')));
-  assert.ok(finder.length > 0 && heading.length > 0, 'index.html still has the movie finder and the results header');
-  assert.doesNotMatch(finder, /id="price-sort"/, 'Sort is not one of the filters');
-  assert.match(heading, /id="price-sort"/, 'Sort is next to the results heading and count');
+test('the sort sits right above the rows it orders, and only where there is something to order', () => {
+  const view = K.page('?movie=2026/dune-messiah').view();
+  const order = view.children.map(node => (typeof node === 'object' ? node.props.class || node.tag : 'text'));
+  const controls = order.indexOf('controls'), list = view.children.findIndex(node => node.props?.id === 'comparison-rows');
+  assert.ok(controls >= 0 && list > controls, 'controls come before the rows');
+  assert.ok(K.find(view.children[controls], node => node.props?.role === 'group' && node.props['aria-label'] === 'Sort cinemas'), 'the sort is in them');
+  assert.equal(K.find(K.page('').view(), node => node.props?.['aria-label'] === 'Sort cinemas'), null, 'the island lists cinemas by area: no sort there');
 });
 
-test('Nearest to me stays pickable and says it needs a starting point', () => {
-  assert.doesNotMatch(app, /option\[value="distance"\]'\)\.disabled\s*=/, 'the Nearest option is never greyed out without a reason');
-  assert.match(html, /<option value="distance">Nearest to me<\/option>/, 'the hint under Sort says why, so the option keeps its plain name');
-  assert.match(html, /id="sort-hint"[^>]*>[\s\S]*?id="sort-use-location"[\s\S]*?id="sort-choose-point"/, 'the hint offers both ways to set a starting point');
+test('Nearest stays pressable and says it needs a starting point', () => {
+  const p = K.page('?movie=2026/dune-messiah');
+  const nearest = K.byKey(p.view(), 'sort:distance');
+  assert.ok(!nearest.props.disabled, 'never greyed out');
+  p.press('sort:distance');
+  assert.ok(K.find(p.view(), node => K.hasClass(node, 'where')), 'it asks "Nearest from where?"');
 });
 
-// The source of the callback in `${target}.addEventListener('${event}', …)`, braces balanced.
-function listenerSource(target, event) {
-  const call = `${target}.addEventListener('${event}',`;
-  const at = app.indexOf(call);
-  assert.ok(at >= 0, `app.js should listen for ${event} on ${target}`);
-  const start = at + call.length;
-  let depth = 0;
-  for (let i = app.indexOf('{', start); i < app.length; i++) {
-    if (app[i] === '{') depth++;
-    if (app[i] === '}' && --depth === 0) return app.slice(start, i + 1).trim();
-  }
-  throw new Error(`unbalanced braces in the ${event} listener`);
-}
-
-test('Show all seats & screens moves keyboard focus to the film title instead of dropping it', () => {
-  // The pressed button hides once the results return; without this, focus falls back to <body>.
-  const focusCalls = [];
-  const title = {tabIndex: 0, focus(options) { focusCalls.push(options); }, scrollIntoView() {}};
-  const document = {getElementById: id => (id === 'comparison-title' ? title : null)};
-  const steps = [];
-  const scope = {comparisonReset: {dataset: {filter: 'format'}}, document, reduceMotion: true, movieLanguage: {value: 'en'},
-    setMovieExperience: value => steps.push(`format=${value}`), updateMovieChoices: () => steps.push('choices'),
-    renderComparison: () => steps.push('render'), updateMovieUrl: () => steps.push('url')};
-  const helper = app.includes('function focusComparisonTitle(') ? functionSource('focusComparisonTitle') : '';
-  const onReset = new Function(...Object.keys(scope), `${helper}\nreturn ${listenerSource('comparisonReset', 'click')};`)(...Object.values(scope));
-  onReset();
-  assert.deepEqual(steps, ['format=', 'choices', 'render', 'url'], 'the format filter is cleared and the results redrawn');
-  assert.equal(title.tabIndex, -1, 'the title can hold focus');
-  assert.deepEqual(focusCalls, [{preventScroll: true}], 'focus moves to the film title');
+test('a reset button that disappears hands keyboard focus to the title instead of dropping it', () => {
+  const render = app.slice(app.indexOf('function render()'), app.indexOf('function renderClock('));
+  assert.match(render, /const focused = document\.activeElement\?\.closest\?\.\('#view \[data-key\]'\)\?\.getAttribute\('data-key'\);/, 'the focused control is remembered by its key');
+  assert.match(render, /if \(focused && \(!document\.activeElement \|\| document\.activeElement === document\.body\)\) focusKey\(focused\);/);
+  const focusKey = app.slice(app.indexOf('function focusKey('), app.indexOf('function focusTitle('));
+  assert.match(focusKey, /if \(element\) element\.focus\(\{preventScroll:true\}\); else focusTitle\(\);/, 'a control that is gone gives focus to the title');
+  // The reset is keyed, so while it exists focus returns to it after each redraw.
+  assert.ok(K.byKey(page('?movie=test/film-without-imax&experience=imax').view(), 'reset-seats'));
 });

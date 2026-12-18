@@ -1,0 +1,233 @@
+'use strict';
+// The Island redesign (owner chose concept 3, 18 Dec 2026): the map is the first screen and the list is its legend,
+// "Showing from" defaults to now in Bali, Soonest is the default sort and a chosen sort is remembered, the basemap is
+// sea and sand with pins that step aside, and trailer stills come from the site itself, never from YouTube.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const K = require('./island_kit.cjs');
+const M = require('../island-map.js');
+const {fetchStills, trailerIds, stillUrl} = require('./fetch_stills.cjs');
+
+const DUNE = '2026/dune-messiah';
+const NOW = K.at('2026-12-18', '14:05');
+const headline = p => K.squash(K.byId(p.view(), 'view-title'));
+const sortButtons = p => K.findAll(K.find(p.view(), node => node.props['aria-label'] === 'Sort cinemas'), node => node.tag === 'button');
+const pressedSort = p => K.squash(sortButtons(p).find(K.pressed));
+
+// ---------- the clock ----------
+test('"Showing from" defaults to now in Bali, 24-hour, and says it is live', () => {
+  const clock = K.S.clockFor(null, '2026-12-18', NOW);
+  assert.deepEqual([clock.label, clock.live, clock.set, clock.isToday], ['14:05', true, false, true]);
+  assert.equal(headline(K.page('')), 'What’s on from 14:05');
+  // 23:05 UTC is 07:05 the next day in Bali: the clock follows Asia/Makassar, not the computer.
+  assert.equal(K.S.baliNow(Date.parse('2026-12-17T23:05:00Z')).date, '2026-12-18');
+  assert.equal(K.S.clockFor(null, '2026-12-18', Date.parse('2026-12-17T23:05:00Z')).label, '07:05');
+});
+
+test('a set time later than now shows from then, keeps started sessions marked past, and offers Back to now', () => {
+  const clock = K.S.clockFor(K.S.parseClock('19:30'), '2026-12-18', NOW);
+  assert.deepEqual([clock.label, clock.live, clock.set], ['19:30', false, true]);
+  const p = K.page('?at=19:30');
+  assert.equal(headline(p), 'What’s on from 19:30');
+  const html = K.read('index.html'), app = K.read('app.js');
+  assert.match(html, /<button id="clock-now"[^>]*hidden>Back to now<\/button>/);
+  assert.match(app, /\$\('clock-now'\)\.hidden = !m\.clock\.set;/, 'Back to now shows only while a time is set');
+  assert.match(app, /\$\('clock-now'\)\.addEventListener\('click', \(\) => \{ preview = null; store\.go\(\{at:null\}\);/);
+  p.act.set({at:null});
+  assert.equal(p.state.at, null);
+  assert.doesNotMatch(p.location.href, /at=/, 'back to now drops the time from the link');
+  assert.equal(headline(p), 'What’s on from 14:05');
+});
+
+test('a set time earlier than now counts as now: the page never shows sessions that already started as still to come', () => {
+  const p = K.page('?at=12:00');
+  assert.equal(headline(p), 'What’s on from 14:05');
+  const clock = K.S.clockFor(K.S.parseClock('12:00'), '2026-12-18', NOW);
+  assert.deepEqual([clock.label, clock.live], ['14:05', true]);
+});
+
+test('when nothing is left today, the page says so plainly and offers Tomorrow', () => {
+  const late = K.page('', {now:K.at('2026-12-18', '23:50')});
+  assert.equal(headline(late), 'Nothing left today');
+  const offer = K.byKey(late.view(), 'see-next');
+  assert.equal(K.squash(offer), 'See tomorrow’s early listings (4 movies)');
+  late.press('see-next');
+  assert.deepEqual(late.effects.at(-1), ['day', 'tomorrow']);
+  const set = K.page('?at=23:45');
+  assert.equal(headline(set), 'Nothing left after 23:45');
+  assert.equal(K.squash(K.byKey(set.view(), 'back-now')), 'Back to now');
+  assert.ok(K.byKey(set.view(), 'see-next'), 'tomorrow is offered with a set time too');
+});
+
+// ---------- the sort ----------
+test('Soonest is the default sort, and orders a movie\'s cinemas by their next start', () => {
+  assert.equal(K.S.DEFAULT_SORT, 'time');
+  const p = K.page(`?movie=${DUNE}`);
+  assert.equal(pressedSort(p), 'Soonest');
+  const firsts = K.rows(p.view()).map(row => K.squash(K.byClass(row, 'next')[0]).slice(0, 5)).filter(time => /^\d\d:\d\d$/.test(time));
+  assert.ok(firsts.length > 3);
+  assert.deepEqual(firsts, [...firsts].sort(), 'earliest next start first');
+});
+
+test('a chosen sort is remembered for the next visit; a sort in the link always wins, also after a filter', () => {
+  const storage = K.memoryStorage();
+  const first = K.page(`?movie=${DUNE}`, {storage});
+  first.press('sort:price');
+  assert.equal(storage.getItem('bali-cinema-sort'), 'price');
+  const later = K.page(`?movie=${DUNE}`, {storage});
+  assert.equal(pressedSort(later), 'Cheapest', 'no sort in the link: the remembered one');
+  const linked = K.page(`?movie=${DUNE}&sort=time`, {storage});
+  assert.equal(pressedSort(linked), 'Soonest', 'the link wins');
+  linked.press('seat:regular');
+  assert.match(linked.location.href, /sort=time/, 'a filter keeps the linked sort in the address');
+  assert.equal(pressedSort(K.page(linked.location.href, {storage})), 'Soonest', 'so a reload still shows it');
+  assert.equal(storage.getItem('bali-cinema-sort'), 'price', 'a sort that came with a link is not remembered');
+  const broken = {getItem() { throw new Error('private mode'); }, setItem() { throw new Error('private mode'); }, removeItem() {}};
+  const privateMode = K.page(`?movie=${DUNE}`, {storage:broken});
+  privateMode.press('sort:price');
+  assert.equal(pressedSort(privateMode), 'Cheapest', 'storage that refuses still sorts for this visit');
+});
+
+// ---------- the map ----------
+test('the basemap is sea and sand with no sprite, boundaries or road shields', () => {
+  const positron = K.json('vendor/positron.json');
+  const style = M.restyle(positron);
+  assert.equal(style.sprite, undefined, 'no sprite download');
+  assert.ok(!style.layers.some(layer => /^(boundary|highway-shield|road_shield|railway)/.test(layer.id)));
+  const paint = id => style.layers.find(layer => layer.id === id).paint;
+  assert.equal(paint('water')['fill-color'], '#0f3a45');
+  assert.equal(paint('background')['background-color'], '#f1e4c8');
+  assert.ok(positron.sprite && positron.layers.some(layer => /^boundary/.test(layer.id)), 'the vendored style is left untouched');
+});
+
+test('crowded pins step aside so none covers another, each staying near its true spot', () => {
+  // Kuta: six cinemas within a few pixels of each other at island zoom.
+  const points = [[200, 300], [203, 302], [198, 305], [210, 298], [205, 310], [196, 296], [400, 120]].map(([x, y], i) => ({id:`claude-test-${i}`, x, y}));
+  const spots = M.spreadPins(points);
+  for (let i = 0; i < spots.length; i++) for (let j = i + 1; j < spots.length; j++) {
+    assert.ok(Math.hypot(spots[i].x - spots[j].x, spots[i].y - spots[j].y) >= M.PIN - 1, `${i} and ${j} overlap`);
+  }
+  spots.forEach((spot, i) => assert.ok(Math.hypot(spot.x - points[i].x, spot.y - points[i].y) < M.PIN * 2.5, `${i} strayed`));
+  assert.deepEqual(spots[6], points[6], 'a pin with room stays exactly on its cinema');
+  assert.match(K.read('island-map.js'), /hairline|leaders/, 'a moved pin keeps a hairline to its true spot');
+});
+
+test('pin labels never cover a pin or another label; one with no room is hidden, never drawn over', () => {
+  const spots = [{id:'a', x:100, y:100}, {id:'b', x:140, y:100}, {id:'c', x:100, y:140}, {id:'d', x:380, y:100}];
+  const sizes = new Map(spots.map(spot => [spot.id, {w:80, h:24}]));
+  const tags = M.placeTags(spots, sizes, {width:400, top:0, bottom:400});
+  const boxes = [...tags.values()].filter(Boolean);
+  const pins = spots.map(spot => ({id:spot.id, x:spot.x - M.PIN / 2, y:spot.y - M.PIN / 2, w:M.PIN, h:M.PIN}));
+  const overlap = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+  for (const [id, box] of tags) {
+    if (!box) continue;
+    assert.ok(box.x >= 4 && box.x + box.w <= 396, `${id} stays on the map`);
+    assert.ok(!pins.some(pin => pin.id !== id && overlap(pin, box)), `${id} covers a pin`);
+    assert.ok(!boxes.some(other => other !== box && overlap(other, box)), `${id} covers a label`);
+  }
+  assert.ok(tags.get('d'), 'the pin at the right edge still gets its label, on its left');
+});
+
+test('pin labels give the next start time; with a movie open, its price; a pin\'s spoken name says it all', () => {
+  const home = K.page('').pins();
+  const icon = home.get('icon-bali-xxi');
+  assert.match(icon.time, /^\d\d:\d\d$/);
+  assert.match(icon.label, /^\d+, Icon Bali XXI: .+ next at \d\d:\d\d$/);
+  const movie = K.page(`?movie=${DUNE}`).pins();
+  const on = [...movie.values()].filter(pin => pin.on);
+  assert.ok(on.length > 0 && on.every(pin => /^Rp/.test(pin.sub) || pin.done), 'a movie\'s pins carry its price');
+  assert.ok([...movie.values()].some(pin => !pin.on && /: not showing Dune: Part Three$/.test(pin.label)), 'others say it is not showing there');
+});
+
+test('the listings render without the map: the view, the pins and the footer need no map library', () => {
+  const p = K.page('');
+  assert.ok(K.rows(p.view()).length >= 12, 'every cinema is listed');
+  assert.ok(p.pins().size >= 12);
+  assert.match(K.squash(p.footer()), /\S/);
+  assert.equal(typeof globalThis.maplibregl, 'undefined');
+});
+
+// ---------- trailer stills ----------
+test('trailer stills come from the site after the page has loaded, and a missing one leaves the card as it was', () => {
+  const p = K.page('');
+  const images = () => K.findAll(p.view(), node => node.tag === 'img');
+  assert.equal(images().length, 0, 'no image on the first paint');
+  p.store.setUi({stills:true});
+  assert.ok(images().length >= 5);
+  for (const image of images()) {
+    assert.match(image.props.src, /^\.\/stills\/[A-Za-z0-9_-]{11}\.jpg$/, 'the site\'s own copy');
+    assert.equal(image.props.loading, 'lazy');
+    assert.equal(image.props.alt, '', 'decorative: the title is beside it');
+    const removed = [];
+    image.props.onerror({currentTarget:{remove:() => removed.push(true)}});
+    assert.equal(removed.length, 1, 'a still that fails to load is removed');
+  }
+  const app = K.read('app.js');
+  assert.match(app, /await loadMovies\(\);\s*showStills\(\);\s*requestMap\(\);/, 'after the listings have rendered, and asked for before the map library');
+  assert.match(app, /function showStills\(\) \{\s*requestAnimationFrame\(\(\) => setTimeout\(\(\) => store\.setUi\(\{stills:true\}\)\)\);/, 'after the next paint, never on the first one');
+  assert.match(K.read('.gitignore'), /^stills\/$/m, 'stills are fetched at deploy, never committed');
+  assert.match(K.read('.github/workflows/pages.yml'), /node scripts\/fetch_stills\.cjs _site\s*\n\s*#[^\n]*\n\s*node scripts\/minify_site\.cjs _site/);
+});
+
+function jpeg(size) { const bytes = Buffer.alloc(size, 7); bytes[0] = 0xff; bytes[1] = 0xd8; return bytes; }
+function response(bytes, {status = 200, type = 'image/jpeg'} = {}) {
+  return {ok:status < 400, status, headers:{get:() => type}, arrayBuffer:async () => bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.length)};
+}
+test('the deploy saves one still per listed trailer, and skips anything that is not a real still without failing', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bcm-stills-'));
+  try {
+    const movie = (id, trailerYouTubeId) => ({id:`claude-test/${id}`, title:`CLAUDE-TEST-DELETE-ME ${id}`, trailerYouTubeId});
+    fs.writeFileSync(path.join(dir, 'showtimes.json'), JSON.stringify({movies:[movie('ok', 'AAAAAAAAAAA'), movie('tiny', 'BBBBBBBBBBB'), movie('html', 'CCCCCCCCCCC'),
+      movie('down', 'DDDDDDDDDDD'), movie('bad-id', 'not an id'), movie('none')]}));
+    fs.writeFileSync(path.join(dir, 'showtimes-next.json'), JSON.stringify({movies:[movie('again', 'AAAAAAAAAAA'), movie('throws', 'EEEEEEEEEEE')]}));
+    assert.deepEqual(trailerIds(dir), ['AAAAAAAAAAA', 'BBBBBBBBBBB', 'CCCCCCCCCCC', 'DDDDDDDDDDD', 'EEEEEEEEEEE'], 'each valid trailer once');
+    const asked = [];
+    const fetchImpl = async url => {
+      asked.push(url);
+      const id = url.split('/')[4];
+      if (id === 'AAAAAAAAAAA') return response(jpeg(9000));
+      if (id === 'BBBBBBBBBBB') return response(jpeg(900)); // YouTube's grey placeholder
+      if (id === 'CCCCCCCCCCC') return response(Buffer.from('<html>'.repeat(900)), {type:'text/html'});
+      if (id === 'DDDDDDDDDDD') return response(jpeg(9000), {status:404});
+      throw new Error('network down');
+    };
+    const logs = [];
+    const saved = await fetchStills(dir, {fetchImpl, log:line => logs.push(line)});
+    assert.deepEqual(saved, ['AAAAAAAAAAA']);
+    assert.deepEqual(fs.readdirSync(path.join(dir, 'stills')), ['AAAAAAAAAAA.jpg']);
+    assert.equal(asked[0], stillUrl('AAAAAAAAAAA'));
+    assert.match(stillUrl('AAAAAAAAAAA'), /^https:\/\/i\.ytimg\.com\/vi\/AAAAAAAAAAA\/mqdefault\.jpg$/, '320×180, the rail\'s size');
+    assert.equal(logs.at(-1), 'trailer stills: 1 of 5 saved');
+  } finally {
+    fs.rmSync(dir, {recursive:true, force:true});
+  }
+});
+
+// ---------- the first screen ----------
+test('the first screen is the map with the island\'s list as its legend: numbered rows by area, pins after the list', () => {
+  const html = K.read('index.html');
+  assert.ok(html.indexOf('id="sheet"') < html.indexOf('id="stage"'), 'the list comes before the map in reading order');
+  assert.match(html, /<a class="skip" href="#view">Skip to listings<\/a>/, 'a skip link jumps past the header to the listings');
+  const p = K.page('');
+  const numbers = K.rows(p.view()).map(row => Number(K.squash(K.byClass(row, 'badge')[0])));
+  assert.deepEqual([...numbers].sort((a, b) => a - b), K.json('cinemas.json').cinemas.map(cinema => cinema.number).sort((a, b) => a - b), 'each pin number once');
+  assert.deepEqual(K.findAll(p.view(), node => K.hasClass(node, 'area-head')).map(K.squash).slice(0, 2), ['Kuta', 'Sunset Road']);
+});
+
+test('no Book or Buy link anywhere: the page shows listings, never ticket availability', () => {
+  const words = ['', `?movie=${DUNE}`, '?cinema=beachwalk-xxi', '?day=tomorrow'].map(query => K.squash(K.page(query).view())).join(' ')
+    + K.read('index.html').replace(/<[^>]+>/g, ' ');
+  assert.doesNotMatch(words, /\b(?:Book|Buy)(?: now| tickets?)?\b/);
+  assert.doesNotMatch(words, /\b(?:seats? left|sold out|available seats?)\b/i);
+});
+
+test('a damaged listing can never put a script address in a link: outside links are https only', () => {
+  const today = K.json('showtimes.json');
+  const data = K.realData({today:{...today, movies:today.movies.map(movie => (movie.id === DUNE ? {...movie, url:'javascript:alert(1)//'} : movie))}});
+  const view = K.page(`?movie=${DUNE}`, {data}).view();
+  assert.deepEqual(K.findAll(view, node => node.tag === 'a' && !/^(?:https:\/\/|\?|https:\/\/arthur-freedom)/.test(node.props.href || '')).map(node => node.props.href), []);
+  assert.match(K.squash(K.byClass(view, 'lang-line')[0]), /JadwalNonton listing ↗$/, 'the words stay, as plain text');
+});

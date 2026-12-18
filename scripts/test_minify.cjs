@@ -12,9 +12,13 @@ const zlib = require('node:zlib');
 const {minifySite, FILES} = require('./minify_site.cjs');
 
 const root = path.join(__dirname, '..');
-// Compressed kB of the seven files after minifying, measured 18 Dec 2026 at ~32 kB (unminified: ~49 kB).
-// Raise it only on purpose, with a measured page-speed reason.
-const BUDGET_KB = 36;
+// Compressed kB of the site's own files after minifying. Raise it only on purpose, with a measured page-speed reason.
+// 18 Dec 2026, morning: ~32 kB of seven files (unminified ~49 kB), budget 36.
+// 18 Dec 2026, Island: 38.7 kB of ten files (the views, the map module and the clock are new), budget 40. What the
+// first paint waits for still fell (below): MapLibre's 9 kB stylesheet left <head>, so it went from 40.6 to 38.1 kB.
+// The page-speed runs of that day (README "Page speed") show first paint and the filled list no slower than before.
+const BUDGET_KB = 40;
+const CRITICAL_KB = 40;
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bcm-minify-'));
 for (const name of FILES) fs.copyFileSync(path.join(root, name), path.join(dir, name));
@@ -67,4 +71,18 @@ test('the minified schedule helpers give the same answers as the sources on the 
 test(`the first visit's own scripts and stylesheet stay within ${BUDGET_KB} kB compressed`, () => {
   const total = FILES.reduce((sum, name) => sum + gzipKB(path.join(dir, name)), 0);
   assert.ok(total <= BUDGET_KB, `${total.toFixed(1)} kB compressed is over the ${BUDGET_KB} kB budget`);
+});
+
+// What first paint and the filled list wait for: every stylesheet and script <head> names, as deployed (the site's
+// own files minified). MapLibre and its stylesheet are not in <head>: app.js asks for them after the list renders.
+test(`everything in <head> (what the first screen waits for) stays within ${CRITICAL_KB} kB compressed`, () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const head = html.slice(0, html.indexOf('</head>'));
+  const local = [...head.matchAll(/<(?:link[^>]*rel="stylesheet"[^>]*href|script[^>]*src)="([^"]+)"/g)].map(match => match[1])
+    .filter(url => !/^(?:[a-z]+:)?\/\//i.test(url)).map(url => url.replace(/^\.\//, '').replace(/[?#].*$/, ''));
+  assert.ok(local.includes('style.css') && local.includes('app.js'), 'found the stylesheet and scripts in <head>');
+  const external = [...head.matchAll(/<(?:link[^>]*rel="stylesheet"[^>]*href|script[^>]*src)="((?:https?:)?\/\/[^"]+)"/g)].map(match => match[1]);
+  assert.deepEqual(external, [], 'nothing from another host in <head>');
+  const total = local.reduce((sum, name) => sum + gzipKB(FILES.includes(name) ? path.join(dir, name) : path.join(root, name)), 0);
+  assert.ok(total <= CRITICAL_KB, `${total.toFixed(1)} kB compressed in <head> is over ${CRITICAL_KB} kB`);
 });
