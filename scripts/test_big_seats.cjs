@@ -25,6 +25,18 @@ test('"Big seats" matches the recliner and armchair rooms of every chain, and no
   for (const format of NOT_BIG_SEATS) assert.equal(matchesMovieType(format, 'big-seats'), false, format);
 });
 
+// Every format name published from Oct to Dec 2026 (143 schedule versions). XXI spells its standard room "Reguler"
+// (Indonesian) at some cinemas: "Regular seats" hid 7 of 12 cinemas for Avengers: Doomsday until 18 Dec 2026.
+const REGULAR_SEATS = ['Regular 2D', 'Reguler 2D', 'Deluxe', 'Regular 3D', 'Regular - (Magnify8) 2D', 'Regular 2D,3D,Atmos', 'Regular 2D,Atmos,', 'Regular 2D,Atmos'];
+const NOT_REGULAR = ['Premiere 2D', 'Premiere', 'VIP 2D', 'Executive', 'IMAX 2D', 'IMAX 3D Film', 'Special Film'];
+
+test('"Regular seats" matches the standard room of every chain, in either spelling, and nothing else', () => {
+  for (const format of REGULAR_SEATS) assert.equal(matchesMovieType(format, 'regular'), true, format);
+  for (const format of NOT_REGULAR) assert.equal(matchesMovieType(format, 'regular'), false, format);
+  assert.equal(matchesMovieType('Premiere', 'big-seats'), true, 'Premiere without "2D" is still big seats');
+  assert.equal(matchesMovieType('IMAX 3D Film', 'imax'), true);
+});
+
 test('the filter leads with the goal and names each chain beside its room', () => {
   assert.match(html, /<label for="movie-type">Seats &amp; screen<\/label>/);
   assert.equal(select.indexOf('value="big-seats"') < select.indexOf('value="premiere"'), true, 'Big seats comes before the brand names');
