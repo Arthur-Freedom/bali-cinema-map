@@ -118,7 +118,7 @@ test('the results say which filter hides the movie and offer a one-tap reset', (
   assert.match(html, /<button id="comparison-reset" type="button"[^>]*>/, 'index.html has the reset button in the empty results message');
   assert.match(app, /comparisonReset\.addEventListener\('click'/, 'app.js resets the filter that hides the movie');
   assert.match(app, /Show any language/);
-  assert.match(app, /Show all formats/);
+  assert.match(app, /Show any seats or screen/, 'the reset says the filter\'s own words');
 });
 
 test('Sort sits in the results header, not in the filter stack', () => {
@@ -149,7 +149,7 @@ function listenerSource(target, event) {
   throw new Error(`unbalanced braces in the ${event} listener`);
 }
 
-test('Show all formats moves keyboard focus to the film title instead of dropping it', () => {
+test('Show all seats & screens moves keyboard focus to the film title instead of dropping it', () => {
   // The pressed button hides once the results return; without this, focus falls back to <body>.
   const focusCalls = [];
   const title = {tabIndex: 0, focus(options) { focusCalls.push(options); }, scrollIntoView() {}};

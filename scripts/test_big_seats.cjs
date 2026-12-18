@@ -11,15 +11,16 @@ const root = path.join(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const app = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
 const select = html.slice(html.indexOf('<select id="movie-type"'), html.indexOf('</select>', html.indexOf('<select id="movie-type"')));
-const options = [...select.matchAll(/<option value="([^"]*)"(?: data-label="([^"]*)")?>([^<]*)<\/option>/g)]
-  .map(([, value, label, text]) => ({value, label, text}));
+const options = [...select.matchAll(/<option value="([^"]*)">([^<]*)<\/option>/g)].map(([, value, text]) => ({value, text}));
+// The one list of names that read inside a sentence ("No listings in big seats"), in app.js.
+const names = new Function(`return ${app.match(/const EXPERIENCES = (\{[\s\S]*?\});/)[1]}`)();
 const option = value => options.find(item => item.value === value);
 
 // Real format names from the saved schedules (Dec 2026), one per room type.
 const BIG_SEATS = ['Premiere 2D', 'VIP 2D', 'Executive'];
 const NOT_BIG_SEATS = ['IMAX 2D', 'Reguler 2D', 'Regular 2D', 'Regular 3D', 'Regular - (Magnify8) 2D', 'Regular 2D,3D,Atmos', 'Deluxe'];
 
-test('"Big seats" matches the recliner and sofa rooms of every chain, and nothing else', () => {
+test('"Big seats" matches the recliner and armchair rooms of every chain, and nothing else', () => {
   for (const format of BIG_SEATS) assert.equal(matchesMovieType(format, 'big-seats'), true, format);
   for (const format of NOT_BIG_SEATS) assert.equal(matchesMovieType(format, 'big-seats'), false, format);
 });
@@ -33,18 +34,18 @@ test('the filter leads with the goal and names each chain beside its room', () =
   assert.match(option('premiere').text, /XXI/);
   assert.match(option('vip').text, /Cinépolis/);
   assert.match(option('executive').text, /Cineplex/);
-  assert.equal(option('premium'), undefined, 'the old "Premiere, VIP or IMAX" mix is gone: it put IMAX\'s normal seats in and left Executive\'s sofas out');
+  assert.equal(option('premium'), undefined, 'the old "Premiere, VIP or IMAX" mix is gone: it put IMAX\'s normal seats in and left Executive\'s armchairs out');
 });
 
 test('every option reads well inside a sentence (summary, empty state)', () => {
-  for (const item of options.filter(o => o.value)) assert.ok(item.label, `${item.value} needs data-label`);
-  assert.equal(option('big-seats').label, 'big seats');
-  assert.match(app, /selectedExperience\(\)\.dataset\.label/);
+  for (const item of options) assert.ok(names[item.value], `${item.value || 'Any'} needs a name in EXPERIENCES`);
+  assert.equal(names['big-seats'], 'big seats');
+  assert.match(app, /const formatLabel = experienceName\(\);/);
 });
 
 test('old links to the "premium" mix open Big seats', () => {
   assert.match(app, /if \(value === 'premium'\) value = 'big-seats';/);
-  assert.match(app, /\['premium','big-seats',/);
+  assert.match(app, /if \(requestedExperience\) setMovieExperience\(requestedExperience\);/);
 });
 
 test('with no movie picked, Big seats lists only the movies that play in big seats', () => {
