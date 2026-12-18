@@ -117,7 +117,8 @@ function controls(listing, compareDay) {
   const movieSelect = fakeSelect(), movieLanguage = {value: ''}, priceSort = {value: 'price'}, movieDataStatus = {textContent: ''};
   const window = {location: {href: 'https://example.test/bali-cinema-map/?movie=test/presale'}, history: {replaceState(_, __, url) { window.location.href = String(url); }}};
   const scope = {listing, showtimes: today, compareDay, comparing: true, movieSelect, movieLanguage, priceSort, movieDataStatus,
-    matchesMovieType: utils.matchesMovieType, matchesMovieLanguage: utils.matchesMovieLanguage, Option: FakeOption, window, movieExperience: () => ''};
+    matchesMovieType: utils.matchesMovieType, matchesMovieLanguage: utils.matchesMovieLanguage,
+    languageFilterKeeps: utils.languageFilterKeeps, NO_LANGUAGE: 'Language not listed', Option: FakeOption, window, movieExperience: () => ''};
   const fns = new Function(...Object.keys(scope),
     `${functionSource('updateMovieChoices')}\n${functionSource('updateMovieUrl')}\nreturn {updateMovieChoices, updateMovieUrl};`)(...Object.values(scope));
   return {...fns, movieSelect, movieDataStatus, search: () => new URL(window.location.href).searchParams};

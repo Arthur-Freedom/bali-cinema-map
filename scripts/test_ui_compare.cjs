@@ -87,7 +87,7 @@ test('today’s notice keeps its neutral tone, and early listings carry no notic
 test('a movie with no reported language says "Language not listed", in the line and the filter', () => {
   const meta = fakeElement(), info = fakeElement();
   const document = {getElementById: id => (id === 'movie-meta' ? meta : null), createTextNode: text => ({text}), createElement: () => fakeElement()};
-  const scope = {document, movieLanguageInfo: info, NO_LANGUAGE: 'Language not listed',
+  const scope = {document, movieLanguageInfo: info, NO_LANGUAGE: 'Language not listed', movieLanguage: {value: ''},
     movieLanguageCodes: utils.movieLanguageCodes, languageName: utils.languageName, URL};
   const render = new Function(...Object.keys(scope), `${functionSource('renderMovieLanguage')}\nreturn renderMovieLanguage;`)(...Object.values(scope));
   render({title: 'CLAUDE-TEST unknown', languageInfo: {status: 'unavailable'}});

@@ -65,6 +65,11 @@
     const codes = movieLanguageCodes(movie);
     return !language || (language === 'unknown' ? !codes.length : codes.includes(language));
   }
+  // What a language filter keeps: movies listed in that language, and movies whose language no source
+  // reports yet, which may well be in it. The page marks those as not listed and never names a language for them.
+  function languageFilterKeeps(movie, language) {
+    return matchesMovieLanguage(movie, language) || (language !== 'unknown' && !movieLanguageCodes(movie).length);
+  }
   // The films one cinema shows in a schedule: formats cheapest first, the lowest listed price,
   // and the next session. Films with a session still to come are first, soonest first.
   function cinemaFilms(schedule, cinemaId, now = Date.now()) {
@@ -163,7 +168,7 @@
     return Boolean(data && offer && data.date === offer.date && Array.isArray(data.movies)
       && Array.isArray(data.screenings) && data.screenings.length > 0);
   }
-  const helpers = {nextShowtime, roomKind, SEAT_KINDS, SEAT_ROOMS, countSeatKinds, matchesMovieType, movieLanguageCodes, matchesMovieLanguage, languageName, cinemaFilms, groupOffersByCinema, summarizeMovies,
+  const helpers = {nextShowtime, roomKind, SEAT_KINDS, SEAT_ROOMS, countSeatKinds, matchesMovieType, movieLanguageCodes, matchesMovieLanguage, languageFilterKeeps, languageName, cinemaFilms, groupOffersByCinema, summarizeMovies,
     addDays, dayLabel, nextDayInfo, isNextListing, scheduleNotice, listingsName};
   if (typeof module !== 'undefined' && module.exports) module.exports = helpers;
   else window.CinemaShowtimes = helpers;

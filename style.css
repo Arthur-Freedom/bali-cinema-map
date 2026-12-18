@@ -504,8 +504,10 @@ h2 {
 .legend i.independent {
   background: var(--independent);
 }
+/* Map notices (loading, "Tap your starting point") stay readable above the pins, the You pin and popups. */
 .map-notice {
   position: absolute;
+  z-index: var(--layer-map-notice);
   top: 70px;
   left: 18px;
   padding: var(--space-3) var(--space-4);
@@ -1906,6 +1908,7 @@ h2 {
 /* Secondary controls stay in one menu, outside the browsing layout. */
 :root {
   --layer-navigation: 10;
+  --layer-map-notice: 8;
   --space-page: 20px;
 }
 .brand {
@@ -2206,6 +2209,10 @@ h2 {
     border: 1px solid var(--line);
     border-radius: 12px;
     overflow: hidden;
+    scroll-margin-top: 76px;
+  }
+  /* Coming back to a comparison scrolls its title into view below the sticky view switch. */
+  #comparison-title {
     scroll-margin-top: 76px;
   }
   .map-home {

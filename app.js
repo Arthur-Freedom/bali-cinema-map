@@ -54,6 +54,8 @@
   let cinemas = [], selected = null, map = null, ready = false;
   let mapLibraryDone = false, mapStarted = false;
   let origin = null, originMarker = null, choosing = false;
+  // Set when Compare's Nearest hint sends someone to the map: placing the point, Cancel or Escape takes them back.
+  let returnToCompare = false;
   let hovered = null, focused = null, labelPopup = null;
   let labelAnchor;
   let labelExitTimer = null;
@@ -71,7 +73,7 @@
   const languageParam = new URL(window.location.href).searchParams.get('language');
   const requestedLanguage = /^(?:[a-z]{2,3}|unknown)$/.test(languageParam || '') ? languageParam : '';
   let requestedDay = new URL(window.location.href).searchParams.get('day') === 'tomorrow' ? 'tomorrow' : '';
-  const {nextShowtime, roomKind, SEAT_KINDS, SEAT_ROOMS, countSeatKinds, matchesMovieType, movieLanguageCodes, matchesMovieLanguage, cinemaFilms, dayLabel, nextDayInfo, isNextListing, scheduleNotice} = window.CinemaShowtimes;
+  const {nextShowtime, roomKind, SEAT_KINDS, SEAT_ROOMS, countSeatKinds, matchesMovieType, movieLanguageCodes, matchesMovieLanguage, languageFilterKeeps, cinemaFilms, dayLabel, nextDayInfo, isNextListing, scheduleNotice} = window.CinemaShowtimes;
   // A movie whose spoken language no source reports yet: said the same way in the filter, the results and the overview.
   const NO_LANGUAGE = 'Language not listed';
   if (requestedExperience) setMovieExperience(requestedExperience);
@@ -81,7 +83,7 @@
   function setView(value) {
     comparing = value === 'movies';
     updateTrailer(listing?.movies.find(movie => movie.id === movieSelect.value));
-    if (comparing) { setChoosing(false); window.clearTimeout(labelExitTimer); hovered = null; focused = null; if (labelPopup) labelPopup.remove(); }
+    if (comparing) { returnToCompare = false; setChoosing(false); window.clearTimeout(labelExitTimer); hovered = null; focused = null; if (labelPopup) labelPopup.remove(); }
     app.classList.toggle('is-comparing', comparing);
     document.getElementById('view-map').setAttribute('aria-pressed', String(!comparing));
     document.getElementById('view-movies').setAttribute('aria-pressed', String(comparing));
@@ -120,13 +122,22 @@
   }
   function updateMovieChoices(preferred = movieSelect.value) {
     const matchingIds = new Set(listing.screenings.filter(s => matchesMovieType(s.format, movieExperience())).map(s => s.movieId));
-    const matches = movie => matchingIds.has(movie.id) && matchesMovieLanguage(movie, movieLanguage.value);
+    const matches = movie => matchingIds.has(movie.id) && languageFilterKeeps(movie, movieLanguage.value);
+    // Under one language, movies whose language is not listed yet come last, in their own group: reachable, never presented as in that language.
+    const notListed = movie => !matchesMovieLanguage(movie, movieLanguage.value);
     const movies = listing.movies.filter(matches);
     // A filter never drops the picked movie: it stays chosen and the results explain what the filter excludes.
     const kept = listing.movies.find(movie => movie.id === preferred && !matches(movie));
     movieSelect.replaceChildren(new Option(movies.length ? 'Choose a movie…' : 'No matching movies', ''));
-    listing.movies.filter(movie => matches(movie) || movie === kept)
-      .forEach(movie => movieSelect.add(new Option(movie === kept ? `${movie.title} (not in these filters)` : movie.title, movie.id)));
+    const choices = listing.movies.filter(movie => matches(movie) || movie === kept)
+      .map(movie => new Option(movie === kept ? `${movie.title} (not in these filters)` : movie.title, movie.id));
+    const later = listing.movies.filter(movie => matches(movie) && notListed(movie)).map(movie => movie.id);
+    choices.filter(option => !later.includes(option.value)).forEach(option => movieSelect.add(option));
+    if (later.length) {
+      const group = document.createElement('optgroup'); group.label = `${NO_LANGUAGE} yet`;
+      choices.filter(option => later.includes(option.value)).forEach(option => group.append(option));
+      movieSelect.add(group);
+    }
     movieSelect.value = movies.some(movie=>movie.id===preferred) || kept ? preferred : '';
     movieSelect.disabled = !movies.length && !kept;
     const dateText = new Intl.DateTimeFormat('en-GB', {day:'numeric', month:'short', timeZone:'Asia/Makassar'}).format(new Date(`${listing.date}T12:00:00+08:00`));
@@ -140,7 +151,8 @@
     movieLanguageInfo.replaceChildren();
     if (!movie) return;
     const codes = movieLanguageCodes(movie);
-    if (!codes.length) { movieLanguageInfo.textContent = NO_LANGUAGE; return; }
+    const filtered = movieLanguage.value && movieLanguage.value !== 'unknown' ? languageName(movieLanguage.value) : '';
+    if (!codes.length) { movieLanguageInfo.textContent = filtered ? `${NO_LANGUAGE} · may not be in ${filtered}` : NO_LANGUAGE; return; }
     const label = codes.map(languageName).join(', ');
     movieLanguageInfo.append(document.createTextNode('Language: '));
     try {
@@ -428,7 +440,7 @@
     movieSource.hidden = !movie;
     if (!movie) {
       document.getElementById('comparison-summary').textContent = listing && movieSelect.disabled ? 'No movies match these filters. Try Any in Seats & screen, or Any language.' : 'Compare ticket prices and showtimes at every cinema.';
-      const shown = new Set((listing?.movies || []).filter(m => matchesMovieLanguage(m, movieLanguage.value)).map(m => m.id));
+      const shown = new Set((listing?.movies || []).filter(m => languageFilterKeeps(m, movieLanguage.value)).map(m => m.id)); // as the movie list
       renderSeatChips((listing?.screenings || []).filter(s => shown.has(s.movieId)), 'movieId');
       renderFilmOverview();
       return;
@@ -437,7 +449,7 @@
     movieSource.href = `${movie.url.replace(/\/$/, '')}/di-bali/`;
     const all = movieOffers();
     const now = Date.now();
-    const languageMatches = matchesMovieLanguage(movie, movieLanguage.value);
+    const languageMatches = languageFilterKeeps(movie, movieLanguage.value);
     renderSeatChips(languageMatches ? all : [], 'cinemaId');
     const offers = all.filter(s => languageMatches && matchesMovieType(s.format, movieExperience()))
       .map(s => ({...s, next:nextShowtime(listing.date, s.times, now), cinema: cinemas.find(c => c.id === s.cinemaId)})).filter(s => s.cinema);
@@ -621,10 +633,13 @@
   document.getElementById('sort-use-location').addEventListener('click', () => { useLocation.click(); sortHintStatus.textContent = pointStatus.textContent; });
   const pointStatusMirror = new MutationObserver(() => { if (wantsNearest) sortHintStatus.textContent = pointStatus.textContent; });
   pointStatusMirror.observe(pointStatus, {childList:true, characterData:true, subtree:true});
-  document.getElementById('sort-choose-point').addEventListener('click', () => {
+  // Nearest needs a starting point: choose it on the map, then come back to the same comparison.
+  function chooseFromCompare() {
+    returnToCompare = true;
     switchView('map');
     if (!choosing) choosePoint.click();
-  });
+  }
+  document.getElementById('sort-choose-point').addEventListener('click', chooseFromCompare);
   // Keep next-session ordering and the film overview current while preserving focus on any result.
   function refreshUpcoming() {
     if (comparing && (priceSort.value === 'time' || !movieSelect.value) && !document.hidden && !document.getElementById('comparison').contains(document.activeElement)) renderComparison();
@@ -765,9 +780,20 @@
     const a = Math.sin((lat2-lat1)/2)**2 + Math.cos(lat1)*Math.cos(lat2)*Math.sin((lon2-lon1)/2)**2;
     return 6371.0088 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(Math.max(0,1-a)));
   }
+  function returnFromChoosing() {
+    if (!returnToCompare) return;
+    returnToCompare = false;
+    setView('movies');
+    // A point was set: show the re-sorted results. Cancelled: focus goes back to the button that left.
+    if (origin) { focusComparisonTitle(); return; }
+    const trigger = document.getElementById('sort-choose-point');
+    trigger.focus({preventScroll:true}); trigger.scrollIntoView({behavior:reduceMotion?'instant':'smooth', block:'center'});
+  }
   function distanceText(c) { return `${distance(c).toFixed(1)} km away`; }
   function setChoosing(value) {
     choosing = value; choosePoint.textContent = value ? 'Cancel choosing' : 'Choose on map';
+    const comparedTitle = returnToCompare ? listing?.movies.find(movie => movie.id === movieSelect.value)?.title : '';
+    pointHint.textContent = comparedTitle ? `Tap your starting point on the map, then you go back to ${comparedTitle}.` : 'Pick your starting point on the map.';
     choosePoint.setAttribute('aria-pressed',String(value)); pointHint.hidden = !value;
     if (map) map.getCanvas().style.cursor = value ? 'crosshair' : '';
     renderMapLabel();
@@ -791,10 +817,14 @@
     renderComparison();
   }
   function setOrigin(coords) {
+    // Use my location from the Nearest hint closes the hint: keyboard focus moves from its button to the Sort it unlocked.
+    const sortHint = document.getElementById('sort-hint'), hintHadFocus = sortHint.contains(document.activeElement);
     origin = coords; setChoosing(false);
     try { if(origin) localStorage.setItem('bali-cinema-starting-point',JSON.stringify(origin)); else localStorage.removeItem('bali-cinema-starting-point'); } catch {}
     renderOrigin();
     if(origin && ready) fit([...(matched().length ? matched() : cinemas), {coordinates:origin}]);
+    if(hintHadFocus && comparing && sortHint.hidden) priceSort.focus();
+    returnFromChoosing();
   }
 
   function matched() {
@@ -954,9 +984,11 @@
   });
   document.getElementById('clear-search').addEventListener('click',()=>{search.value='';renderSearch();search.focus();});
   home.addEventListener('click',()=>{search.value='';clearSelection();renderSearch();fit();});
+  function cancelChoosing() { setChoosing(false); returnFromChoosing(); }
   choosePoint.addEventListener('click',()=>{
-    setChoosing(!choosing);
-    if(choosing && matchMedia('(max-width:860px)').matches) document.getElementById('map-view').scrollIntoView({block:'start',behavior:reduceMotion?'instant':'smooth'});
+    if(choosing){cancelChoosing();return;}
+    setChoosing(true);
+    if(matchMedia('(max-width:860px)').matches) document.getElementById('map-view').scrollIntoView({block:'start',behavior:reduceMotion?'instant':'smooth'});
   });
   clearPoint.addEventListener('click',()=>setOrigin(null));
   useLocation.addEventListener('click',()=>{
@@ -976,7 +1008,7 @@
       pointStatus.textContent = `${reason} ${help}`;
     },{enableHighAccuracy:false,timeout:15000,maximumAge:60000});
   });
-  document.addEventListener('keydown',event=>{if(event.key==='Escape'){hovered=null;focused=null;clearSelection();setChoosing(false);}});
+  document.addEventListener('keydown',event=>{if(event.key==='Escape'){hovered=null;focused=null;clearSelection();cancelChoosing();}});
   takeEarlyRequest('cinemas',()=>fetch('./cinemas.json')).then(response=>{if(!response.ok)throw new Error('Data unavailable');return response.json();}).then(data=>{
     cinemas=data.cinemas;buildList();requestMap();renderOrigin();loadMovies();
   }).catch(showDataFailure);

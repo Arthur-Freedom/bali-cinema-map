@@ -207,7 +207,8 @@ test('the movie picker says what narrowed it, and so does the movie list: "1 mov
     const movieSelect = {options: [], value: '', disabled: false, replaceChildren(...options) { this.options = options; }, add(option) { this.options.push(option); }};
     const movieDataStatus = {textContent: ''};
     const scope = {listing, movieSelect, movieDataStatus, movieLanguage: {value: ''}, Option: function Option(text, v) { return {text, value: v}; },
-      matchesMovieType: utils.matchesMovieType, matchesMovieLanguage: () => true, movieExperience: () => value, experienceName: () => experiences[value], compareDay: day};
+      matchesMovieType: utils.matchesMovieType, matchesMovieLanguage: () => true, languageFilterKeeps: () => true, NO_LANGUAGE: 'Language not listed',
+      movieExperience: () => value, experienceName: () => experiences[value], compareDay: day};
     new Function(...Object.keys(scope), `${functionSource('updateMovieChoices')}\nreturn updateMovieChoices;`)(...Object.values(scope))('');
     return movieDataStatus.textContent;
   };
