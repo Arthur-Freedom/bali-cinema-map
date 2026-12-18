@@ -13,6 +13,7 @@ from zoneinfo import ZoneInfo
 
 from bs4 import BeautifulSoup
 from movie_tracking import parse_movie_details, update_history, archive_snapshot
+from fallback_languages import download_text
 from movie_languages import add_languages
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -257,7 +258,8 @@ def refresh(root=ROOT, source_dir=None, expected_date=None):
     target = root / 'showtimes.json'
     previous_snapshot = json.loads(target.read_text(encoding='utf-8')) if target.exists() else {}
     add_languages(movies, metadata, previous_snapshot.get('movies', []),
-                  fetch_page=None if source_dir else download_page)
+                  fetch_page=None if source_dir else download_page,
+                  fetch_fallback=None if source_dir else download_text)
     report['movieChecks'] = list(metadata.values())
     snapshot = {'date': date, 'refreshedAt': timestamp(), 'sources': sources,
                 'movies': sorted(movies.values(), key=lambda m: m['title'].casefold()), 'screenings': screenings}

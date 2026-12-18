@@ -84,6 +84,26 @@ test('today’s notice keeps its neutral tone, and early listings carry no notic
   assert.equal(early.nightNotice.hidden, true, 'tomorrow has its own caption instead');
 });
 
+test('the language line links to each source that can report it, and to no other site', () => {
+  const meta = fakeElement(), info = fakeElement();
+  const document = {getElementById: id => (id === 'movie-meta' ? meta : null), createTextNode: text => ({text}), createElement: () => fakeElement()};
+  const scope = {document, movieLanguageInfo: info, NO_LANGUAGE: 'Language not listed', movieLanguage: {value: ''},
+    movieLanguageCodes: utils.movieLanguageCodes, languageName: utils.languageName, URL};
+  const render = new Function(...Object.keys(scope), `${functionSource('renderMovieLanguage')}\nreturn renderMovieLanguage;`)(...Object.values(scope));
+  const sources = [['CGV', 'https://www.cgv.id/en/movies/info/26082500'], ['Wikidata', 'https://www.wikidata.org/wiki/Q113244839'],
+    ['Wikipedia', 'https://en.wikipedia.org/wiki/Avengers:_Doomsday'], ['Wikipedia', 'https://id.wikipedia.org/wiki/Avengers:_Doomsday'],
+    ['LSF', 'https://lsf.go.id/en/film/dune-part-three/1755']];
+  for (const [sourceName, sourceUrl] of sources) {
+    render({title: 'CLAUDE-TEST Avengers', languageInfo: {status: 'verified', codes: ['en'], sourceName, sourceUrl}});
+    const link = info.children[1];
+    assert.equal(link.href, sourceUrl, `${sourceName} is linked`);
+    assert.equal(link.textContent, 'English ↗');
+    assert.equal(link.title, `Language reported by ${sourceName}`);
+  }
+  render({title: 'CLAUDE-TEST Avengers', languageInfo: {status: 'verified', codes: ['en'], sourceName: 'CGV', sourceUrl: 'https://cgv.id.evil.example/x'}});
+  assert.deepEqual(info.children.map(node => node.text ?? node.textContent), ['Language: ', 'English'], 'an unknown host is not linked');
+});
+
 test('a movie with no reported language says "Language not listed", in the line and the filter', () => {
   const meta = fakeElement(), info = fakeElement();
   const document = {getElementById: id => (id === 'movie-meta' ? meta : null), createTextNode: text => ({text}), createElement: () => fakeElement()};
