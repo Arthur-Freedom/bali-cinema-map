@@ -107,6 +107,10 @@
     const line = V.contextLine(c);
     $('context-what').textContent = line.what;
     $('context-detail').textContent = line.detail;
+    // The bar under the small map repeats the page's own way back, named for where it goes.
+    const back = $('view').querySelector('a.back');
+    $('context-back').hidden = !back;
+    if (back) $('context-back').setAttribute('aria-label', back.textContent.replace(/^←\s*/, ''));
     document.title = V.pageTitle(c);
     window.CinemaMap?.update();
   }
@@ -325,6 +329,7 @@
   $('clock').addEventListener('input', event => { preview = Number(event.currentTarget.value); render(); });
   $('clock').addEventListener('change', event => { preview = null; store.go({at:Number(event.currentTarget.value)}); });
   $('clock-now').addEventListener('click', () => { preview = null; store.go({at:null}); $('clock').focus(); });
+  $('context-back').addEventListener('click', () => $('view').querySelector('a.back')?.click());
   $('day-today').addEventListener('click', () => showDay('today'));
   $('day-tomorrow').addEventListener('click', () => showDay('tomorrow'));
   window.addEventListener('popstate', () => {

@@ -31,16 +31,16 @@
   <link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
   <!-- One stylesheet, from this site: first paint never waits for another host. MapLibre's own stylesheet
        arrives with the map library, after the listings (app.js). -->
-  <link rel="stylesheet" href="style.css?v=island-1">
+  <link rel="stylesheet" href="style.css?v=island-2">
   <script defer src="owner-refresh.js?v=phase0-1"></script>
   <script defer src="movie-alerts.js?v=ui-polish-1"></script>
   <script defer src="showtime-utils.js?v=island-1"></script>
   <script defer src="push-notifications.js?v=phase0-1"></script>
   <script defer src="island-state.js?v=island-1"></script>
-  <script defer src="island-views.js?v=island-2"></script>
-  <script defer src="island-map.js?v=island-1"></script>
+  <script defer src="island-views.js?v=island-3"></script>
+  <script defer src="island-map.js?v=island-2"></script>
   <!-- app.js draws the listings first; it asks for MapLibre (171 kB) only once they are on screen. -->
-  <script defer src="app.js?v=island-1"></script>
+  <script defer src="app.js?v=island-2"></script>
 </head>
 <body>
   <a class="skip" href="#view">Skip to listings</a>
@@ -50,7 +50,7 @@
     <button id="settings-toggle" class="settings-toggle" type="button" popovertarget="settings-menu" aria-label="Settings and help"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3" fill="currentColor" stroke="none"/><circle cx="15" cy="17" r="3" fill="currentColor" stroke="none"/></svg><span>Settings</span></button>
   </header>
   <main id="sheet" class="sheet">
-    <div id="context-bar" class="context-bar" aria-hidden="true"><strong id="context-what"></strong><span id="context-detail"></span><button id="to-map" type="button" tabindex="-1">↑ Map</button></div>
+    <div id="context-bar" class="context-bar" aria-hidden="true"><button id="context-back" type="button" tabindex="-1" hidden aria-label="Back">←</button><strong id="context-what"></strong><span id="context-detail"></span><button id="to-map" type="button" tabindex="-1">↑ Map</button></div>
     <details id="new-movies" class="new-movies" hidden>
       <summary id="new-movies-summary"></summary>
       <p class="new-movies-note">First found in Bali · All languages · WITA dates</p>

@@ -281,3 +281,39 @@ test('the home-screen and share icons wear the Island colours, not the old green
   }
   assert.doesNotMatch(K.read('index.html'), /og:image:alt" content="[^"]*green/i, 'the share image text no longer says green');
 });
+
+// ---------- the way back (owner, 18 Dec 2026, on the Dune page: "how do i go back to all movies or all cinemas etc?!") ----------
+const cssBlock = (css, selector) => (css.match(new RegExp(`(^|\\n)${selector.replace(/[.#]/g, '\\$&')} \\{([^}]*)\\}`)) || [])[2] || '';
+
+test('a movie or cinema page opens with its way back first, drawn as a button, not as a line of text', () => {
+  for (const [query, label] of [[`?movie=${DUNE}`, '← All movies'], ['?cinema=icon-bali-xxi', '← All cinemas'], [`?movie=${DUNE}&cinema=icon-bali-xxi`, '← Dune: Part Three']]) {
+    const first = K.page(query).view().children.find(node => node && typeof node === 'object');
+    assert.ok(K.hasClass(first, 'view-nav'), `${query}: the view starts with its way back`);
+    const back = K.findAll(first, node => node.tag === 'a' && K.hasClass(node, 'back'));
+    assert.equal(back.length, 1);
+    assert.equal(K.squash(back[0]), label);
+  }
+  assert.equal(K.byClass(K.page('').view(), 'view-nav').length, 0, 'the home view has nowhere to go back to');
+  const back = cssBlock(K.read('style.css'), '.back');
+  assert.match(back, /border: 1px solid/, 'the way back has a button outline');
+  assert.match(back, /background: var\(--/, 'the way back has a button fill');
+  assert.match(back, /border-radius: 999px/, 'the way back is a pill like the other buttons');
+});
+
+test('on a wide screen the way back stays at the top of the panel while you scroll the list', () => {
+  const css = K.read('style.css'), wide = css.slice(css.indexOf('@media (min-width: 960px)'));
+  const nav = cssBlock(wide.replace(/\n  /g, '\n'), '.view-nav');
+  assert.match(nav, /position: sticky;/);
+  assert.match(nav, /top: calc\(var\(--topbar-h\) - var\(--sheet-top-pad\)\);/, 'it sticks just under the title bar, never behind it (the offset counts from inside the panel padding)');
+  assert.match(wide, /padding: var\(--sheet-top-pad\) 18px 24px;/, 'the panel padding and the sticky offset use the same number');
+  assert.match(nav, /background: var\(--paper\)/, 'rows scrolling under it stay hidden');
+});
+
+test('on a phone the bar under the small map has the same way back, so it is never a scroll away', () => {
+  assert.match(K.read('index.html'), /<div id="context-bar"[^>]*><button id="context-back" type="button" tabindex="-1" hidden aria-label="Back">←<\/button><strong id="context-what">/);
+  const app = K.read('app.js');
+  assert.match(app, /\$\('context-back'\)\.addEventListener\('click', \(\) => \$\('view'\)\.querySelector\('a\.back'\)\?\.click\(\)\);/, 'it does exactly what the page\'s own way back does');
+  assert.match(app, /\$\('context-back'\)\.hidden = !back;/, 'hidden on the home view');
+  assert.match(app, /\$\('context-back'\)\.setAttribute\('aria-label', back\.textContent\.replace\(\/\^←\\s\*\/, ''\)\)/, 'it is named for where it goes');
+  assert.match(K.read('island-map.js'), /\$\('context-back'\)\.tabIndex = porthole \? 0 : -1;/, 'reachable by keyboard only while the bar shows');
+});

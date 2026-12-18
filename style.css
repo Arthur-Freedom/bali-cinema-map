@@ -607,7 +607,10 @@ input:focus-visible {
   transform: none;
   visibility: visible;
 }
+/* The title keeps its room; the "from 19:44 · Nearest" detail is what gets cut short. */
 .context-bar strong {
+  flex: none;
+  max-width: 62%;
   min-width: 0;
   color: var(--ink);
   font: 600 15px/1.2 var(--font-display);
@@ -616,7 +619,17 @@ input:focus-visible {
   white-space: nowrap;
 }
 .context-bar span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
+}
+.context-bar #context-back {
+  margin: 0 0 0 -10px;
+  padding: 0 10px;
+  min-width: var(--touch);
+  color: var(--ink);
+  font-size: 19px;
 }
 .context-bar button {
   margin-left: auto;
@@ -741,13 +754,28 @@ input[type="range"]::-moz-range-thumb {
   color: var(--muted);
   margin: 18px 0 6px;
 }
+/* The way back: a pill like the other buttons, first in a movie or cinema view (owner, 18 Dec 2026). */
+.view-nav {
+  margin: 2px 0 8px;
+}
 .back {
   display: inline-flex;
   align-items: center;
+  gap: 6px;
   min-height: var(--touch);
+  padding: 0 16px 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper-2);
+  color: var(--ink);
   text-decoration: none;
-  font-weight: 600;
-  font-size: 14px;
+  font-weight: 700;
+  font-size: 14.5px;
+  transition: background 0.15s, border-color 0.15s;
+}
+.back:hover {
+  background: var(--sand);
+  border-color: var(--ink-2);
 }
 .notice {
   background: var(--paper-2);
@@ -1872,6 +1900,18 @@ input[type="range"]::-moz-range-thumb {
 @media (min-width: 960px) {
   :root {
     --panel: 452px;
+    /* The title bar covers the panel's top 63 px; the panel's content starts below its 74 px top padding. */
+    --topbar-h: 63px;
+    --sheet-top-pad: 74px;
+  }
+  .view-nav {
+    position: sticky;
+    /* A sticky offset counts from inside the panel's top padding, so subtract it to sit just under the title bar. */
+    top: calc(var(--topbar-h) - var(--sheet-top-pad));
+    z-index: 2;
+    margin: 0 -18px 8px;
+    padding: 6px 18px;
+    background: var(--paper);
   }
   .stage {
     clip-path: none;
@@ -1925,7 +1965,7 @@ input[type="range"]::-moz-range-thumb {
     overflow: auto;
     overscroll-behavior: contain;
     border-radius: var(--radius-lg);
-    padding: 74px 18px 24px;
+    padding: var(--sheet-top-pad) 18px 24px;
     box-shadow: var(--shadow-lg);
     scrollbar-width: thin;
   }

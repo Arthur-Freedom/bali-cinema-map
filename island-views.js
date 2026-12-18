@@ -326,7 +326,8 @@
     const missing = ctx.data.cinemas.filter(cinema => !listed.has(cinema.id));
     const playing = ctx.ui.trailer === movie.id;
     return [
-      link(ctx, '← All movies', {movie:'', cinema:''}, {class:'back', 'data-key':'back'}),
+      // The way back comes first and looks like a button (owner, 18 Dec 2026: a line of text was missed).
+      h('nav', {class:'view-nav', 'aria-label':'Back'}, link(ctx, '← All movies', {movie:'', cinema:''}, {class:'back', 'data-key':'back'})),
       h('div', {class:`movie-head${playing || !TRAILER_ID.test(movie.trailerYouTubeId || '') ? ' no-still' : ''}`}, playing ? null : trailer(ctx, movie),
         h('div', {}, h('h2', {class:'headline', id:'view-title', tabindex:'-1'}, movie.title),
           h('p', {class:'lang-line'}, languageLine(ctx, movie), movie.url ? [h('span', {'aria-hidden':'true'}, ' · '),
@@ -380,7 +381,8 @@
     const accuracy = {mall:'The pin marks the mall that hosts the cinema.', approximate:'Approximate pin · Google Maps shows the cinema itself.'}[cinema.accuracy];
     const from = ctx.state.origin ? ` · ${km(ctx, cinema)} from ${ctx.state.origin.kind === 'area' ? ctx.state.origin.name : 'your starting point'}` : '';
     const view = [
-      m.movie ? link(ctx, `← ${m.movie.title}`, {cinema:''}, {class:'back', 'data-key':'back'}) : link(ctx, '← All cinemas', {cinema:'', movie:''}, {class:'back', 'data-key':'back'}),
+      h('nav', {class:'view-nav', 'aria-label':'Back'}, m.movie ? link(ctx, `← ${m.movie.title}`, {cinema:''}, {class:'back', 'data-key':'back'})
+        : link(ctx, '← All cinemas', {cinema:'', movie:''}, {class:'back', 'data-key':'back'})),
       h('div', {class:'place-head', style:`--chain:var(--${chainKey(cinema.chain)})`}, h('span', {class:'badge', 'aria-hidden':'true'}, cinema.number),
         h('div', {}, h('h2', {class:'headline', id:'view-title', tabindex:'-1'}, cinema.name),
           h('p', {class:'address'}, `${cinema.chain} · ${cinema.area}${from}`), h('p', {class:'address'}, cinema.address),

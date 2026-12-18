@@ -334,6 +334,7 @@
     body.classList.toggle('porthole', porthole);
     $('context-bar').setAttribute('aria-hidden', String(!porthole));
     $('to-map').tabIndex = porthole ? 0 : -1;
+    $('context-back').tabIndex = porthole ? 0 : -1;
     paintFocus(); camera(false);
   }
 
