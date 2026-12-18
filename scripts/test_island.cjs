@@ -317,3 +317,80 @@ test('on a phone the bar under the small map has the same way back, so it is nev
   assert.match(app, /\$\('context-back'\)\.setAttribute\('aria-label', back\.textContent\.replace\(\/\^←\\s\*\/, ''\)\)/, 'it is named for where it goes');
   assert.match(K.read('island-map.js'), /\$\('context-back'\)\.tabIndex = porthole \? 0 : -1;/, 'reachable by keyboard only while the bar shows');
 });
+
+// ---------- polish review (owner, 18 Dec 2026: "do u think its polished and finished?", the timeline "very confusing",
+// "i do hold issue with some of the fonts/sizes", "people can't filter anymore by the official labels like IMAX?") ----------
+const LATE = K.at('2026-12-18', '23:50');
+const css = () => K.read('style.css');
+const luminance = hex => {
+  const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).map(c => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+const contrast = (a, b) => { const [x, y] = [luminance(a), luminance(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+const token = name => css().match(new RegExp(`--${name}:\\s*(#[0-9a-f]{6})`, 'i'))[1];
+
+test('a cinema page lists its movies and times, with no timeline chart to decode', () => {
+  for (const now of [NOW, LATE]) assert.equal(K.byClass(K.page('?cinema=icon-bali-xxi', {now}).view(), 'timeline').length, 0);
+  assert.doesNotMatch(css(), /\.timeline|\.tl-/, 'no leftover timeline styles');
+});
+
+test('one plain sans-serif font: no serif, no italics, no tracked capitals', () => {
+  assert.doesNotMatch(css() + K.read('index.html') + K.read('404.html'), /Fraunces/, 'no page asks for the removed serif font');
+  assert.deepEqual(fs.readdirSync(path.join(__dirname, '..', 'fonts')).filter(name => /fraunces/i.test(name)), []);
+  assert.doesNotMatch(css(), /italic/, 'nothing is set in italics');
+  assert.doesNotMatch(css(), /text-transform: uppercase/, 'labels are sentence case');
+  assert.doesNotMatch(K.read('index.html'), /<em>/, 'no italic words in the title');
+  assert.match(K.read('index.html'), /<span id="clock-live" class="live" hidden>Now<\/span>/, 'the live badge is written in sentence case, not left lower-case');
+  assert.doesNotMatch(K.read('island-views.js'), /h\('em'/, 'no italic words in the views');
+});
+
+test('text is big enough and dark enough to read: nothing under 12 px, reading text at 13 px or more, secondary text 6.5:1', () => {
+  const sizes = [...css().matchAll(/font(?:-size)?: (?:\d{3} )?(\d+(?:\.\d+)?)px/g)].map(match => Number(match[1]));
+  assert.ok(sizes.length > 40, 'the stylesheet was read');
+  assert.deepEqual(sizes.filter(size => size < 12), [], 'no text under 12 px');
+  for (const selector of ['.meta', '.card-meta', '.next small', '.stats dt', '.honest', '.eyebrow', '.scale', '.when-chip small', '.control-label', '.lang']) {
+    const size = Number((cssBlock(css(), selector).match(/font(?:-size)?: (?:\d{3} )?(\d+(?:\.\d+)?)px/) || [])[1]);
+    assert.ok(size >= 13, `${selector} is ${size} px; reading text is at least 13 px`);
+  }
+  assert.ok(contrast(token('muted'), token('paper')) >= 6.5, `secondary text contrast ${contrast(token('muted'), token('paper')).toFixed(2)}:1`);
+});
+
+test('a finished show reads "Done today" everywhere, once, and a done cinema\'s pin carries no label', () => {
+  for (const query of ['', `?movie=${DUNE}`, '?cinema=icon-bali-xxi']) {
+    const text = K.squash(K.page(query, {now:LATE}).view());
+    assert.doesNotMatch(text, /No more today|none later/, `${query || 'home'} uses one wording`);
+    assert.match(text, /Done today/, `${query || 'home'} says Done today`);
+  }
+  const stats = K.squash(K.byClass(K.page(`?movie=${DUNE}`, {now:LATE}).view(), 'stats')[0]);
+  assert.match(stats, /Done today/, 'the movie\'s "next" says Done today, not a dash');
+  const pins = [...K.page('', {now:LATE}).pins().values()];
+  assert.ok(pins.some(pin => pin.done), 'late at night some cinemas are done');
+  for (const pin of pins.filter(pin => pin.done)) assert.equal(pin.on, false, 'a done cinema\'s pin is quiet, with no label');
+  assert.doesNotMatch(K.read('island-map.js'), /Done today/, 'the map never writes a Done today label');
+});
+
+test('pin labels on a wide screen name the movie in full short form, never cut mid-word', () => {
+  const subs = [...K.page('').pins(true).values()].map(pin => pin.sub).filter(Boolean);
+  assert.ok(subs.includes('Avengers'), `"Avengers: Doomsday" is labelled "Avengers", got ${JSON.stringify(subs)}`);
+  for (const sub of subs) assert.doesNotMatch(sub, /…$/, `"${sub}" is not cut short`);
+});
+
+test('the home list names a room kind only when it is special: Big seats or Big screen, never "Regular seats" on every line', () => {
+  const text = K.squash(K.page('').view());
+  assert.doesNotMatch(text, /· Regular seats/);
+  assert.match(text, /· Big (seats|screen)/, 'special rooms still say so');
+});
+
+test('the Big screen chip names IMAX, so people looking for IMAX find it', () => {
+  const chip = K.find(K.page('').view(), node => node.tag === 'button' && /^seat:imax$/.test(node.props['data-key'] || ''));
+  assert.ok(chip, 'there is a Big screen chip');
+  assert.match(K.squash(chip), /^Big screen · IMAX\s*\d+$/);
+  assert.match(chip.props['aria-label'], /^Big screen · IMAX, \d+ (movies?|cinemas?)$/);
+});
+
+test('cinema addresses read cleanly: no stray " ," and no wrong city tacked on the end', () => {
+  for (const cinema of JSON.parse(K.read('cinemas.json')).cinemas) {
+    assert.doesNotMatch(cinema.address || '', / ,|\. ,|,,/, `${cinema.id}: ${cinema.address}`);
+    if (cinema.area !== 'Denpasar' && cinema.area !== 'Renon') assert.doesNotMatch(cinema.address || '', /, Denpasar$/, `${cinema.id} is not in Denpasar`);
+  }
+});

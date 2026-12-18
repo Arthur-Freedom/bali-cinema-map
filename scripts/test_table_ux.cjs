@@ -80,7 +80,7 @@ test('rows speak the filter\'s words: each room line is the kind first, then the
 test('chips above the rows: Any, Big seats, Big screen, Regular seats, each with how many cinemas list it', () => {
   const view = moviePage().view();
   assert.deepEqual(kindChips(view).map(c => [c.value, c.text, c.pressed, c.disabled]), [
-    ['', 'Any3', 'true', false], ['big-seats', 'Big seats2', 'false', false], ['imax', 'Big screen0', 'false', true], ['regular', 'Regular seats3', 'false', false]],
+    ['', 'Any3', 'true', false], ['big-seats', 'Big seats2', 'false', false], ['imax', 'Big screen · IMAX0', 'false', true], ['regular', 'Regular seats3', 'false', false]],
   'a kind no cinema lists is greyed out, not hidden');
   assert.equal(kindChips(view)[1].name, 'Big seats, 2 cinemas', 'the count is named for screen readers');
   assert.equal(roomChips(view), null, 'chain rooms wait until Big seats is picked');
@@ -123,7 +123,7 @@ test('before a movie is picked, the chips count movies, so "which movies have bi
     screenings:[screening('level-21-xxi', 'Premiere 2D', 50001, big), screening('denpasar-cineplex', 'Executive', 30001, big),
       screening('tsm-xxi', 'Reguler 2D', 40001, big), screening('level-21-xxi', 'Reguler 2D', 40001, plain), screening('tsm-xxi', 'Regular 2D', 40001, plain)]}});
   const home = K.page('?at=19:00', {data});
-  assert.deepEqual(kindChips(home.view()).map(c => c.name), ['Any, 2 movies', 'Big seats, 1 movie', 'Big screen, 0 movies', 'Regular seats, 2 movies']);
+  assert.deepEqual(kindChips(home.view()).map(c => c.name), ['Any, 2 movies', 'Big seats, 1 movie', 'Big screen · IMAX, 0 movies', 'Regular seats, 2 movies']);
   home.press('seat:big-seats');
   assert.deepEqual(K.findAll(K.find(home.view(), node => node.tag === 'ul' && K.hasClass(node, 'rail')), node => K.hasClass(node, 'card-title')).map(K.squash),
     ['Avengers: Doomsday'], 'one tap lists the movies with big seats');

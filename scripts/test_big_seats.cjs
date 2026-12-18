@@ -37,7 +37,7 @@ test('"Regular seats" matches the standard room of every chain, in either spelli
 test('the filter leads with the goal and names each chain beside its room', () => {
   const seats = K.find(K.page('?movie=2026/dune-messiah&experience=big-seats').view(), node => node.props.role === 'group' && node.props['aria-labelledby'] === 'seats-label');
   assert.equal(K.squash(K.byId(seats, 'seats-label')), 'Seats & screen');
-  assert.deepEqual(K.chips(seats).map(chip => K.squash(chip).replace(/\s*\d+$/, '')), ['Any', 'Big seats', 'Big screen', 'Regular seats',
+  assert.deepEqual(K.chips(seats).map(chip => K.squash(chip).replace(/\s*\d+$/, '')), ['Any', 'Big seats', 'Big screen · IMAX', 'Regular seats',
     'XXI Premiere', 'Cinépolis VIP', 'Denpasar Cineplex Executive'], 'the plain kinds first, then each chain\'s own room name');
   assert.deepEqual(Object.keys(SEAT_KINDS).slice(0, 3), ['big-seats', 'imax', 'regular'], 'Big seats comes first; chain rooms only after it is picked');
   assert.equal(SEAT_KINDS.imax, 'Big screen', 'IMAX is a screen, not a seat');

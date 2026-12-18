@@ -106,10 +106,10 @@
         open ? 'Hide earlier' : `${earlier.length} earlier`) : null,
       open ? earlier.map(chip) : null,
       later.map(chip),
-      !later.length ? h('span', {class:'t none'}, m.clock.isToday || m.clock.isPast ? 'none later today' : 'none later') : null);
+      !later.length ? h('span', {class:'t none'}, m.clock.isToday || m.clock.isPast ? 'Done today' : 'Nothing later') : null);
   }
   function nextBlock(ctx, m, session) {
-    if (!session) return h('div', {class:'next done'}, h('b', {}, m.clock.isToday || m.clock.isPast ? 'No more today' : 'Nothing later'));
+    if (!session) return h('div', {class:'next done'}, h('b', {}, m.clock.isToday || m.clock.isPast ? 'Done today' : 'Nothing later'));
     return h('div', {class:'next'}, h('b', {}, session.time), m.clock.live ? h('small', {}, U.startsIn(session.start, ctx.now)) : null);
   }
   function notice(text, ...actions) { return h('div', {class:'notice', role:'status'}, h('p', {}, text), actions.length ? h('p', {class:'notice-actions'}, actions) : null); }
@@ -129,6 +129,7 @@
   }
 
   // ---------- controls ----------
+  const OFFICIAL = {imax:'IMAX'};
   function seatChips(ctx, offers, by) {
     const counts = U.countSeatKinds(offers, by);
     const value = ctx.state.experience;
@@ -140,7 +141,8 @@
       disabled:!count && !pressed && choice !== '',
       onclick:() => ctx.act.seats(choice, tier)}),
     KINDS.includes(choice) || choice === 'other' ? h('span', {class:`kind-dot k-${choice}`}) : null, parts, h('small', {}, count));
-    const kinds = [['', 'Any'], ...KINDS.map(kind => [kind, U.SEAT_KINDS[kind]])];
+    // The official name rides on the plain one, so people looking for IMAX find it (owner, 18 Dec 2026).
+    const kinds = [['', 'Any'], ...KINDS.map(kind => [kind, OFFICIAL[kind] ? `${U.SEAT_KINDS[kind]} · ${OFFICIAL[kind]}` : U.SEAT_KINDS[kind]])];
     if (counts.other || family === 'other') kinds.push(['other', U.SEAT_KINDS.other]);
     const roomCount = room => new Set(offers.filter(offer => U.matchesMovieType(offer.format, room)).map(offer => offer[by])).size;
     // A chain's room names the chain, then the room; narrow phones show only the chain (the spoken name stays whole).
@@ -148,7 +150,8 @@
     if (!counts.all && !value) return null;
     return h('div', {class:'seats', role:'group', 'aria-labelledby':'seats-label'},
       h('p', {class:'control-label', id:'seats-label'}, 'Seats & screen'),
-      h('div', {class:'chips'}, kinds.map(([kind, label]) => chip(kind, label, kind ? counts[kind] || 0 : counts.all || 0, kind === family, 'kind')),
+      h('div', {class:'chips'}, kinds.map(([kind, label]) => chip(kind, label, kind ? counts[kind] || 0 : counts.all || 0, kind === family, 'kind',
+        OFFICIAL[kind] ? [U.SEAT_KINDS[kind], h('span', {class:'chip-official'}, ` · ${OFFICIAL[kind]}`)] : [label])),
         h('button', keyed('guide', {type:'button', class:'link-btn guide-link', 'aria-controls':'settings-menu', onclick:event => ctx.act.guide(event.currentTarget)}), 'What do these mean?')),
       family === 'big-seats' ? h('div', {class:'chips chain-row', role:'group', 'aria-label':'Big seats by chain'},
         h('span', {class:'control-label'}, 'By chain'),
@@ -194,6 +197,8 @@
         h('p', {class:'meta'}, meta)),
       next, body, extra);
   }
+  // A home line names the room only when it is special (Big seats, Big screen): "Regular seats" on every line was noise.
+  const special = (title, format) => { const kind = U.roomKind(format).kind; return kind === 'regular' ? title : `${title} · ${kind === 'other' ? 'Other room' : U.SEAT_KINDS[kind]}`; };
   const chainKey = chain => ({XXI:'xxi', 'Cinépolis':'cinepolis'}[chain] || 'independent');
   function areaGroups(cinemas) {
     const areas = [...new Set(cinemas.map(cinema => cinema.area))]
@@ -217,9 +222,9 @@
     const upcoming = summaries.some(item => item.next);
     const seats = seatsWords(ctx);
     const nothingLeft = summaries.length > 0 && !upcoming && !m.early && m.clock.isToday;
-    const title = m.early ? ['On presale for ', h('em', {}, longDate(m.listing.date))]
-      : m.clock.isPast ? [h('em', {}, U.listingsName(m.listing.date, m.today))]
-        : nothingLeft ? ['Nothing left ', h('em', {}, m.clock.set ? `after ${m.clock.label}` : 'today')] : ['What’s on ', h('em', {}, `from ${m.clock.label}`)];
+    const title = m.early ? ['On presale for ', h('span', {class:'accent'}, longDate(m.listing.date))]
+      : m.clock.isPast ? [h('span', {class:'accent'}, U.listingsName(m.listing.date, m.today))]
+        : nothingLeft ? ['Nothing left ', h('span', {class:'accent'}, m.clock.set ? `after ${m.clock.label}` : 'today')] : ['What’s on ', h('span', {class:'accent'}, `from ${m.clock.label}`)];
     head.push(
       h('h2', {class:'headline', id:'view-title', tabindex:'-1'}, title),
       h('p', {class:'sub'}, summaries.length
@@ -235,7 +240,7 @@
     return h('ul', {class:'rail', 'aria-label':m.early ? 'Movies on presale' : 'Movies'}, summaries.map(({movie, venues, lowest, next}) => {
       const codes = U.movieLanguageCodes(movie);
       const when = next ? h('span', {class:'when-chip'}, next.time, m.early ? h('small', {}, 'first show') : m.clock.live ? h('small', {}, U.startsIn(next.start, ctx.now)) : null)
-        : h('span', {class:'when-chip done'}, 'No more today');
+        : h('span', {class:'when-chip done'}, 'Done today');
       return h('li', {}, link(ctx, [
         h('span', {class:'poster'}, still(ctx, movie), when),
         h('span', {class:'card-title'}, movie.title),
@@ -260,7 +265,7 @@
         list.children.push(cinemaRow(ctx, cinema, {dim:!playing.has(cinema.id), changes:{cinema:cinema.id, movie:''},
           next:playing.has(cinema.id) ? nextBlock(ctx, m, sessions[0]) : h('div', {class:'next done'}, h('b', {}, 'Nothing listed')),
           body:lines.length ? h('ul', {class:'upnext'}, lines.map(({time, screening}) => h('li', {}, h('b', {}, time),
-            h('span', {}, `${titleOf(screening.movieId)} · ${U.SEAT_KINDS[U.roomKind(screening.format).kind]}`)))) : null}));
+            h('span', {}, special(titleOf(screening.movieId), screening.format))))) : null}));
       }
     }
     return list;
@@ -336,7 +341,7 @@
       h('dl', {class:'stats'},
         h('div', {}, h('dt', {}, 'cinemas'), h('dd', {}, `${groups.length}/${ctx.data.cinemas.length}`)),
         h('div', {}, h('dt', {}, 'listed prices'), h('dd', {class:'range'}, range)),
-        h('div', {}, h('dt', {}, soonestSession ? `next · ${soonest.cinema.name.replace(/^Cinépolis /, '')}` : 'next'), h('dd', {}, soonestSession ? soonestSession.time : '—'))),
+        h('div', {}, h('dt', {}, soonestSession ? `next · ${soonest.cinema.name.replace(/^Cinépolis /, '')}` : 'next'), h('dd', {}, soonestSession ? soonestSession.time : m.clock.isToday || m.clock.isPast ? 'Done today' : '—'))),
       h('div', {class:'controls'}, seatChips(ctx, languageKeeps ? everything : [], 'cinemaId'),
         h('div', {class:'row-2'}, sortControl(ctx), languageSelect(ctx, m))),
       waiting ? wherePrompt(ctx) : ctx.state.origin ? originLine(ctx) : null,
@@ -404,12 +409,11 @@
     if (filters.length) view.push(h('p', {class:'filter-line'}, `Showing ${filters.join(' · ')} only. `, button('clear-filters', 'Show everything', () => ctx.act.set({experience:'', language:''}))));
     view.push(dayNotice(ctx, m, {allStarted:here.length > 0 && here.every(offer => !offer.next)}));
     if (!order.length) return [...view, notice(filters.length ? 'Nothing listed here with these filters.' : 'No movies in the saved listings for this cinema.')];
-    view.push(timeline(ctx, m, cinema, order, films));
     for (const id of order) {
       const film = m.listing.movies.find(movie => movie.id === id);
       const rooms = [...films.get(id)].sort((a, b) => (a.price ?? Infinity) - (b.price ?? Infinity));
       view.push(h('section', {class:'film-block'},
-        h('h3', {}, link(ctx, film.title, {movie:id, cinema:''}, {'data-key':`film:${id}`})),
+        h('h3', {}, link(ctx, [film.title, h('span', {class:'chev', 'aria-hidden':'true'}, ' ›')], {movie:id, cinema:''}, {'data-key':`film:${id}`})),
         h('p', {class:'lang-line'}, languageLine(ctx, film, {linked:false})),
         h('div', {class:'rooms'}, rooms.map(offer => h('div', {class:'room'},
           h('p', {class:'room-line'}, kindLabel(offer.format), roomName(offer.format), h('span', {class:'price'}, Number.isFinite(offer.price) ? U.rupiah(offer.price) : 'Price not listed')),
@@ -417,23 +421,6 @@
     }
     return view;
   }
-  // Today at a glance: one track per movie and room, a tick at each start, a coral line at the clock.
-  function timeline(ctx, m, cinema, order, films) {
-    const start = 600, end = 24 * 60;
-    const at = minutes => `${(((Math.min(end, Math.max(start, minutes)) - start) / (end - start)) * 100).toFixed(2)}%`;
-    const toMinutes = time => Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5));
-    const rows = order.flatMap(id => films.get(id).map(offer => {
-      const room = U.roomKind(offer.format);
-      const ticks = [...offer.split.earlier, ...offer.split.later].map(session => h('i', {class:session.past ? 'past' : '', style:`left:${at(toMinutes(session.time))}`}));
-      return h('div', {class:'tl-row'}, h('p', {class:'tl-label'}, h('b', {}, m.listing.movies.find(movie => movie.id === id)?.title),
-        h('span', {class:`kind-dot k-${room.kind}`}), h('span', {class:'rn'}, room.name)),
-      h('div', {class:'tl-track', style:`--kind:var(--k-${room.kind})`}, ticks,
-        m.clock.isToday || m.clock.set ? h('span', {class:'tl-now', style:`left:${at(m.clock.minutes)}`}) : null));
-    }));
-    return h('div', {class:'timeline', role:'img', 'aria-label':`Showtimes at ${cinema.name} between 10:00 and midnight; each movie's times are listed below`},
-      h('div', {class:'tl-axis', 'aria-hidden':'true'}, [10, 12, 14, 16, 18, 20, 22].map(hour => h('span', {style:`left:${at(hour * 60)}`}, hour))), rows);
-  }
-
   function renderFailure(ctx) {
     return [h('h2', {class:'headline', id:'view-title', tabindex:'-1'}, 'Bali’s cinemas'),
       h('div', {class:'notice is-stale', role:'alert'}, h('p', {}, 'Cinema data could not load. Check your connection and try again.'),
@@ -472,6 +459,13 @@
   }
 
   // ---------- the map's pins: each says what you can see there next ----------
+  // "Avengers: Doomsday" → "Avengers" on a pin, unless another listed movie shares that first part.
+  function shortTitle(title, movies) {
+    const head = title.split(/:\s/)[0].trim();
+    const shared = movies.filter(movie => movie.title.split(/:\s/)[0].trim() === head).length > 1;
+    const name = head.length >= 3 && !shared ? head : title;
+    return name.length > 18 ? `${name.slice(0, name.lastIndexOf(' ', 17) > 8 ? name.lastIndexOf(' ', 17) : 17)}…` : name;
+  }
   function pinModel(ctx, {wide = false} = {}) {
     const m = model(ctx);
     const pins = new Map();
@@ -482,9 +476,10 @@
       const first = U.cinemaSessions(mine, cinema.id, m.listing?.date, m.clock?.ms, m.clock?.now)[0] || null;
       const title = first ? m.listing.movies.find(movie => movie.id === first.screening.movieId)?.title || '' : '';
       const sub = !first ? '' : m.movie ? (Number.isFinite(first.screening.price) ? U.shortRupiah(first.screening.price) : '')
-        : wide ? (title.length > 14 ? `${title.slice(0, 13)}…` : title) : '';
+        : wide ? shortTitle(title, m.listing.movies) : '';
       const label = `${cinema.number}, ${cinema.name}${first ? `: ${m.movie ? m.movie.title : title} next at ${first.time}` : mine.length ? ': no more shows today' : m.movie ? `: not showing ${m.movie.title}` : ''}`;
-      pins.set(cinema.id, {on:mine.length > 0, done:mine.length > 0 && !first, time:first?.time || '', start:first?.start ?? Infinity, sub, label,
+      // A cinema whose shows are all over is quiet (no label): at night "Done today" on every pin was clutter.
+      pins.set(cinema.id, {on:Boolean(first), done:mine.length > 0 && !first, time:first?.time || '', start:first?.start ?? Infinity, sub, label,
         seat:Boolean(first) && U.roomKind(first.screening.format).kind === 'big-seats'});
     }
     return pins;

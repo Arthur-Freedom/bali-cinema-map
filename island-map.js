@@ -201,7 +201,7 @@
       tag.replaceChildren();
       if (info.on) {
         if (info.seat) tag.append(seatIcon());
-        const time = document.createElement('b'); time.textContent = info.done ? 'Done today' : info.time;
+        const time = document.createElement('b'); time.textContent = info.time;
         tag.append(time);
         if (info.sub) { const sub = document.createElement('small'); sub.textContent = info.sub; tag.append(sub); }
       }

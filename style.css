@@ -1,20 +1,7 @@
 /* ISLAND (owner's choice, 18 Dec 2026): the island map first, a sea-ink and sand basemap, projector-amber pins,
-   coral for what you are looking at. Fraunces for display, Space Grotesk for everything you read and press.
-   Both fonts are self-hosted (SIL OFL 1.1: fonts/OFL.txt, fonts/Fraunces-OFL.txt) and never preloaded. */
-@font-face {
-  font-family: "Fraunces";
-  font-style: normal;
-  font-weight: 600;
-  font-display: swap;
-  src: url(fonts/fraunces-600.woff2) format("woff2");
-}
-@font-face {
-  font-family: "Fraunces";
-  font-style: italic;
-  font-weight: 400;
-  font-display: swap;
-  src: url(fonts/fraunces-italic-400.woff2) format("woff2");
-}
+   coral for what you are looking at. One plain sans-serif, Space Grotesk, for everything (owner, 18 Dec 2026: serif and
+   small grey text were hard to read): upright type only, sentence-case labels, nothing under 12 px, reading text 13 px
+   or more. Self-hosted (SIL OFL 1.1: fonts/OFL.txt) and never preloaded. */
 @font-face {
   font-family: "Space Grotesk";
   font-style: normal;
@@ -58,7 +45,7 @@
   --card: #fffdf7;
   --ink: #1d282c;
   --ink-2: #4a585c;
-  --muted: #5f6b6d; /* 5:1 on paper */
+  --muted: #4e5a5c; /* 6.6:1 on paper */
   --line: #e2d5b9;
   --lamp: #ffb547; /* projector amber: pins and the next showtime */
   --lamp-ink: #96570a; /* amber you can read on paper (4.7:1) */
@@ -76,7 +63,6 @@
   --focus: #c2410c; /* 5:1 on paper; on the sea it turns amber, below */
   --focus-ring: 3px solid var(--focus);
   --focus-offset: 2px;
-  --font-display: "Fraunces", Georgia, serif;
   --font-body: "Space Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
   --control-h: 40px; /* 44 px on touch, below */
   --touch: 44px;
@@ -228,7 +214,7 @@ input:focus-visible {
 .topbar h1 {
   margin-right: auto;
   min-width: 0;
-  font: 600 16px/1 var(--font-display);
+  font: 700 16px/1 var(--font-body);
   letter-spacing: -0.01em;
 }
 .brand {
@@ -240,9 +226,8 @@ input:focus-visible {
   text-decoration: none;
   white-space: nowrap;
 }
-.brand em {
-  font-style: italic;
-  font-weight: 400;
+.brand .accent {
+  font-weight: 700;
   color: var(--lamp-ink);
 }
 .brand-mark {
@@ -316,7 +301,7 @@ input:focus-visible {
 }
 .map .maplibregl-ctrl-attrib {
   background: rgba(251, 246, 234, 0.85);
-  font-size: 11px;
+  font-size: 12px;
 }
 .map .maplibregl-ctrl-attrib a {
   color: var(--ink);
@@ -411,7 +396,7 @@ input:focus-visible {
   color: var(--ink);
   border-radius: 9px;
   padding: 4px 8px 4px 7px;
-  font: 600 12px/1.15 var(--font-body);
+  font: 600 13px/1.15 var(--font-body);
   box-shadow: 0 3px 10px rgba(10, 42, 50, 0.28);
   display: flex;
   align-items: center;
@@ -426,12 +411,12 @@ input:focus-visible {
 .tag small {
   color: var(--ink-2);
   font-weight: 500;
-  font-size: 11.5px;
+  font-size: 12.5px;
 }
 .tag.done b {
   color: var(--muted);
   font-weight: 600;
-  font-size: 12px;
+  font-size: 13px;
 }
 .tag.focus {
   background: var(--coral);
@@ -455,7 +440,7 @@ input:focus-visible {
 .tag.origin-tag {
   background: var(--sea);
   color: var(--paper);
-  font-size: 11.5px;
+  font-size: 12.5px;
   padding: 3px 8px;
 }
 .stage-ui {
@@ -613,7 +598,7 @@ input:focus-visible {
   max-width: 62%;
   min-width: 0;
   color: var(--ink);
-  font: 600 15px/1.2 var(--font-display);
+  font: 700 15px/1.2 var(--font-body);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -659,16 +644,14 @@ input:focus-visible {
   font-weight: 500;
 }
 .when output {
-  font: 600 22px/1 var(--font-display);
+  font: 700 22px/1 var(--font-body);
   color: var(--ink);
   margin-left: 4px;
   letter-spacing: -0.02em;
 }
 .live {
-  font-size: 11px;
+  font-size: 13.5px;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
   color: var(--sea-ink);
   background: var(--lamp);
   border-radius: 6px;
@@ -723,7 +706,7 @@ input[type="range"]::-moz-range-thumb {
   position: relative;
   height: 14px;
   margin: 0 13px;
-  font-size: 11px;
+  font-size: 13px;
   color: var(--muted);
 }
 .scale span {
@@ -733,13 +716,11 @@ input[type="range"]::-moz-range-thumb {
 
 /* headings, notices, buttons */
 .headline {
-  font: 600 26px/1.08 var(--font-display);
+  font: 700 26px/1.08 var(--font-body);
   letter-spacing: -0.02em;
   margin: 10px 0 4px;
 }
-.headline em {
-  font-style: italic;
-  font-weight: 400;
+.headline .accent {
   color: var(--lamp-ink);
 }
 .sub {
@@ -748,10 +729,8 @@ input[type="range"]::-moz-range-thumb {
   font-size: 14px;
 }
 .eyebrow {
-  font: 600 12px/1.3 var(--font-body);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--muted);
+  font: 700 13.5px/1.3 var(--font-body);
+  color: var(--ink-2);
   margin: 18px 0 6px;
 }
 /* The way back: a pill like the other buttons, first in a movie or cinema view (owner, 18 Dec 2026). */
@@ -900,26 +879,26 @@ input[type="range"]::-moz-range-thumb {
 .when-chip small {
   display: block;
   font-weight: 500;
-  font-size: 11.5px;
+  font-size: 13px;
 }
 .when-chip.done {
   font-size: 13px;
 }
 .card-title {
   display: block;
-  font: 600 16px/1.15 var(--font-display);
+  font: 700 16px/1.15 var(--font-body);
   margin: 7px 2px 2px;
   letter-spacing: -0.01em;
 }
 .card-meta {
   display: block;
   margin: 0 2px;
-  font-size: 12.5px;
+  font-size: 13.5px;
   color: var(--ink-2);
 }
 .lang {
   display: inline-block;
-  font-size: 11.5px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--ink-2);
   background: var(--paper-2);
@@ -929,7 +908,6 @@ input[type="range"]::-moz-range-thumb {
 }
 .lang.unlisted {
   color: var(--muted);
-  font-style: italic;
   font-weight: 500;
 }
 @media (hover: hover) {
@@ -947,7 +925,7 @@ input[type="range"]::-moz-range-thumb {
   scroll-margin-top: calc(var(--porthole) + 52px);
 }
 .control-label {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted);
   font-weight: 600;
   margin: 0 0 4px;
@@ -978,7 +956,7 @@ input[type="range"]::-moz-range-thumb {
 }
 .chip small {
   font-weight: 500;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted);
 }
 .chip[aria-pressed="true"] {
@@ -1084,7 +1062,7 @@ input[type="range"]::-moz-range-thumb {
   margin: 6px 0 8px;
 }
 .where h3 {
-  font: 600 16px/1.2 var(--font-display);
+  font: 700 16px/1.2 var(--font-body);
   margin: 0 0 6px 2px;
 }
 /* Chips 40 px tall, rows 44 px apart: every chip keeps a 44 px target without overlapping its neighbours. */
@@ -1138,7 +1116,7 @@ input[type="range"]::-moz-range-thumb {
   gap: 8px;
 }
 .area-head {
-  font: italic 400 15px/1 var(--font-display);
+  font: 700 14px/1.2 var(--font-body);
   color: var(--ink-2);
   margin: 12px 2px 0;
   display: flex;
@@ -1198,7 +1176,7 @@ input[type="range"]::-moz-range-thumb {
   min-width: 0;
 }
 .cine h3 {
-  font: 600 16.5px/1.2 var(--font-display);
+  font: 700 16.5px/1.2 var(--font-body);
   letter-spacing: -0.01em;
 }
 .cine h3 a {
@@ -1225,7 +1203,7 @@ input[type="range"]::-moz-range-thumb {
   }
 }
 .meta {
-  font-size: 12.5px;
+  font-size: 13.5px;
   color: var(--ink-2);
   margin: 1px 0 0;
 }
@@ -1234,12 +1212,12 @@ input[type="range"]::-moz-range-thumb {
 }
 .next b {
   display: block;
-  font: 600 21px/1 var(--font-display);
+  font: 700 21px/1 var(--font-body);
   letter-spacing: -0.02em;
 }
 .next small {
   color: var(--ink-2);
-  font-size: 11.5px;
+  font-size: 13px;
 }
 .next.done b {
   font: 600 13px/1.2 var(--font-body);
@@ -1299,7 +1277,7 @@ input[type="range"]::-moz-range-thumb {
 }
 .lowest {
   margin-left: 6px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--sea);
   background: #d9ebe6;
@@ -1399,7 +1377,7 @@ input[type="range"]::-moz-range-thumb {
   padding: 4px 9px 4px 7px;
   border-radius: 999px;
   background: rgba(10, 42, 50, 0.82);
-  font-size: 12.5px;
+  font-size: 13.5px;
   font-weight: 700;
 }
 .trailer.playing {
@@ -1421,9 +1399,6 @@ input[type="range"]::-moz-range-thumb {
   font-weight: 600;
   padding-block: 12px;
 }
-.unlisted {
-  font-style: italic;
-}
 .stats {
   display: flex;
   flex-wrap: wrap;
@@ -1438,12 +1413,12 @@ input[type="range"]::-moz-range-thumb {
   min-width: 0;
 }
 .stats dt {
-  font-size: 11.5px;
+  font-size: 13px;
   color: var(--ink-2);
 }
 .stats dd {
   margin: 0;
-  font: 600 18px/1.15 var(--font-display);
+  font: 700 18px/1.15 var(--font-body);
   letter-spacing: -0.01em;
 }
 
@@ -1479,77 +1454,22 @@ input[type="range"]::-moz-range-thumb {
   color: var(--ink-2);
   margin: 0 0 6px;
 }
-.timeline {
-  margin: 8px 0 4px;
-  padding: 10px 12px 6px;
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-}
-.tl-axis,
-.tl-track {
-  position: relative;
-}
-.tl-axis {
-  height: 16px;
-  font-size: 10.5px;
-  color: var(--muted);
-}
-.tl-axis span {
-  position: absolute;
-  transform: translateX(-50%);
-}
-.tl-row {
-  margin: 4px 0 8px;
-}
-.tl-label {
-  display: flex;
-  gap: 6px;
-  align-items: center;
-  margin: 0 0 3px;
-  font-size: 12.5px;
-  min-width: 0;
-}
-.tl-label b {
-  font: 600 13.5px/1.2 var(--font-display);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.tl-track {
-  height: 14px;
-  background: repeating-linear-gradient(to right, var(--line) 0 1px, transparent 1px calc(100% / 14));
-  border-radius: 4px;
-}
-.tl-track i {
-  position: absolute;
-  top: 2px;
-  width: 4px;
-  height: 10px;
-  margin-left: -2px;
-  border-radius: 2px;
-  background: var(--kind, var(--k-regular));
-}
-.tl-track i.past {
-  opacity: 0.3;
-}
-.tl-now {
-  position: absolute;
-  top: -3px;
-  bottom: -3px;
-  width: 2px;
-  background: var(--coral);
-  border-radius: 1px;
-}
 .film-block {
   margin-top: 14px;
 }
 .film-block h3 {
-  font: 600 18px/1.2 var(--font-display);
+  font: 700 18px/1.2 var(--font-body);
 }
 .film-block h3 a {
   color: inherit;
+  text-decoration: none;
+}
+.film-block h3 a:hover {
+  text-decoration: underline;
   text-underline-offset: 3px;
+}
+.chev {
+  color: var(--brand);
 }
 .film-block .rooms {
   margin-top: 6px;
@@ -1560,7 +1480,7 @@ input[type="range"]::-moz-range-thumb {
   margin-top: 22px;
   padding-top: 12px;
   border-top: 1px dashed var(--line);
-  font-size: 12.5px;
+  font-size: 13.5px;
   color: var(--muted);
 }
 .honest p {
@@ -1604,12 +1524,12 @@ input[type="range"]::-moz-range-thumb {
   font-weight: 600;
 }
 .new-movies-note {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted);
   margin: 0 0 8px;
 }
 .new-movies h3 {
-  font-size: 12px;
+  font-size: 13px;
   margin: 12px 0 0;
 }
 .new-movies li {
@@ -1623,7 +1543,7 @@ input[type="range"]::-moz-range-thumb {
 }
 .new-movies li small {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
 }
 .new-movies-earlier {
   border-top: 1px solid var(--line);
@@ -1663,7 +1583,7 @@ input[type="range"]::-moz-range-thumb {
   padding: 16px 0 10px;
 }
 .settings-heading h2 {
-  font: 600 21px/1.1 var(--font-display);
+  font: 700 21px/1.1 var(--font-body);
   letter-spacing: -0.01em;
 }
 .settings-heading button {
@@ -1845,14 +1765,14 @@ input[type="range"]::-moz-range-thumb {
   padding: 8px 0 0;
 }
 .settings-menu .push-preferences p {
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.5;
   margin: 4px 0 12px;
 }
 .settings-footer {
   padding-top: 12px;
   border-top: 1px solid var(--line);
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted);
 }
 .settings-footer p {
@@ -1989,4 +1909,16 @@ input[type="range"]::-moz-range-thumb {
     animation: none !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* Times line up in columns. */
+.next b,
+.when output,
+.stats dd,
+.t,
+.upnext b {
+  font-variant-numeric: tabular-nums;
+}
+.chip-official {
+  font-weight: 500;
 }

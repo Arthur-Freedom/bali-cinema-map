@@ -24,6 +24,9 @@ const schedule = {
   ],
 };
 const at = time => Date.parse(`2026-12-17T${time}:00+08:00`);
+
+// A movie heading as a screen reader hears it: the › after it is decoration (aria-hidden).
+const heading = block => K.squash(K.find(block, node => node.tag === 'h3')).replace(/\s*›$/, '');
 
 test('lists each film once per cinema, soonest next session first, with formats cheapest first', () => {
   const films = cinemaFilms(schedule, 'beachwalk', at('16:00'));
@@ -63,7 +66,7 @@ test('a cinema\'s page lists today\'s movies, soonest first, rooms cheapest firs
   const p = K.page('?cinema=icon-bali-xxi', {now:K.at('2026-12-18', '16:00')});
   const view = p.view();
   const blocks = K.findAll(view, node => K.hasClass(node, 'film-block'));
-  assert.deepEqual(blocks.map(block => K.squash(K.find(block, node => node.tag === 'h3'))), ['Avengers: Doomsday', 'Dune: Part Three'], 'soonest next session first');
+  assert.deepEqual(blocks.map(block => heading(block)), ['Avengers: Doomsday', 'Dune: Part Three'], 'soonest next session first');
   const avengers = blocks[0];
   const prices = K.byClass(avengers, 'price').map(node => Number(K.squash(node).replace(/\D/g, '')));
   assert.deepEqual(prices, [...prices].sort((a, b) => a - b), 'rooms cheapest first');
@@ -77,10 +80,10 @@ test('a movie whose sessions here have all started goes last on the cinema page,
   // Beachwalk XXI's last Dune starts 18:15; Avengers plays later.
   const p = K.page('?cinema=beachwalk-xxi', {now:K.at('2026-12-18', '19:00')});
   const blocks = K.findAll(p.view(), node => K.hasClass(node, 'film-block'));
-  assert.deepEqual(blocks.map(block => K.squash(K.find(block, node => node.tag === 'h3'))), ['Avengers: Doomsday', 'Dune: Part Three']);
+  assert.deepEqual(blocks.map(block => heading(block)), ['Avengers: Doomsday', 'Dune: Part Three']);
   const dune = blocks.at(-1);
   assert.equal(K.byClass(dune, 'next').length, 0, 'nothing marked next');
-  assert.match(K.squash(dune), /none later today/);
+  assert.match(K.squash(dune), /Done today/);
 });
 
 test('on phones the camera keeps the cinema you are reading inside the porthole, also with reduced motion', () => {
