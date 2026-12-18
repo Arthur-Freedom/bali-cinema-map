@@ -133,7 +133,7 @@ test('Sort sits in the results header, not in the filter stack', () => {
 
 test('Nearest to me stays pickable and says it needs a starting point', () => {
   assert.doesNotMatch(app, /option\[value="distance"\]'\)\.disabled\s*=/, 'the Nearest option is never greyed out without a reason');
-  assert.match(app, /Nearest to me \(set a starting point\)/);
+  assert.match(html, /<option value="distance">Nearest to me<\/option>/, 'the hint under Sort says why, so the option keeps its plain name');
   assert.match(html, /id="sort-hint"[^>]*>[\s\S]*?id="sort-use-location"[\s\S]*?id="sort-choose-point"/, 'the hint offers both ways to set a starting point');
 });
 

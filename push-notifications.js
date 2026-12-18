@@ -1,5 +1,8 @@
 'use strict';
 (() => {
+  // Alerts are the owner's: the section shows for the owner on this device, or while this device still
+  // receives alerts (so "Turn off on this device" stays reachable). Visitors see Settings' help only.
+  const controls=document.getElementById('push-controls');
   const status=document.getElementById('push-status');
   const enable=document.getElementById('push-enable');
   const disable=document.getElementById('push-disable');
@@ -35,6 +38,7 @@
   function render(message) {
     const permission=supported ? Notification.permission : 'default';
     const active=Boolean(subscription && deviceId && permission==='granted');
+    controls.hidden=!(active || signedIn || window.CinemaOwner?.present);
     enable.hidden=!supported || (ios&&!standalone) || active || !signedIn;
     enable.disabled=busy || !publicKey || permission==='denied';
     disable.hidden=!active; disable.disabled=busy;
@@ -74,7 +78,7 @@
     publicKey=null; configReady=false; closeLanguages();
     render();
     if(signedIn) {
-      document.getElementById('push-controls').open=true;
+      controls.open=true;
       try {
         const config=await window.CinemaOwner.api('/api/push/config');
         if(version!==configVersion) return;
