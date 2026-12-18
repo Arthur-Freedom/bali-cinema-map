@@ -1,6 +1,6 @@
 {
   "date": "2026-12-19",
-  "refreshedAt": "2026-12-18T11:35:47+08:00",
+  "refreshedAt": "2026-12-18T14:32:27+08:00",
   "movies": [
     {
       "id": "2026/3726-mdpl",
@@ -22,7 +22,17 @@
       "id": "2026/avengers-doomsday",
       "title": "Avengers: Doomsday",
       "url": "https://jadwalnonton.com/film/2026/avengers-doomsday/",
-      "trailerYouTubeId": "MOw5XhtHdLo"
+      "trailerYouTubeId": "MOw5XhtHdLo",
+      "languageInfo": {
+        "status": "verified",
+        "codes": [
+          "en"
+        ],
+        "reportedLanguage": "English",
+        "sourceName": "CGV",
+        "sourceUrl": "https://www.cgv.id/en/movies/info/26082500",
+        "checkedAt": "2026-12-18T06:31:52+00:00"
+      }
     },
     {
       "id": "2026/dune-messiah",

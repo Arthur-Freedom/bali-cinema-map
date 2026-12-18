@@ -1,6 +1,6 @@
 {
   "date": "2026-12-18",
-  "refreshedAt": "2026-12-18T11:35:32+08:00",
+  "refreshedAt": "2026-12-18T14:32:10+08:00",
   "sources": [
     {
       "cinemaId": "beachwalk-xxi",
@@ -87,9 +87,14 @@
       "url": "https://jadwalnonton.com/film/2026/avengers-doomsday/",
       "trailerYouTubeId": "MOw5XhtHdLo",
       "languageInfo": {
-        "status": "unknown",
-        "codes": [],
-        "checkedAt": "2026-12-17T15:20:03+00:00"
+        "status": "verified",
+        "codes": [
+          "en"
+        ],
+        "reportedLanguage": "English",
+        "sourceName": "CGV",
+        "sourceUrl": "https://www.cgv.id/en/movies/info/26082500",
+        "checkedAt": "2026-12-18T06:31:52+00:00"
       },
       "firstSeenAt": "2026-12-16T18:12:04+08:00"
     },
