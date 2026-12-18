@@ -35,7 +35,8 @@ const clocks=`(() => { if (window.top !== window) return;
   }});
   new MutationObserver(() => {
     const q = id => document.getElementById(id);
-    if (q('count')?.textContent && q('count').textContent !== 'Loading…') mark('list');
+    // The old layout fills #count; the island fills #cinema-rows. Both are measured the same way.
+    if ((q('count')?.textContent && q('count').textContent !== 'Loading…') || q('cinema-rows')?.querySelector('li.cine')) mark('list');
     if (q('comparison-rows')?.children.length) mark('compare');
   }).observe(document, {childList:true, subtree:true, characterData:true});
 })();`;

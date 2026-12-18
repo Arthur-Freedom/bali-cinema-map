@@ -35,8 +35,8 @@ jobs:
         run: node --test scripts/test_showtime_utils.cjs
       - name: Check page loading order and published files
         run: node --test scripts/test_page_loading.cjs scripts/test_minify.cjs
-      - name: Check Compare controls, grouped results, tomorrow's listings and the map popup
-        run: node --test scripts/test_ux_controls.cjs scripts/test_ux_results.cjs scripts/test_ux_popup.cjs scripts/test_ux_tomorrow.cjs scripts/test_maps_link.cjs scripts/test_ui_map.cjs scripts/test_ui_global.cjs scripts/test_ui_compare.cjs scripts/test_big_seats.cjs scripts/test_table_ux.cjs scripts/test_flow.cjs scripts/test_phase0.cjs
+      - name: Check the island page (map, clock, sort, filters, movie and cinema pages, tomorrow's listings, stills)
+        run: node --test scripts/test_island.cjs scripts/test_ux_controls.cjs scripts/test_ux_results.cjs scripts/test_ux_popup.cjs scripts/test_ux_tomorrow.cjs scripts/test_maps_link.cjs scripts/test_ui_map.cjs scripts/test_ui_global.cjs scripts/test_ui_compare.cjs scripts/test_big_seats.cjs scripts/test_table_ux.cjs scripts/test_flow.cjs scripts/test_phase0.cjs
       - name: Check owner refresh authorization
         run: node --test owner-service/worker.test.mjs owner-service/push.test.mjs scripts/test_movie_alerts.cjs scripts/test_owner_refresh.cjs scripts/test_push_preferences.cjs
       - uses: actions/setup-node@v4
@@ -66,8 +66,11 @@ jobs:
       - name: Package public files
         run: |
           mkdir _site
-          cp index.html 404.html app.js showtime-utils.js owner-refresh.js owner-refresh-config.json movie-alerts.js push-notifications.js sw.js manifest.webmanifest style.css cinemas.json showtimes.json showtimes-next.json .nojekyll _site/
+          cp index.html 404.html app.js showtime-utils.js island-state.js island-views.js island-map.js owner-refresh.js owner-refresh-config.json movie-alerts.js push-notifications.js sw.js manifest.webmanifest style.css cinemas.json showtimes.json showtimes-next.json .nojekyll _site/
           cp -r icons fonts vendor _site/
+          # Trailer stills for the movie rail, saved with the site so the page never asks YouTube for an image.
+          # A still that cannot be fetched is left out (the card keeps its colour); this never fails the deploy.
+          node scripts/fetch_stills.cjs _site
           # Minify the copies only (pinned esbuild): about 14 kB less to download on a first visit.
           node scripts/minify_site.cjs _site
       - uses: actions/upload-pages-artifact@v4

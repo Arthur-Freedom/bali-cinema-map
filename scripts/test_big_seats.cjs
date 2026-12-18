@@ -3,15 +3,12 @@
 // across chains, instead of making people remember which brand word (Premiere, VIP, Executive) means big seats.
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
-const {matchesMovieType, summarizeMovies, SEAT_KINDS, SEAT_ROOMS} = require('../showtime-utils.js');
+const K = require('./island_kit.cjs');
+const {matchesMovieType, summarizeMovies, SEAT_KINDS, SEAT_ROOMS} = K.U;
 
-const root = path.join(__dirname, '..');
-const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-const app = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
-// The one list of names that read inside a sentence ("No listings in big seats"), in app.js.
-const names = new Function(`return ${app.match(/const EXPERIENCES = (\{[\s\S]*?\});/)[1]}`)();
+const html = K.read('index.html');
+// The one list of names that read inside a sentence ("No listings in big seats"), in island-state.js.
+const names = K.S.EXPERIENCES;
 // Every Seats & screen chip: Any, the kinds, and (once Big seats is picked) each chain's big-seat room.
 const bigSeatRooms = Object.keys(SEAT_ROOMS).filter(room => SEAT_ROOMS[room] === 'big-seats');
 const choices = ['', ...Object.keys(SEAT_KINDS), ...bigSeatRooms];
@@ -38,7 +35,10 @@ test('"Regular seats" matches the standard room of every chain, in either spelli
 });
 
 test('the filter leads with the goal and names each chain beside its room', () => {
-  assert.match(html, /<span id="seat-chips-label" class="seat-chips-label">Seats &amp; screen<\/span>/);
+  const seats = K.find(K.page('?movie=2026/dune-messiah&experience=big-seats').view(), node => node.props.role === 'group' && node.props['aria-labelledby'] === 'seats-label');
+  assert.equal(K.squash(K.byId(seats, 'seats-label')), 'Seats & screen');
+  assert.deepEqual(K.chips(seats).map(chip => K.squash(chip).replace(/\s*\d+$/, '')), ['Any', 'Big seats', 'Big screen', 'Regular seats',
+    'XXI Premiere', 'Cinépolis VIP', 'Denpasar Cineplex Executive'], 'the plain kinds first, then each chain\'s own room name');
   assert.deepEqual(Object.keys(SEAT_KINDS).slice(0, 3), ['big-seats', 'imax', 'regular'], 'Big seats comes first; chain rooms only after it is picked');
   assert.equal(SEAT_KINDS.imax, 'Big screen', 'IMAX is a screen, not a seat');
   assert.deepEqual(bigSeatRooms, ['premiere', 'vip', 'executive']);
@@ -49,12 +49,14 @@ test('the filter leads with the goal and names each chain beside its room', () =
 test('every choice reads well inside a sentence (summary, empty state)', () => {
   for (const value of choices) assert.ok(names[value], `${value || 'Any'} needs a name in EXPERIENCES`);
   assert.equal(names['big-seats'], 'big seats');
-  assert.match(app, /const formatLabel = experienceName\(\);/);
+  const p = K.page('?movie=2026/dune-messiah&experience=imax');
+  assert.match(K.squash(p.view()), /No listing in big-screen rooms in the saved schedule; the movie may play in other rooms\./, 'the not-listed line reads as a sentence');
 });
 
 test('old links to the "premium" mix open Big seats', () => {
-  assert.match(app, /if \(value === 'premium'\) value = 'big-seats';/);
-  assert.match(app, /if \(requestedExperience\) setMovieExperience\(requestedExperience\);/);
+  const p = K.page('?movie=2026/dune-messiah&experience=premium');
+  assert.equal(p.state.experience, 'big-seats');
+  assert.ok(K.pressed(K.chip(p.view(), 'Big seats')), 'the Big seats chip is lit');
 });
 
 test('with no movie picked, Big seats lists only the movies that play in big seats', () => {
@@ -70,6 +72,6 @@ test('with no movie picked, Big seats lists only the movies that play in big sea
 });
 
 test('the room guide links in Settings keep the 44 px tap area', () => {
-  const css = fs.readFileSync(path.join(root, 'style.css'), 'utf8');
+  const css = K.read('style.css');
   assert.match(css, /\.settings-menu dd a,[^{]*\{\s*padding-block: 14px;/);
 });

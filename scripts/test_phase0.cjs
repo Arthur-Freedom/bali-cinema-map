@@ -1,21 +1,23 @@
 'use strict';
-// Phase-0 fixes from the makeover review (18 Dec 2026), each proven to fail on the code before it:
-// 1. Back works: changing view, picking a movie and "Show on map" are history steps; Back restores them.
-// 2. A link's sort=distance is kept: Nearest stays chosen and in the address, results show soonest first
-//    until a starting point exists, and one line offers location, the map or an area centre.
-// 3. Today's started sessions are struck through as well as muted.
-// 4. Settings & help shows visitors Help only; the owner panels appear for the owner, reached by one
-//    small "Owner sign-in" link. About says "Language not listed"; the footer says when listings refreshed.
+// Phase-0 promises from the makeover review (18 Dec 2026), kept through the island redesign (concept 3):
+// 1. Back works: opening a movie or a cinema is a history step; Back restores it, with its filters and sort.
+// 2. A link's sort=distance is kept: Nearest stays chosen and in the address, rows come soonest first until a
+//    starting point exists, and one compact card offers your location, the map or an area centre (nine areas).
+// 3. Started sessions are struck through as well as muted, wherever they show, the unfolded "N earlier" included.
+// 4. Settings & help shows visitors Help only; the owner panels appear for the owner, reached by one small
+//    "Owner sign-in" link. About says "Language not listed"; the footer says when listings refreshed.
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
 const vm = require('node:vm');
+const K = require('./island_kit.cjs');
 
-const root = path.join(__dirname, '..');
-const read = file => fs.readFileSync(path.join(root, file), 'utf8');
-const app = read('app.js'), html = read('index.html'), css = read('style.css');
-
+const app = K.read('app.js'), html = K.read('index.html'), css = K.read('style.css');
+const AVENGERS = '2026/avengers-doomsday', DUNE = '2026/dune-messiah';
+const ruleBody = selector => {
+  const at = css.indexOf(`\n${selector} {`);
+  assert.ok(at >= 0, `style.css should have ${selector}`);
+  return css.slice(at, css.indexOf('}', at));
+};
 function functionSource(name) {
   const at = app.indexOf(`function ${name}(`);
   assert.ok(at >= 0, `app.js should define ${name}`);
@@ -26,216 +28,149 @@ function functionSource(name) {
   }
   throw new Error('unbalanced braces');
 }
-function listenerSource(target, event) {
-  const call = `${target}.addEventListener('${event}',`;
-  const at = app.indexOf(call);
-  assert.ok(at >= 0, `app.js should listen for ${event} on ${target}`);
-  let depth = 0;
-  for (let i = app.indexOf('{', at + call.length); i < app.length; i++) {
-    if (app[i] === '{') depth++;
-    if (app[i] === '}' && --depth === 0) return app.slice(at + call.length, i + 1);
+const param = (p, name) => new URL(p.location.href).searchParams.get(name);
+
+// 1. History.
+test('1. opening a movie and then a cinema are history steps; Back returns to the same movie, filters and sort', () => {
+  const p = K.page('?at=15:00');
+  p.press(`movie:${AVENGERS}`); // a card on the movie rail
+  assert.equal(p.history.length, 2, 'opening a movie adds a history entry');
+  p.press('seat:big-seats');
+  p.press('sort:price');
+  assert.equal(p.history.length, 2, 'Seats & screen and the sort only replace the entry');
+  p.press('cinema:icon-bali-xxi'); // a row: the cinema's place page
+  assert.equal(p.history.length, 3, 'opening a cinema adds a history entry');
+  assert.equal(param(p, 'cinema'), 'icon-bali-xxi');
+  p.history.back();
+  assert.equal(p.state.cinema, '', 'Back leaves the cinema');
+  assert.equal(p.state.movie, AVENGERS, 'and lands on the same movie');
+  assert.equal(p.state.experience, 'big-seats', 'with the same seats');
+  assert.equal(p.state.sort, 'price', 'and the same sort');
+  assert.equal(K.squash(K.byId(p.view(), 'view-title')), 'Avengers: Doomsday');
+  p.history.back();
+  assert.equal(p.state.movie, '', 'Back again is the island');
+  assert.equal(new URL(p.location.href).search, '?at=15:00', 'with its own address');
+});
+
+test('1. opening the same view twice does not stack a duplicate entry', () => {
+  const p = K.page('');
+  p.act.open({movie:DUNE});
+  p.act.open({movie:DUNE});
+  assert.equal(p.history.length, 2);
+});
+
+test('1. what changes the view pushes; filters, sort, the clock and the day replace', () => {
+  const p = K.page(`?movie=${DUNE}`);
+  for (const press of [() => p.press('seat:imax'), () => p.press('sort:price'), () => p.choose('language', 'en'), () => p.act.set({at:20 * 60}), () => p.act.day('tomorrow')]) {
+    press();
+    assert.equal(p.history.length, 1, 'only the entry is replaced');
   }
-  throw new Error('unbalanced braces');
-}
-const ruleBody = selector => {
-  const at = css.indexOf(`${selector} {`);
-  assert.ok(at >= 0, `style.css should have ${selector}`);
-  return css.slice(at, css.indexOf('}', at));
-};
-
-// A browser history: a list of entries and a pointer, as Back and Forward move it.
-function fakeHistory(href) {
-  const entries = [{url: href, state: null}];
-  let at = 0;
-  const location = {get href() { return entries[at].url; }};
-  const history = {
-    get state() { return entries[at].state; },
-    get length() { return entries.length; },
-    pushState(state, _title, url) { entries.splice(at + 1); entries.push({url: new URL(url, location.href).href, state}); at++; },
-    replaceState(state, _title, url) { entries[at] = {url: new URL(url, location.href).href, state}; },
-    back() { at--; return entries[at]; },
-  };
-  return {location, history};
-}
-
-// The real setView and updateMovieUrl, with the map and Compare panels as plain objects.
-function viewHarness(href) {
-  const {location, history} = fakeHistory(href);
-  const panels = {};
-  const element = id => (panels[id] ||= {hidden: false, attrs: {}, setAttribute(name, value) { this.attrs[name] = value; }});
-  const movieSelect = {value: ''}, priceSort = {value: 'price'}, movieLanguage = {value: ''};
-  const scope = {
-    window: {location, history, clearTimeout() {}}, document: {getElementById: element},
-    app: {classList: {toggle() {}}}, listing: {movies: []}, movieSelect, priceSort, movieLanguage, compareDay: 'today',
-    updateTrailer() {}, setChoosing() {}, requestMap() {}, renderMapLabel() {}, map: null, movieExperience: () => '',
-  };
-  const body = `let comparing = false, returnToCompare = false, hovered = null, focused = null, labelPopup = null, labelExitTimer = null;
-    ${functionSource('setView')}\n${functionSource('updateMovieUrl')}
-    return {setView, updateMovieUrl, comparing: () => comparing};`;
-  const fns = new Function(...Object.keys(scope), body)(...Object.values(scope));
-  return {...fns, history, location, movieSelect, priceSort, panels};
-}
-
-test('1. Compare, picking a movie and Show on map are history steps; Back returns to the same comparison', () => {
-  const page = viewHarness('https://example.test/bali-cinema-map/');
-  page.setView('movies', true); // Compare movies
-  assert.equal(page.history.length, 2, 'switching to Compare adds a history entry');
-  page.movieSelect.value = 'test/claude-test-movie';
-  page.updateMovieUrl(true); // a movie picked
-  assert.equal(page.history.length, 3, 'picking a movie adds a history entry');
-  page.priceSort.value = 'time';
-  page.updateMovieUrl(); // Sort, chips and filters only replace
-  assert.equal(page.history.length, 3, 'a sort change does not add an entry');
-  page.setView('map', true); // Show on map from a Compare row
-  assert.equal(page.history.length, 4, 'Show on map adds a history entry');
-  assert.equal(new URL(page.location.href).search, '', 'the map view has a plain address');
-  const back = page.history.back();
-  assert.deepEqual(back.state, {view: 'movies'}, 'Back lands on Compare');
-  assert.equal(new URL(back.url).searchParams.get('movie'), 'test/claude-test-movie', 'with the same movie');
-  assert.equal(new URL(back.url).searchParams.get('sort'), 'time', 'and the same sort');
-  // Back from the map hides it while a pin still has focus: its blur runs after the label popup was removed.
-  assert.doesNotMatch(app, /labelPopup\?\.getElement\(\)\.contains/, 'a removed popup has no element; the blur must not throw');
+  p.press('back'); // "← All movies"
+  assert.equal(p.history.length, 2, 'the back link is a view: it pushes');
+  // Map pins open a cinema through the same action as a row.
+  assert.match(app, /onSelect:id => act\.open\(\{cinema:id\}\)/);
+  assert.match(app, /window\.addEventListener\('cinema:choose-movie',[\s\S]{0,300}?act\.open\(/, 'a movie from the new-movies notice pushes');
 });
 
-test('1. pushing the same view and address twice does not stack a duplicate entry', () => {
-  const page = viewHarness('https://example.test/bali-cinema-map/');
-  page.setView('movies', true);
-  page.setView('movies', true);
-  assert.equal(page.history.length, 2);
-});
-
-test('1. the controls that change what you look at push; filters and sort replace', () => {
-  assert.match(functionSource('switchView'), /setView\(view, true\)/, 'the Cinemas & map / Compare movies switch pushes');
-  assert.match(listenerSource('movieSelect', 'change'), /updateMovieUrl\(true\)/, 'picking a movie in the picker pushes');
-  assert.match(functionSource('renderFilmOverview'), /updateMovieUrl\(true\)/, 'picking a movie in the movie list pushes');
-  assert.match(functionSource('venueCell'), /setView\('map', true\)/, 'Show on map pushes');
-  assert.match(app, /addEventListener\('cinema:choose-movie',[\s\S]{0,400}?setView\('movies', true\)/, 'a film tapped in a cinema popup pushes');
-  for (const [target, event] of [['movieLanguage', 'change'], ['priceSort', 'change']]) {
-    assert.doesNotMatch(listenerSource(target, event), /updateMovieUrl\(true\)|setView\([^)]*true\)/, `${target} ${event} only replaces`);
-  }
-  assert.doesNotMatch(functionSource('chooseExperience'), /updateMovieUrl\(true\)/, 'Seats & screen chips only replace');
-});
-
-test('1. Back and Forward restore view, movie, filters, sort and day from the address without pushing', async () => {
-  assert.match(app, /window\.addEventListener\('popstate', event => restoreFromHistory\(event\.state\)\)/);
-  const run = async (href, state) => {
-    const calls = [];
-    const priceSort = {value: 'price'};
-    const scope = {
-      window: {location: {href}}, priceSort, showtimes: {}, SORTS: ['price', 'time', 'distance', 'name'], LANGUAGE_PARAM: /^(?:[a-z]{2,3}|unknown)$/,
-      setMovieExperience: value => calls.push(['experience', value]),
-      resolveDay: async day => ({day, problem: ''}),
-      showDay: (...args) => calls.push(['showDay', ...args]),
-      renderComparison: () => calls.push(['render']),
-      setView: (...args) => calls.push(['setView', ...args]),
-    };
-    const restore = new Function(...Object.keys(scope), `let dayTicket = 0;\nasync ${functionSource('restoreFromHistory')}\nreturn restoreFromHistory;`)(...Object.values(scope));
-    await restore(state);
-    return {calls, sort: priceSort.value};
-  };
-  const compare = await run('https://example.test/?movie=test%2Fclaude-test-movie&sort=time&language=en&experience=big-seats', {view: 'movies'});
-  assert.equal(compare.sort, 'time');
-  assert.deepEqual(compare.calls, [['experience', 'big-seats'], ['showDay', 'today', '', 'test/claude-test-movie', 'en'], ['render'], ['setView', 'movies']],
-    'restores the comparison, then shows it, without a push flag');
-  const map = await run('https://example.test/', {view: 'map'});
-  assert.deepEqual(map.calls.at(-1), ['setView', 'map']);
-  assert.equal(map.sort, 'price', 'a plain address resets Sort');
-  const oldLink = await run('https://example.test/?movie=test%2Fclaude-test-movie&day=tomorrow&language=<b>', null);
-  assert.deepEqual(oldLink.calls.find(call => call[0] === 'showDay'), ['showDay', 'tomorrow', '', 'test/claude-test-movie', ''], 'an invalid language is dropped');
-  assert.deepEqual(oldLink.calls.at(-1), ['setView', 'movies'], 'an entry with no saved view but link settings opens Compare');
+test('1. Back and Forward restore movie, filters, sort, clock and day from the address without pushing', () => {
+  assert.match(app, /window\.addEventListener\('popstate', \(\) => \{[\s\S]{0,80}store\.restore\(\);/);
+  const p = K.page('');
+  p.act.open({movie:DUNE, experience:'imax', sort:'price', language:'en', at:19 * 60});
+  p.history.back();
+  assert.equal(p.state.movie, '');
+  p.history.forward();
+  assert.deepEqual([p.state.movie, p.state.experience, p.state.sort, p.state.language, p.state.at], [DUNE, 'imax', 'price', 'en', 19 * 60]);
+  assert.equal(p.history.length, 2, 'restoring never pushes');
+  const odd = K.page(`?movie=${DUNE}&day=tomorrow&language=<b>&sort=name`);
+  assert.equal(odd.state.language, '', 'an invalid language is dropped');
+  assert.equal(odd.state.day, 'tomorrow');
+  assert.equal(odd.state.sort, 'time', 'a sort the page no longer offers falls back to Soonest');
 });
 
 // 2. Nearest without a starting point.
-function sortChoice({origin = null, sort = 'distance'} = {}) {
-  const elements = {};
-  const element = id => (elements[id] ||= {hidden: false, textContent: ''});
-  const option = {textContent: 'Nearest to me'};
-  const priceSort = {value: sort, querySelector: () => option};
-  const scope = {origin, priceSort, document: {getElementById: element}, renderSortHeads() {}, comparing: true, updateMovieUrl() {}};
-  const extra = app.includes('function effectiveSort(') ? functionSource('effectiveSort') : 'function effectiveSort() { return priceSort.value; }';
-  const fns = new Function(...Object.keys(scope), `let wantsNearest = false, lastSort = 'price';\n${extra}\n${functionSource('renderSortChoice')}\nreturn {renderSortChoice, effectiveSort};`)(...Object.values(scope));
-  fns.renderSortChoice();
-  return {priceSort, option, elements, effectiveSort: fns.effectiveSort};
-}
-
-test('2. a link with sort=distance keeps Nearest chosen; results show soonest first until a point is set', () => {
-  const waiting = sortChoice();
-  assert.equal(waiting.priceSort.value, 'distance', 'Sort still shows Nearest to me, so the address keeps sort=distance');
-  assert.equal(waiting.option.textContent, 'Nearest to me', 'the option says what it is, without a note in brackets');
-  assert.equal(waiting.elements['sort-hint'].hidden, false, 'the hint offers ways to set a starting point');
-  assert.equal(waiting.effectiveSort(), 'time', 'until then the results are ordered soonest first');
-  const set = sortChoice({origin: [115.171, -8.718]});
-  assert.equal(set.effectiveSort(), 'distance', 'a starting point sorts by distance at once');
-  assert.equal(set.elements['sort-hint'].hidden, true);
-  assert.match(functionSource('renderComparison'), /groupOffersByCinema\(offers, effectiveSort\(\), distance\)/, 'results group by the effective order');
+test('2. a link with sort=distance keeps Nearest chosen; rows come soonest first until a point is set', () => {
+  const p = K.page(`?movie=${DUNE}&sort=distance`);
+  const view = p.view();
+  assert.ok(K.pressed(K.byKey(view, 'sort:distance')), 'Nearest stays pressed');
+  assert.equal(param(p, 'sort'), 'distance', 'and stays in the address');
+  const soonest = K.page(`?movie=${DUNE}&sort=time`);
+  assert.deepEqual(K.rows(view).map(K.rowName), K.rows(soonest.view()).map(K.rowName), 'until then the rows are in Soonest order');
+  assert.equal(K.squash(K.find(view, node => K.hasClass(node, 'order'))), '9 cinemas · soonest first until you pick a starting point');
 });
 
-const AREAS = [['Canggu', -8.6478, 115.1385], ['Seminyak', -8.6913, 115.1682], ['Kuta', -8.7180, 115.1710], ['Jimbaran', -8.7900, 115.1600],
-  ['Nusa Dua', -8.8000, 115.2300], ['Sanur', -8.6880, 115.2620], ['Denpasar', -8.6560, 115.2160], ['Ubud', -8.5069, 115.2625]];
-
-test('2. the hint is one sentence with location, map and eight area-centre buttons', () => {
-  const hint = html.match(/<div id="sort-hint"[\s\S]*?<\/div>\s*<\/div>/)?.[0] || html.match(/<p id="sort-hint"[\s\S]*?<\/p>/)[0];
-  assert.equal(hint.match(/starting point/g).length, 1, 'one sentence about the starting point');
-  assert.match(hint, /Nearest needs a starting point\./);
-  assert.match(hint, /id="sort-use-location"[\s\S]*id="sort-choose-point"/);
-  const buttons = [...hint.matchAll(/<button type="button" data-area="([^"]+)" data-lat="([^"]+)" data-lng="([^"]+)">([^<]+)<\/button>/g)]
-    .map(([, area, lat, lng, text]) => [area, Number(lat), Number(lng), text]);
-  assert.deepEqual(buttons.map(([area, lat, lng]) => [area, lat, lng]), AREAS, 'eight areas with their centre coordinates, in order');
-  assert.ok(buttons.every(([area, , , text]) => area === text), 'each button says its area');
-  assert.match(ruleBody('.sort-hint button'), /min-height: var\(--control-h\)/, 'hint buttons, area ones included, keep the 44 px touch target');
-  assert.doesNotMatch(ruleBody('.sort-hint .sort-areas button'), /min-height|height:/, 'the quieter area buttons do not shrink it');
+test('2. one compact card asks "Nearest from where?" with your location, the map and nine area centres', () => {
+  const card = K.find(K.page(`?movie=${DUNE}&sort=distance`).view(), node => K.hasClass(node, 'where'));
+  assert.ok(card, 'the card is shown');
+  assert.equal(K.findAll(card, node => node.tag === 'h3').length, 1);
+  assert.equal(K.squash(K.find(card, node => node.tag === 'h3')), 'Nearest from where?');
+  const buttons = K.findAll(card, node => node.tag === 'button').map(K.squash);
+  assert.deepEqual(buttons, ['Use my location', 'Tap the map', 'Canggu', 'Seminyak', 'Kuta', 'Jimbaran', 'Nusa Dua', 'Uluwatu', 'Sanur', 'Denpasar', 'Ubud']);
+  assert.deepEqual(K.S.AREAS.map(area => [area.name, area.lat, area.lng]), [['Canggu', -8.6478, 115.1385], ['Seminyak', -8.6913, 115.1682], ['Kuta', -8.7180, 115.1710],
+    ['Jimbaran', -8.7900, 115.1600], ['Nusa Dua', -8.8000, 115.2300], ['Uluwatu', -8.8150, 115.0880], ['Sanur', -8.6880, 115.2620], ['Denpasar', -8.6560, 115.2160],
+    ['Ubud', -8.5069, 115.2625]], 'each area keeps its centre; Uluwatu is added');
+  // 44 px targets that do not overlap: 40 px chips, 4 px apart, each with a 2 px invisible margin.
+  assert.match(ruleBody('.chip'), /min-height: 40px/);
+  assert.match(css, /\n\.chip::after \{[^}]*inset: -3px -2px/);
+  assert.match(ruleBody('.where-chips'), /gap: 4px/);
+  assert.doesNotMatch(ruleBody('.where .chip'), /min-height|height:/, 'the card does not shrink its chips');
 });
 
-test('2. an area button sets the starting point and the results say "straight line from the centre of" it', () => {
-  assert.match(app, /sortAreas\.addEventListener\('click'/);
-  assert.match(listenerSource('sortAreas', 'click'), /setOrigin\(\[Number\(button\.dataset\.lng\), Number\(button\.dataset\.lat\)\], button\.dataset\.area\)/);
-  const store = new Map();
-  const calls = [];
-  const sortHint = {hidden: false, contains: () => false};
-  const scope = {
-    localStorage: {setItem: (k, v) => store.set(k, v), removeItem: k => store.delete(k)},
-    setChoosing() {}, renderOrigin: () => calls.push('renderOrigin'), ready: false, fit() {}, matched: () => [], cinemas: [],
-    comparing: true, priceSort: {focus() {}}, returnFromChoosing() {},
-    document: {activeElement: null, getElementById: () => sortHint},
-  };
-  const fns = new Function(...Object.keys(scope), `let origin = null, originArea = '';
-    ${functionSource('setOrigin')}\n${functionSource('originLabel')}
-    return {setOrigin, originLabel, state: () => ({origin, originArea})};`)(...Object.values(scope));
-  fns.setOrigin([115.171, -8.718], 'Kuta');
-  assert.deepEqual(fns.state(), {origin: [115.171, -8.718], originArea: 'Kuta'});
-  assert.equal(store.get('bali-cinema-starting-area'), 'Kuta', 'the area is remembered with the point');
-  assert.equal(fns.originLabel(), 'straight line from the centre of Kuta');
-  fns.setOrigin([115.2, -8.7]); // a point from the map or location
-  assert.equal(fns.originLabel(), 'straight line from your starting point');
-  assert.equal(store.has('bali-cinema-starting-area'), false);
-  assert.match(functionSource('renderComparison'), /nearest first, \$\{originLabel\(\)\}/, 'the summary line names the starting point');
+test('2. an area sets the starting point; rows go nearest first and say "straight line from the centre of" it', () => {
+  const p = K.page(`?movie=${DUNE}&sort=distance`);
+  p.press('area:kuta');
+  assert.deepEqual([p.state.origin.kind, p.state.origin.name], ['area', 'Kuta']);
+  assert.equal(param(p, 'from'), 'kuta', 'an area travels with the link');
+  assert.equal(p.storage.getItem('bali-cinema-starting-area'), 'Kuta', 'and is remembered with its point');
+  assert.deepEqual(JSON.parse(p.storage.getItem('bali-cinema-starting-point')), [115.171, -8.718]);
+  const view = p.view();
+  assert.equal(K.find(view, node => K.hasClass(node, 'where')), null, 'the card has done its job');
+  assert.match(K.squash(K.find(view, node => K.hasClass(node, 'order'))), /nearest first, straight line from the centre of Kuta/);
+  const km = K.rows(view).map(row => Number(K.squash(K.find(row, node => K.hasClass(node, 'meta'))).match(/([\d.]+) km/)[1]));
+  assert.deepEqual(km, [...km].sort((a, b) => a - b), 'rows in distance order, each with its distance');
+  p.act.point(115.2, -8.7, 'your point on the map'); // a point from the map or your location
+  assert.match(K.squash(K.find(p.view(), node => K.hasClass(node, 'order'))), /straight line from your starting point/);
+  assert.equal(param(p, 'from'), null, 'a point never goes in the link');
+  assert.equal(p.storage.getItem('bali-cinema-starting-area'), null);
 });
 
-test('2. the hint never repeats the idle "Set a starting point" sentence under itself', () => {
-  const sortHintStatus = {textContent: ''};
-  const pointStatus = {textContent: 'Set a starting point to sort cinemas by distance.'};
-  const scope = {sortHintStatus, pointStatus, document: {getElementById: () => ({hidden: false})}, NO_POINT: 'Set a starting point to sort cinemas by distance.'};
-  const mirror = new Function(...Object.keys(scope), `${functionSource('mirrorPointStatus')}\nreturn mirrorPointStatus;`)(...Object.values(scope));
-  mirror();
-  assert.equal(sortHintStatus.textContent, '', 'the idle sentence is not copied');
-  pointStatus.textContent = 'Location access is off or blocked.';
-  mirror();
-  assert.equal(sortHintStatus.textContent, 'Location access is off or blocked.', 'a location answer is');
+test('2. the card never repeats itself: no idle sentence under it, and a location answer once', () => {
+  const p = K.page(`?movie=${DUNE}&sort=distance`);
+  const card = () => K.find(p.view(), node => K.hasClass(node, 'where'));
+  assert.doesNotMatch(K.squash(card()), /Set a starting point|Until then/, 'the order line already says what happens until then');
+  p.store.setUi({whereStatus:'Location access is off or blocked.'});
+  assert.equal(K.squash(card()).match(/Location access is off or blocked\./g).length, 1);
+  assert.equal(K.find(card(), node => node.props.role === 'status') !== null, true, 'said politely to screen readers');
 });
 
 // 3. Started sessions.
-test('3. a showtime before now renders as past: struck through and muted, and the Next pill stays', () => {
-  const mark = (time, next, now) => {
-    const span = {textContent: '', className: '', title: ''};
-    new Function('compareDay', 'listing', `${functionSource('markSession')}\nreturn markSession;`)('today', {date: '2026-12-18'})(span, time, next, now);
-    return span;
-  };
-  const now = Date.parse('2026-12-18T19:30:00+08:00'); // the clock the tests inject
-  assert.equal(mark('14:00', {time: '21:00'}, now).className, 'past-showtime');
-  assert.deepEqual([mark('21:00', {time: '21:00'}, now).className, mark('21:00', {time: '21:00'}, now).textContent], ['next-showtime', 'Next · 21:00']);
-  const rule = ruleBody('.showtimes .past-showtime');
+test('3. a showtime before now is struck through and muted, also inside the unfolded "N earlier"; the next one is lit', () => {
+  const p = K.page(`?movie=${AVENGERS}`, {now:K.at('2026-12-18', '19:30')});
+  const fold = K.findAll(p.view(), node => K.hasClass(node, 'fold'))[0];
+  assert.match(K.squash(fold), /^\d+ earlier$/);
+  assert.equal(fold.props['aria-expanded'], 'false');
+  p.press(fold.props['data-key']);
+  const opened = K.byKey(p.view(), fold.props['data-key']);
+  assert.equal(opened.props['aria-expanded'], 'true');
+  const times = K.find(p.view(), node => K.hasClass(node, 'times') && K.findAll(node, item => item === opened || item.props?.['data-key'] === fold.props['data-key']).length);
+  const past = K.byClass(times, 'past');
+  assert.ok(past.length > 0, 'the unfolded times are there');
+  for (const chip of past) {
+    assert.equal(chip.props.title, 'Already started');
+    assert.match(K.squash(chip), /^\d\d:\d\d \(started\)$/, 'screen readers hear it too');
+  }
+  assert.equal(K.byClass(times, 'next').length, 1, 'the next showtime stays lit');
+  const rule = ruleBody('.t.past');
   assert.match(rule, /text-decoration: line-through/, 'struck through');
   assert.match(rule, /color: var\(--muted\)/, 'and muted');
+});
+
+test('3. past means started by the real clock: a "Showing from" time later than now never hides started sessions as future', () => {
+  const p = K.page(`?cinema=icon-bali-xxi&at=21:00`, {now:K.at('2026-12-18', '19:30')});
+  const view = p.view();
+  for (const chip of K.byClass(view, 't').filter(node => !K.hasClass(node, 'fold') && !K.hasClass(node, 'none'))) {
+    const time = K.squash(chip).replace(/^Next: /, '').slice(0, 5);
+    assert.ok(time >= '21:00', `${time} is folded under "N earlier" unless it starts from 21:00`);
+  }
 });
 
 // 4. Settings & help.
@@ -254,11 +189,11 @@ test('4. alerts start hidden; the footer has the listings time and one small Own
   assert.match(settings, /Locations checked · 5 Oct 2026[\s\S]{0,80}<span id="listings-refreshed"/, 'the listings time sits next to Locations checked');
   const text = new Function(`${functionSource('listingsRefreshedText')}\nreturn listingsRefreshedText;`)();
   assert.equal(text('2026-12-18T03:35:00Z'), 'Listings refreshed 18\u00a0Dec,\u00a011:35\u00a0WITA', 'the time stays on one line');
-  assert.match(app.slice(app.indexOf('async function loadMovies('), app.indexOf('window.CinemaData =')), /listingsRefreshed\.textContent = ` · \$\{listingsRefreshedText\(data\.refreshedAt\)\}`/);
+  assert.match(app.slice(app.indexOf('async function loadMovies('), app.indexOf('window.CinemaData =')), /\$\('listings-refreshed'\)\.textContent = ` · \$\{listingsRefreshedText\(json\.refreshedAt\)\}`/);
 });
 
 // owner-refresh.js, booted as in scripts/test_owner_refresh.cjs.
-const ownerSource = read('owner-refresh.js');
+const ownerSource = K.read('owner-refresh.js');
 const settle = () => new Promise(resolve => setImmediate(resolve));
 function storage(values = new Map()) { return {values, getItem: k => values.get(k) || null, setItem: (k, v) => values.set(k, v), removeItem: k => values.delete(k)}; }
 async function bootOwner({local = storage()} = {}) {
@@ -308,7 +243,7 @@ async function bootAlerts(owner) {
   element('push-controls').hidden = Boolean(owner.present); // start opposite to the answer, so the script must set it
   const window = {CinemaShowtimes: require('../showtime-utils.js'), addEventListener() {},
     CinemaOwner: {...owner, async api() { return {publicKey: 'test', selectedLanguages: [], languages: ['en']}; }}};
-  vm.runInNewContext(read('push-notifications.js'), {window, document: {getElementById: element, addEventListener() {}, createElement: make, createTextNode: text => ({textContent: text})},
+  vm.runInNewContext(K.read('push-notifications.js'), {window, document: {getElementById: element, addEventListener() {}, createElement: make, createTextNode: text => ({textContent: text})},
     navigator: {userAgent: 'Test', platform: 'Test'}, matchMedia: () => ({matches: false}), localStorage: {getItem: () => null}, setTimeout, clearTimeout});
   await settle();
   return elements;

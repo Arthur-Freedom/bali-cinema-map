@@ -10,7 +10,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const ESBUILD = 'esbuild@0.28.0'; // pinned: a new minifier version is a deliberate change, not a surprise at deploy
-const FILES = ['app.js', 'showtime-utils.js', 'owner-refresh.js', 'movie-alerts.js', 'push-notifications.js', 'sw.js', 'style.css'];
+const FILES = ['app.js', 'showtime-utils.js', 'island-state.js', 'island-views.js', 'island-map.js', 'owner-refresh.js', 'movie-alerts.js', 'push-notifications.js', 'sw.js', 'style.css'];
 
 function minifySite(dir) {
   const files = FILES.map(name => path.join(dir, name));

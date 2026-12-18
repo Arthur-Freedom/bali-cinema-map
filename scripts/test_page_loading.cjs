@@ -36,35 +36,50 @@ test('cinema and schedule downloads start in <head>, before any stylesheet can d
   assert.match(app,/window\.cinemaRequests/,'app.js uses the early downloads instead of starting new ones');
 });
 
-test('app.js runs before MapLibre arrives, so the cinema list never waits for the map library',()=>{
-  const appScript=scripts.findIndex(script=>/^app\.js\b/.test(script.src));
-  const mapScript=scripts.findIndex(script=>/maplibre-gl/.test(script.src));
-  assert.ok(appScript>=0 && mapScript>=0,'both scripts are in <head>');
-  assert.ok(appScript<mapScript,'app.js must come before maplibre-gl.js');
-  for (const index of [appScript,mapScript]) assert.match(scripts[index].attrs,/\bdefer\b/,`${scripts[index].src} must be deferred`);
-  assert.match(app,/DOMContentLoaded/,'app.js starts the map once the deferred MapLibre script has run');
+// Island (18 Dec 2026): the map is the first screen, but the listings still come first. MapLibre and its stylesheet
+// are not in <head> at all: app.js asks for them once the listings have rendered.
+test('MapLibre loads after the listings render, so the cinema list never waits for the map library',()=>{
+  assert.ok(!scripts.some(script=>/maplibre-gl/.test(script.src)),'no MapLibre script in <head>');
+  assert.ok(!stylesheets.some(sheet=>/maplibre-gl/.test(attr(sheet.attrs,'href'))),'no MapLibre stylesheet in <head>: it would block first paint');
+  const order=['showtime-utils.js','island-state.js','island-views.js','island-map.js','app.js'].map(name=>scripts.findIndex(script=>script.src.startsWith(`${name}?`) || script.src===name));
+  assert.ok(order.every(index=>index>=0),'the island scripts are in <head>');
+  assert.deepEqual([...order].sort((x,y)=>x-y),order,'utils, state, views and map come before app.js');
+  for (const index of order) assert.match(scripts[index].attrs,/\bdefer\b/,`${scripts[index].src} must be deferred`);
+  const start=app.slice(app.indexOf('async function start('),app.indexOf('function requestMap('));
+  assert.match(start,/await loadMovies\(\);\s*showStills\(\);\s*requestMap\(\);/,'the map is asked for only after the listings (and then the stills) have rendered');
+  const request=app.slice(app.indexOf('function requestMap('),app.indexOf('function load('));
+  assert.match(request,/requestAnimationFrame\(\(\) => setTimeout\(/,'and only after the next paint');
+  assert.match(request,/\.catch\(error => \{[^}]*window\.CinemaMap\.fail\(\);/,'a library that cannot load leaves the text fallback');
 });
 
 test('the vendored MapLibre stylesheet is the same version as the MapLibre script',()=>{
-  const scriptVersion=(scripts.map(script=>script.src.match(/maplibre-gl@([\d.]+)\//)).find(Boolean) || [])[1];
-  const sheetVersion=(stylesheets.map(sheet=>attr(sheet.attrs,'href').match(/^vendor\/maplibre-gl-([\d.]+)\.css$/)).find(Boolean) || [])[1];
-  assert.ok(scriptVersion && sheetVersion,'MapLibre script and vendor/maplibre-gl-VERSION.css are both linked');
+  const scriptVersion=(app.match(/const MAPLIBRE = 'https:\/\/cdn\.jsdelivr\.net\/npm\/maplibre-gl@([\d.]+)\/dist\/maplibre-gl\.js';/) || [])[1];
+  const sheetVersion=(app.match(/const MAPLIBRE_CSS = '\.\/vendor\/maplibre-gl-([\d.]+)\.css';/) || [])[1];
+  assert.ok(scriptVersion && sheetVersion,'app.js names the MapLibre script and vendor/maplibre-gl-VERSION.css');
   assert.equal(sheetVersion,scriptVersion,'update vendor/maplibre-gl-VERSION.css together with the MapLibre script');
+  assert.ok(fs.existsSync(path.join(root,`vendor/maplibre-gl-${sheetVersion}.css`)));
+  // MapLibre's stylesheet goes before the site's, so the site's map rules win (its .maplibregl-map once hid the desktop map).
+  assert.match(app,/load\('link', \{rel:'stylesheet', href:MAPLIBRE_CSS\}, document\.querySelector\('link\[rel="stylesheet"\]'\)\)/);
 });
 
 test('the map opens fitted to the cinemas instead of loading tiles at a fixed zoom first',()=>{
-  const options=(app.match(/new maplibregl\.Map\(\{(.*)\}\);/) || [])[1] || '';
+  const map=read('island-map.js');
+  const options=(map.match(/new maplibregl\.Map\(\{([^]*?)\}\);/) || [])[1] || '';
   assert.ok(options,'found the Map constructor');
   assert.match(options,/\bbounds:/,'Map is constructed with the cinemas\' bounds');
   assert.doesNotMatch(options,/\b(?:zoom|center):/,'a fixed start camera loads a second set of tiles');
 });
 
-test('the YouTube player is created only when someone presses play',()=>{
-  const created=[...app.matchAll(/createElement\('iframe'\)/g)].map(match=>match.index);
-  assert.equal(created.length,1,'exactly one place creates the trailer iframe');
-  const handler=app.lastIndexOf("addEventListener('click'",created[0]);
-  assert.ok(handler>=0 && created[0]-handler<200,'that place is the poster\'s click handler');
-  assert.match(app,/i\.ytimg\.com\/vi\/\$\{videoId\}\/hqdefault\.jpg/,'a poster image stands in until then');
+test('the YouTube player is created only when someone presses play, and no image comes from YouTube',()=>{
+  const K=require('./island_kit.cjs');
+  const p=K.page('?movie=2026/dune-messiah');
+  const iframes=()=>K.findAll(p.view(),node=>node.tag==='iframe');
+  assert.equal(iframes().length,0,'no player before play');
+  p.press('trailer');
+  assert.equal(iframes().length,1,'pressing Trailer creates the player');
+  assert.match(iframes()[0].props.src,/^https:\/\/www\.youtube\.com\/embed\/Gx322uzgYSM\?/);
+  const code=['app.js','island-views.js','island-map.js','index.html'].map(read).join('\n');
+  assert.doesNotMatch(code,/ytimg|img\.youtube/,'stills are saved with the site (scripts/fetch_stills.cjs), never asked of YouTube');
 });
 
 test('the visitor analytics (Counterscale) load only after the page has loaded, set no cookie and skip the owner',()=>{
