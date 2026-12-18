@@ -1,7 +1,7 @@
 'use strict';
 // "should we be able to sort, filter that table too? ... filter on Format similar to Seats & screen so it's
-// consistent and linked?" (owner, 18 Dec 2026). One vocabulary for rooms everywhere, one state for each control:
-// the chips above the results ARE the Seats & screen select, and the column headers ARE the Sort select.
+// consistent and linked?" (owner, 18 Dec 2026). One vocabulary for rooms everywhere, one control for each choice:
+// the chips above the results are the only Seats & screen control, and the column headers ARE the Sort select.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -101,9 +101,13 @@ function chipsFor(offers, by, value) {
     matchesMovieType: utils.matchesMovieType, EXPERIENCES: experiences, movieExperience: () => value,
     seatChips: group, seatChipList: kindList, seatRoomList: roomList, seatRoomLabel: roomLabel,
     movieCount: n => `${n} ${n === 1 ? 'movie' : 'movies'}`, cinemaCount: n => `${n} ${n === 1 ? 'cinema' : 'cinemas'}`};
-  new Function(...Object.keys(scope), `${functionSource('renderSeatChips')}\nreturn renderSeatChips;`)(...Object.values(scope))(offers, by);
+  new Function(...Object.keys(scope), `${functionSource('chipText')}\n${functionSource('renderSeatChips')}\nreturn renderSeatChips;`)(...Object.values(scope))(offers, by);
   const read = chip => ({value: chip.dataset.value, text: chip.textContent, pressed: chip.getAttribute('aria-pressed'), disabled: chip.disabled, name: chip.getAttribute('aria-label')});
-  return {hidden: group.hidden, kinds: kindList.children.map(read), roomsHidden: roomList.hidden, rooms: roomList.children.filter(c => c !== roomLabel).map(read)};
+  const rooms = roomList.children.filter(c => c !== roomLabel);
+  // What a narrow phone shows: the room word (.seat-chip-room-name) is hidden there.
+  const narrow = chip => chip.children.filter(part => typeof part === 'string' || part.className !== 'seat-chip-room-name')
+    .map(part => typeof part === 'string' ? part : part.textContent).join('');
+  return {hidden: group.hidden, kinds: kindList.children.map(read), roomsHidden: roomList.hidden, rooms: rooms.map(read), narrowRooms: rooms.map(narrow)};
 }
 const offer = (cinemaId, format, movieId = 'claude-test/movie') => ({cinemaId, movieId, format});
 const doomsday = [offer('claude-test-a', 'Premiere 2D'), offer('claude-test-a', 'Reguler 2D'), offer('claude-test-b', 'Executive'),
@@ -132,6 +136,20 @@ test('once Big seats is picked, each chain\'s big-seat room is a second row; pic
   assert.equal(chipsFor(doomsday, 'cinemaId', '').kinds.some(c => c.value === 'other'), false, 'Other rooms appears only when listed');
 });
 
+test('on a narrow phone the chain chips name only the chain, so the row fits; the spoken name stays whole', () => {
+  const big = chipsFor(doomsday, 'cinemaId', 'big-seats');
+  assert.deepEqual(big.narrowRooms, ['XXI1', 'Cinépolis0', 'Denpasar Cineplex1'], 'under the row label "Big seats by chain"');
+  assert.deepEqual(big.rooms.map(c => c.name), ['XXI Premiere, 1 cinema', 'Cinépolis VIP, 0 cinemas', 'Denpasar Cineplex Executive, 1 cinema']);
+});
+
+test('the chips never strand a choice: shown while one is set, and Any is always pressable', () => {
+  // The chips are the only Seats & screen control: a language with no listings must not hide the way back.
+  const none = chipsFor([], 'cinemaId', 'imax');
+  assert.equal(none.hidden, false);
+  assert.deepEqual(none.kinds.filter(c => !c.disabled).map(c => c.value), ['', 'imax'], 'Any and the chosen kind');
+  assert.equal(chipsFor([], 'cinemaId', '').hidden, true, 'nothing listed and nothing chosen: no chips');
+});
+
 test('before a movie is picked, the chips count movies, so "which movies have big seats?" is one tap', () => {
   // Three cinemas, two movies: the counts must be movies, not the cinemas that list them.
   const screenings = [offer('claude-test-a', 'Premiere 2D', 'claude-test/big'), offer('claude-test-b', 'Executive', 'claude-test/big'),
@@ -142,49 +160,73 @@ test('before a movie is picked, the chips count movies, so "which movies have bi
 
 // The one Seats & screen state, run as the page runs it: setMovieExperience is its only writer.
 function seatState(start = '') {
-  const movieType = {value: '', querySelector: () => ({append() {}})};
   const calls = [];
-  const scope = {movieType, Option: function Option(text, value) { return {text, value, parentElement: null, remove() {}}; },
-    updateMovieChoices: () => calls.push('choices'), renderComparison: () => calls.push('render'), updateMovieUrl: () => calls.push('url'),
+  const scope = {updateMovieChoices: () => calls.push('choices'), renderComparison: () => calls.push('render'), updateMovieUrl: () => calls.push('url'),
     keepResultsInView: () => calls.push('in view'), SEAT_ROOMS: utils.SEAT_ROOMS};
   const handler = app.slice(app.indexOf("seatChips.addEventListener('click', event => {") + "seatChips.addEventListener('click', ".length, app.indexOf('\n  });', app.indexOf("seatChips.addEventListener('click'")) + 4);
   const body = `const EXPERIENCES = ${app.match(/const EXPERIENCES = (\{[\s\S]*?\});/)[1]}; let experience = '';
     const movieExperience = () => experience;
     ${functionSource('setMovieExperience')}
-    const otherOption = new Option('Other rooms', 'other');
-    ${functionSource('syncOtherOption')}
     ${functionSource('chooseExperience')}
     setMovieExperience(${JSON.stringify(start)});
     return {setMovieExperience, chooseExperience, movieExperience, click: ${handler.trim().replace(/;$/, '')}};`;
   const state = new Function(...Object.keys(scope), body)(...Object.values(scope));
-  const click = (value, tier = 'kind') => { const chip = {dataset: {value, tier}}; chip.closest = () => chip; state.click({target: chip}); return [state.movieExperience(), movieType.value]; };
-  return {...state, movieType, calls, click};
+  const click = (value, tier = 'kind') => { const chip = {dataset: {value, tier}}; chip.closest = () => chip; state.click({target: chip}); return state.movieExperience(); };
+  return {...state, calls, click};
 }
 
-test('chips and the sidebar select are one state: either one sets it, both show it, the link follows', () => {
+test('the chips are the only Seats & screen control: no sidebar select, at any width or state', () => {
+  assert.doesNotMatch(html, /id="movie-type"|for="movie-type"/, 'no select (visible or hidden) and no sidebar label');
+  assert.doesNotMatch(app, /movieType|getElementById\('movie-type'\)/);
+  const controlLabels = [...html.matchAll(/<(label|span)[^>]*>Seats &amp; screen<\/\1>/g)].map(m => m[0]);
+  assert.deepEqual(controlLabels, ['<span id="seat-chips-label" class="seat-chips-label">Seats &amp; screen</span>']);
+  const finder = html.slice(html.indexOf('<section id="movie-finder"'), html.indexOf('</section>', html.indexOf('<section id="movie-finder"')));
+  assert.deepEqual([...finder.matchAll(/<label for="([\w-]+)">([^<]+)</g)].map(m => m[2]), ['Spoken language', 'Pick a movie'], 'the sidebar keeps language and movie');
+  assert.match(finder, /id="day-switch"/, 'and Today/Tomorrow');
+  assert.doesNotMatch(app, /Try Any seats or screen/, 'copy points at the chips, not a sidebar option');
+});
+
+test('the chips set the one state; the movie picker, results and link follow', () => {
   const state = seatState();
   state.chooseExperience('premiere');
-  assert.deepEqual([state.movieExperience(), state.movieType.value], ['premiere', 'premiere'], 'the select shows the chips\' choice');
+  assert.equal(state.movieExperience(), 'premiere');
   assert.deepEqual(state.calls, ['choices', 'render', 'url'], 'movie list, results and link all follow');
   state.setMovieExperience('premium');
-  assert.deepEqual([state.movieExperience(), state.movieType.value], ['big-seats', 'big-seats'], 'older "premium" links open Big seats');
+  assert.equal(state.movieExperience(), 'big-seats', 'older "premium" links open Big seats');
   state.setMovieExperience('not-a-room');
-  assert.deepEqual([state.movieExperience(), state.movieType.value], ['', ''], 'an unknown link value falls back to Any');
-  assert.match(app, /movieType\.addEventListener\('change', \(\) => chooseExperience\(movieType\.value\)\);/, 'the select goes through the same path');
+  assert.equal(state.movieExperience(), '', 'an unknown link value falls back to Any');
   assert.match(functionSource('updateMovieUrl'), /url\.searchParams\.set\('experience', movieExperience\(\)\)/);
   assert.match(functionSource('renderComparison'), /renderSeatChips\(/, 'every render redraws the chips from the state');
-  assert.match(html, /<span id="seat-chips-label" class="seat-chips-label">Seats &amp; screen<\/span>/, 'the chips carry the select\'s name');
+});
+
+test('the movie picker says what narrowed it, and so does the movie list: "1 movie in big seats"', () => {
+  const experiences = new Function(`return ${app.match(/const EXPERIENCES = (\{[\s\S]*?\});/)[1]}`)();
+  const listing = {date: '2026-12-18', movies: [{id: 'claude-test/big', title: 'CLAUDE-TEST-DELETE-ME big'}, {id: 'claude-test/plain', title: 'CLAUDE-TEST-DELETE-ME plain'}],
+    screenings: [offer('claude-test-a', 'Premiere 2D', 'claude-test/big'), offer('claude-test-a', 'Reguler 2D', 'claude-test/plain')]};
+  const status = (value, day = 'today') => {
+    const movieSelect = {options: [], value: '', disabled: false, replaceChildren(...options) { this.options = options; }, add(option) { this.options.push(option); }};
+    const movieDataStatus = {textContent: ''};
+    const scope = {listing, movieSelect, movieDataStatus, movieLanguage: {value: ''}, Option: function Option(text, v) { return {text, value: v}; },
+      matchesMovieType: utils.matchesMovieType, matchesMovieLanguage: () => true, movieExperience: () => value, experienceName: () => experiences[value], compareDay: day};
+    new Function(...Object.keys(scope), `${functionSource('updateMovieChoices')}\nreturn updateMovieChoices;`)(...Object.values(scope))('');
+    return movieDataStatus.textContent;
+  };
+  assert.equal(status(''), '2 movies · listings for 18 Dec');
+  assert.equal(status('big-seats'), '1 movie in big seats · listings for 18 Dec');
+  assert.equal(status('premiere', 'tomorrow'), '1 movie in XXI Premiere on presale for 18 Dec');
+  assert.match(functionSource('renderFilmOverview'), /const seats = movieExperience\(\) \? ` · \$\{experienceName\(\)\}` : '';\s*if \(items\.length\) comparisonSummary\.textContent = `\$\{movieCount\(items\.length\)\} \$\{when\}\$\{seats\}\.`;/,
+    'the overview summary says it too: "1 movie showing today · big seats."');
 });
 
 test('chip presses: a kind picks it; the chosen chain room pressed again goes back to all big seats', () => {
   const first = seatState('');
-  assert.deepEqual(first.click('big-seats'), ['big-seats', 'big-seats']);
+  assert.equal(first.click('big-seats'), 'big-seats');
   assert.deepEqual(first.calls, ['choices', 'render', 'url', 'in view'], 'a chip press keeps the chips and first results on screen');
-  assert.deepEqual(seatState('big-seats').click('premiere', 'room'), ['premiere', 'premiere']);
-  assert.deepEqual(seatState('premiere').click('premiere', 'room'), ['big-seats', 'big-seats']);
-  assert.deepEqual(seatState('premiere').click('big-seats'), ['big-seats', 'big-seats'], 'Big seats widens a chain room back');
+  assert.equal(seatState('big-seats').click('premiere', 'room'), 'premiere');
+  assert.equal(seatState('premiere').click('premiere', 'room'), 'big-seats');
+  assert.equal(seatState('premiere').click('big-seats'), 'big-seats', 'Big seats widens a chain room back');
   const same = seatState('regular');
-  assert.deepEqual(same.click('regular'), ['regular', 'regular']);
+  assert.equal(same.click('regular'), 'regular');
   assert.deepEqual(same.calls, [], 'pressing the chosen kind again changes nothing');
 });
 
@@ -207,9 +249,8 @@ test('column headers sort the table with the Sort select\'s state; the sorted co
 
 test('Executive is described from evidence: big leather armchairs, nothing unverified', () => {
   // The cinema's photo shows individual leather armchairs with cupholders; "sofas" read as couches.
-  const select = html.slice(html.indexOf('<select id="movie-type"'), html.indexOf('</select>', html.indexOf('<select id="movie-type"')));
-  assert.match(select, />Big seats · recliners &amp; armchairs</);
-  assert.match(select, />Denpasar Cineplex Executive · armchairs</, 'the chain is named as the rows name the cinema');
+  assert.match(html, /Denpasar Cineplex Executive · photo ↗<\/a>: big leather armchairs with cupholders/, 'the chain is named as the rows name the cinema');
+  assert.match(app, /executive:'Denpasar Cineplex Executive'/);
   assert.doesNotMatch(html, /sofa|not recliners|no served food/i);
 });
 
@@ -261,6 +302,24 @@ test('row labels and showtimes do not look like buttons: no borders; the next sh
   assert.doesNotMatch(rule('.room-kind'), /border:/);
   assert.doesNotMatch(rule('.showtimes span'), /border:|background:/);
   assert.match(rule('.showtimes .next-showtime'), /background: var\(--brand-soft\);/);
+});
+
+// Phone height (owner prefers dense), measured headless at 390×844 from the top of the chip label to the first result
+// row: Any 221px (was 254), Big seats with the chain row 293px (was 410); targets 230 and 300. The suite runs in
+// Node, so this test pins the CSS that buys those heights rather than measuring them.
+test('on phones the chips take the full width: labels above, the guide link ends the row, one chain row', () => {
+  const at = css.indexOf('@container (max-width: 560px) {');
+  assert.ok(at >= 0, 'narrow results have their own rules');
+  const narrow = css.slice(at, css.indexOf('\n}', at)).replace(/\r\n/g, '\n');
+  assert.match(narrow, /\.seat-chips-label,\s*\.seat-room-label \{\s*flex-basis: 100%;/, 'labels above their chips');
+  assert.match(narrow, /\.seat-chip-room-name \{\s*display: none;/, 'chain names only, so XXI · Cinépolis · Denpasar Cineplex fit one row');
+  assert.doesNotMatch(css, /\.room-guide-open \{[^}]*flex-basis/, '"What do these mean?" stays inline at the end of the chip row');
+  const room = css.slice(css.indexOf('\n.seat-chip.seat-chip-room {'), css.indexOf('}', css.indexOf('\n.seat-chip.seat-chip-room {')));
+  assert.match(room, /padding: 0 var\(--space-2\);/, 'tighter chain chips, same 44px height');
+  const lf = css.replace(/\r\n/g, '\n'); // Windows checkouts are CRLF
+  const phone = lf.slice(lf.indexOf('  .comparison-heading {\n    margin-bottom'), lf.indexOf('}', lf.indexOf('  .comparison-heading {\n    margin-bottom')));
+  assert.match(phone, /margin-bottom: var\(--space-3\);/, 'results start one small step under Sort');
+  assert.match(html, /<button id="room-guide-open"[^>]*>What do these mean\?<\/button><span id="seat-room-list"/, 'the link follows the kind chips, before the chain row');
 });
 
 test('the toolbar never widens a 320px phone: the Sort select\'s natural width cannot stretch the heading grid', () => {

@@ -16,10 +16,8 @@
   const movieLanguage = document.getElementById('movie-language');
   const movieLanguageInfo = document.getElementById('movie-language-info');
   const languageName = window.CinemaShowtimes.languageName;
-  // Seats & screen is ONE choice (the `experience` link parameter), shown twice: the select beside the movie
-  // picker and the chips above the results. Only setMovieExperience writes it, and it updates both, so they
-  // always agree. Each name reads inside a sentence ("No listings in big seats").
-  const movieType = document.getElementById('movie-type');
+  // Seats & screen is ONE choice (the `experience` link parameter) with ONE control: the chips above the results.
+  // Only setMovieExperience writes it. Each name reads inside a sentence ("No listings in big seats").
   const EXPERIENCES = {'':'any seats or screen', 'big-seats':'big seats', imax:'big-screen rooms', regular:'regular seats', other:'other rooms',
     premiere:'XXI Premiere', vip:'Cinépolis VIP', executive:'Denpasar Cineplex Executive'};
   let experience = '';
@@ -29,14 +27,6 @@
     if (value==='deluxe') value='regular'; // Preserve older shared links after grouping standard seating.
     if (value === 'premium') value = 'big-seats'; // The old Premiere/VIP/IMAX mix: its links now open Big seats.
     experience = Object.hasOwn(EXPERIENCES, value) ? value : '';
-    if (experience === 'other') syncOtherOption(true);
-    movieType.value = experience;
-  }
-  // "Other rooms" is offered only while a listing has a room this site cannot name, so nothing is ever unreachable.
-  const otherOption = new Option('Other rooms', 'other');
-  function syncOtherOption(present) {
-    if (present && !otherOption.parentElement) movieType.querySelector('optgroup').append(otherOption);
-    if (!present && otherOption.parentElement && experience !== 'other') otherOption.remove();
   }
   const priceSort = document.getElementById('price-sort');
   // Column headers sort the table: the same state as the Sort select, never a second copy of it.
@@ -140,7 +130,9 @@
     movieSelect.value = movies.some(movie=>movie.id===preferred) || kept ? preferred : '';
     movieSelect.disabled = !movies.length && !kept;
     const dateText = new Intl.DateTimeFormat('en-GB', {day:'numeric', month:'short', timeZone:'Asia/Makassar'}).format(new Date(`${listing.date}T12:00:00+08:00`));
-    movieDataStatus.textContent = `${movies.length} ${movies.length === 1 ? 'movie' : 'movies'}${compareDay === 'tomorrow' ? ' on presale' : ' · listings'} for ${dateText}`;
+    // The picker is narrowed by the chips in the results, so its count names that choice: "1 movie in big seats".
+    const seats = movieExperience() ? ` in ${experienceName()}` : '';
+    movieDataStatus.textContent = `${movies.length} ${movies.length === 1 ? 'movie' : 'movies'}${seats}${compareDay === 'tomorrow' ? ' on presale' : ' · listings'} for ${dateText}`;
   }
   // One line under Sort: the spoken language (linked to whoever reports it) and the movie's source listing.
   function renderMovieLanguage(movie) {
@@ -215,6 +207,14 @@
   // Kinds no listing has are shown disabled, so "no big seats" is visible rather than missing.
   // A kind's chips: broad kinds first; once Big seats is picked, each chain's big-seat room as a second row.
   // A count is the cinemas listing it (before a movie is picked, the movies), as in the summary line.
+  // A chain room chip names the chain, then the room ("XXI" + " Premiere"); narrow phones show only the chain,
+  // under the row's label "Big seats by chain". The spoken name is always the whole one.
+  function chipText(label, tier) {
+    const [, chain, room] = tier === 'room' ? label.match(/^(.*)( \S+)$/) || [] : [];
+    if (!room) return [label];
+    const roomName = document.createElement('span'); roomName.className = 'seat-chip-room-name'; roomName.textContent = room;
+    return [chain, roomName];
+  }
   function renderSeatChips(offers, by) {
     const counts = countSeatKinds(offers, by);
     const value = movieExperience();
@@ -225,11 +225,12 @@
       const button = document.createElement('button'); button.type = 'button'; button.className = `seat-chip seat-chip-${tier}`;
       button.dataset.value = choice; button.dataset.tier = tier;
       button.setAttribute('aria-pressed', String(pressed));
-      // Greyed out, not hidden: options that come and go confuse people. The chosen one always stays usable.
-      button.disabled = !total && !pressed;
+      // Greyed out, not hidden: options that come and go confuse people. The chosen one and Any (the way back)
+      // always stay usable.
+      button.disabled = !total && !pressed && choice !== '';
       button.setAttribute('aria-label', `${label}, ${unit(total)}`);
       const number = document.createElement('span'); number.className = 'seat-chip-count'; number.textContent = total;
-      button.append(label, number);
+      button.append(...chipText(label, tier), number);
       return button;
     };
     const kinds = [['', 'Any'], ...Object.entries(SEAT_KINDS).filter(([kind]) => kind !== 'other' || counts.other || family === 'other')];
@@ -238,7 +239,7 @@
     const roomCount = room => new Set(offers.filter(offer => matchesMovieType(offer.format, room)).map(offer => offer[by])).size;
     seatRoomList.replaceChildren(seatRoomLabel, ...rooms.map(room => chip(room, EXPERIENCES[room], roomCount(room), room === value, 'room')));
     seatRoomList.hidden = !rooms.length;
-    seatChips.hidden = !counts.all;
+    seatChips.hidden = !counts.all && !value; // the only Seats & screen control: never hidden while a choice is set
     if (focusedValue) seatChips.querySelector(`[data-value="${focusedValue}"]`)?.focus();
     else if (focusedValue === '') seatChipList.querySelector('[data-value=""]')?.focus();
   }
@@ -318,7 +319,6 @@
     compareDay = day === 'tomorrow' && nextListing ? 'tomorrow' : 'today';
     listing = compareDay === 'tomorrow' ? nextListing : showtimes;
     pastShownFor = '';
-    syncOtherOption(listing.screenings.some(s => roomKind(s.format).kind === 'other'));
     updateLanguageChoices(language);
     updateMovieChoices(movie);
     if (problem) movieDataStatus.textContent += ` · ${problem}`;
@@ -366,7 +366,8 @@
     const when = early ? `on presale for ${label.toLowerCase()}` : today ? 'showing today'
       : label === 'Yesterday' ? 'in yesterday’s listings' : `in the listings for ${label}`;
     filmOverview.setAttribute('aria-label', `Movies ${when}`);
-    if (items.length) comparisonSummary.textContent = `${movieCount(items.length)} ${when}.`;
+    const seats = movieExperience() ? ` · ${experienceName()}` : '';
+    if (items.length) comparisonSummary.textContent = `${movieCount(items.length)} ${when}${seats}.`;
     items.forEach(({movie, venues, lowest, next}) => {
       const codes = movieLanguageCodes(movie);
       const pick = document.createElement('button'); pick.type = 'button';
@@ -426,7 +427,7 @@
     document.getElementById('comparison-results').hidden = !movie;
     movieSource.hidden = !movie;
     if (!movie) {
-      document.getElementById('comparison-summary').textContent = listing && movieSelect.disabled ? 'No movies match these filters. Try Any seats or screen, or Any language.' : 'Compare ticket prices and showtimes at every cinema.';
+      document.getElementById('comparison-summary').textContent = listing && movieSelect.disabled ? 'No movies match these filters. Try Any in Seats & screen, or Any language.' : 'Compare ticket prices and showtimes at every cinema.';
       const shown = new Set((listing?.movies || []).filter(m => matchesMovieLanguage(m, movieLanguage.value)).map(m => m.id));
       renderSeatChips((listing?.screenings || []).filter(s => shown.has(s.movieId)), 'movieId');
       renderFilmOverview();
@@ -536,7 +537,6 @@
       nextListing = null; // a newer snapshot may announce different early listings
       window.CinemaMovieAlerts?.update(data);
       renderMapLabel(); // an open cinema popup now lists this schedule's films
-      movieType.disabled = false;
       const ticket = ++dayTicket;
       const shown = await resolveDay(wantedDay);
       if (ticket === dayTicket) showDay(shown.day, shown.problem, preferred, preferredLanguage);
@@ -595,7 +595,6 @@
     guide.scrollIntoView({block:'start', behavior:reduceMotion ? 'instant' : 'smooth'});
   }
   document.getElementById('room-guide-open').addEventListener('click', event => openRoomGuide(event.currentTarget));
-  movieType.addEventListener('change', () => chooseExperience(movieType.value));
   seatChips.addEventListener('click', event => {
     const chip = event.target.closest('.seat-chip');
     if (!chip) return;

@@ -52,6 +52,8 @@ const showtimes = {
   ],
 };
 
+// The names each Seats & screen choice reads with inside a sentence, as app.js has them.
+const EXPERIENCES = new Function(`return ${app.match(/const EXPERIENCES = (\{[\s\S]*?\});/)[1]}`)();
 function controls() {
   const state = {experience: '', comparing: true};
   const movieSelect = fakeSelect(), movieLanguage = {value: ''}, priceSort = {value: 'price'};
@@ -59,7 +61,7 @@ function controls() {
   const window = {location: {href: 'https://example.test/bali-cinema-map/'}, history: {replaceState(_, __, url) { window.location.href = String(url); }}};
   // Compare reads `listing` (today's snapshot unless the early listings are shown).
   const scope = {showtimes, listing: showtimes, compareDay: 'today', movieSelect, movieLanguage, priceSort, movieDataStatus, matchesMovieType, matchesMovieLanguage,
-    Option: FakeOption, window, movieExperience: () => state.experience};
+    Option: FakeOption, window, movieExperience: () => state.experience, experienceName: () => EXPERIENCES[state.experience]};
   const body = `${functionSource('updateMovieChoices')}\n${functionSource('updateMovieUrl')}\nreturn {updateMovieChoices, updateMovieUrl};`;
   const fns = new Function(...Object.keys(scope), 'getComparing', body.replace(/\bcomparing\b/g, 'getComparing()'))(...Object.values(scope), () => state.comparing);
   const search = () => new URL(window.location.href).searchParams;
@@ -84,7 +86,7 @@ test('a format that excludes the picked movie keeps the movie and its ?movie= li
   assert.equal(c.search().get('experience'), 'imax');
   const picked = c.movieSelect.options.find(option => option.value === 'test/film-without-imax');
   assert.match(picked.textContent, /not in these filters/, 'the picker says the movie is outside the filters');
-  assert.match(c.movieDataStatus.textContent, /^1 movie\b/, 'the count still counts only movies that match');
+  assert.match(c.movieDataStatus.textContent, /^1 movie in big-screen rooms\b/, 'the count still counts only movies that match, and names the chips\' choice');
 });
 
 test('going back to Any format shows the same movie again', () => {

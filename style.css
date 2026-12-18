@@ -980,8 +980,24 @@ h2 {
   color: var(--muted);
 }
 .seat-chip.seat-chip-room {
+  gap: var(--space-1);
+  padding: 0 var(--space-2);
   border-color: var(--line);
   font-size: var(--text-xs);
+}
+/* Narrow results (phones): labels sit above their chips so the chips get the full width, "What do these mean?"
+   ends the chip row, and the chain chips name only the chain, so the three fit one row at 390px. */
+@container (max-width: 560px) {
+  .seat-chips-label,
+  .seat-room-label {
+    flex-basis: 100%;
+  }
+  .seat-room-list {
+    row-gap: var(--space-1);
+  }
+  .seat-chip-room-name {
+    display: none;
+  }
 }
 .seat-chip.seat-chip-room[aria-pressed="true"] {
   background: var(--warm-soft);
@@ -2111,9 +2127,6 @@ h2 {
   font-size: var(--text-xs);
   color: var(--muted);
 }
-#movie-type {
-  margin-bottom: var(--space-5);
-}
 #movie-language {
   margin-bottom: var(--space-5);
 }
@@ -2262,8 +2275,9 @@ h2 {
   .comparison-heading.has-trailer {
     gap: var(--space-4);
   }
+  /* Dense on phones: the results start one small step under Sort. */
   .comparison-heading {
-    margin-bottom: var(--space-5);
+    margin-bottom: var(--space-3);
   }
   .settings-menu {
     inset: var(--space-3) auto auto var(--space-3);
