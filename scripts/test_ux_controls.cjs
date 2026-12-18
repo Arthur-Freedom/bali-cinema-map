@@ -12,7 +12,7 @@ const path = require('node:path');
 const root = process.env.PAGE_ROOT || path.join(__dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 const app = read('app.js'), html = read('index.html');
-const {matchesMovieType, matchesMovieLanguage} = require(path.join(root, 'showtime-utils.js'));
+const {matchesMovieType, matchesMovieLanguage, languageFilterKeeps} = require(path.join(root, 'showtime-utils.js'));
 
 // The source of one function declaration in app.js, braces balanced.
 function functionSource(name) {
@@ -58,8 +58,8 @@ function controls() {
   const movieDataStatus = {textContent: ''};
   const window = {location: {href: 'https://example.test/bali-cinema-map/'}, history: {replaceState(_, __, url) { window.location.href = String(url); }}};
   // Compare reads `listing` (today's snapshot unless the early listings are shown).
-  const scope = {showtimes, listing: showtimes, compareDay: 'today', movieSelect, movieLanguage, priceSort, movieDataStatus, matchesMovieType, matchesMovieLanguage,
-    Option: FakeOption, window, movieExperience: () => state.experience};
+  const scope = {showtimes, listing: showtimes, compareDay: 'today', movieSelect, movieLanguage, priceSort, movieDataStatus, matchesMovieType, matchesMovieLanguage, languageFilterKeeps,
+    NO_LANGUAGE: 'Language not listed', Option: FakeOption, window, movieExperience: () => state.experience};
   const body = `${functionSource('updateMovieChoices')}\n${functionSource('updateMovieUrl')}\nreturn {updateMovieChoices, updateMovieUrl};`;
   const fns = new Function(...Object.keys(scope), 'getComparing', body.replace(/\bcomparing\b/g, 'getComparing()'))(...Object.values(scope), () => state.comparing);
   const search = () => new URL(window.location.href).searchParams;
