@@ -713,6 +713,7 @@ input[type="range"]::-moz-range-thumb {
 
 /* controls */
 .controls {
+  container-type: inline-size;
   display: grid;
   gap: 8px;
   margin: 4px 0 8px;
@@ -899,15 +900,42 @@ input[type="range"]::-moz-range-thumb {
 .rail button { color:var(--lamp-ink) }
 .glyph { fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; width:16px; height:16px; flex:none; vertical-align:middle }
 .filter-strip, .seats, .select-wrap, .chip-kind { display:flex; align-items:center; gap:5px }
-.seats { flex:1; flex-wrap:wrap }
+.filter-strip { white-space:nowrap; min-width:0; overflow-x:auto }
+.filter-strip :focus-visible, .filter-strip .select-wrap:focus-within { outline-offset:-3px }
+.seats { flex:1 }
+.guide-link {
+  display:flex; align-items:center; justify-content:center; gap:3px;
+  min-width:44px; padding:0 2px; font-size:var(--label)
+}
 .chip-kind, .select-wrap {
-  flex:1 0 auto; padding:0 5px; border:0; min-height:var(--control-h); justify-content:center;
+  flex:1 0 auto; padding:0 5px; min-width:44px; border:0; min-height:var(--control-h); justify-content:center;
   background:var(--paper-2); border-radius:10px; font-size:var(--label); font-weight:550;
 }
 .chip-kind[aria-disabled=true] { color:var(--muted); cursor:default }
 .select-wrap { position:relative; flex:0 0 auto; padding:0 9px; border:1px solid var(--line); background:var(--card) }
 .select-wrap.filtered, .seg button[aria-pressed=true], .chip-kind[aria-pressed=true] { color:var(--paper); background:var(--sea); border-color:var(--sea) }
 .select { min-height: var(--touch); position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; color:var(--ink); font-size:1rem }
+@container (max-width: 27rem) {
+  .seats, .filter-strip, .chip-kind { gap:3px }
+  .chip-kind { padding-inline:3px }
+  .select-wrap { padding-inline:3px; gap:2px }
+  .select-wrap:not(.filtered) span, .select-wrap.filtered .glyph:last-of-type { display:none }
+}
+/* Keep the guide label as space tightens. A fourth room type can appear for unfamiliar formats. */
+@container (max-width: 31rem) {
+  .seats:has(.chip-kind:nth-of-type(4)) .glyph { display:none }
+}
+@container (max-width: 23rem) {
+  .chip-kind .glyph, .select-wrap.filtered .glyph { display:none }
+}
+@container (max-width: 22rem) {
+  .chip-kind { padding-inline:1px }
+  .seats:has(.chip-kind:nth-of-type(4)) ~ .guide-link .glyph { display:none }
+}
+@container (max-width: 20rem) {
+  .guide-link .glyph, .seats:has(.chip-kind:nth-of-type(4)) ~ .guide-link span { display:none }
+  .seats:has(.chip-kind:nth-of-type(4)) ~ .guide-link .glyph { display:block }
+}
 .select-wrap:focus-within { outline:var(--focus-ring); outline-offset:2px }
 .seg button { flex:1; font-size:var(--label) }
 .chain-menu { text-align:right }
@@ -987,8 +1015,6 @@ input[type="range"]::-moz-range-thumb {
 }
 @media (max-width:390px) {
   .sheet { padding-inline:10px }
-  .select-wrap { padding-inline:6px }
-  .seats, .filter-strip, .chip-kind { gap:3px }
   .list-heading, #cinema-rows .cine-link { grid-template-columns:22px minmax(0,1fr) auto 39px 43px 8px; gap:3px }
   .view-nav { gap:5px }
   .view-nav .back { padding-inline:6px }
@@ -1004,9 +1030,6 @@ input[type="range"]::-moz-range-thumb {
   .topbar { left: 5px; right: 5px; gap: 3px; }
   .topbar h1 { font-size: var(--label); }
   .day-switch button { padding-inline: 7px; }
-  .chip-kind { padding-inline: 3px; }
-  .select-wrap { gap: 2px; padding-inline: 4px; }
-  .select-wrap .glyph:last-child { display: none; }
 }
 @media (max-width:320px) {
   .room { grid-template-columns:1fr }

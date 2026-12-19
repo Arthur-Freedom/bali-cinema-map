@@ -272,3 +272,21 @@ test('cinema controls stay visible before, during and after seat filtering, even
   assert.deepEqual(labels(), expected);
   assert.ok(K.byKey(p.view(),'language'));
 });
+
+test('every seats filter row opens the same searchable Room guide, including empty results', () => {
+  for (const query of ['', '?cinema=icon-bali-xxi', '?movie=' + DUNE, '?experience=other']) {
+    const strip = K.byClass(K.page(query).view(), 'filter-strip');
+    assert.equal(strip.length, 1, query);
+    const guide = K.byKey(strip[0], 'guide');
+    assert.equal(guide.tag, 'button');
+    assert.equal(guide.props.popovertarget, 'settings-menu');
+    assert.equal(guide.props['aria-label'], 'Room guide');
+    assert.equal(K.squash(guide), 'Room guide');
+    assert.ok(K.byKey(strip[0], 'language'));
+    assert.ok(K.byKey(strip[0], 'seat:imax'));
+  }
+  assert.equal((html.match(/id="room-guide"/g) || []).length, 1);
+  assert.equal((html.match(/id="room-search"/g) || []).length, 1);
+  assert.match(rule('.filter-strip'), /white-space:\s*nowrap/);
+  assert.doesNotMatch(rule('.seats'), /flex-wrap:\s*wrap/);
+});

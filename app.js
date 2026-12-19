@@ -234,6 +234,18 @@
     $('no-room').hidden = count > 0;
     if (count === 1) $('room-list').querySelector('details:not([hidden])').open = true;
   }
+  // The shortcut opens the existing guide without bringing up a phone keyboard.
+  $('view').addEventListener('click', event => {
+    if (!event.target.closest('.guide-link')) return;
+    const guide = $('room-guide');
+    $('room-search').value = '';
+    guide.open = true;
+    renderGuide();
+    requestAnimationFrame(() => {
+      $('settings-menu').scrollTop = guide.offsetTop - document.querySelector('.settings-heading').offsetHeight;
+      guide.querySelector('summary').focus({preventScroll:true});
+    });
+  });
   $('room-search').addEventListener('input', renderGuide);
   $('room-guide').addEventListener('toggle', () => { if ($('room-guide').open) renderGuide(); });
 

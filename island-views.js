@@ -195,7 +195,9 @@
         options.map(([code, text]) => h('option', {value:code}, text))));
   }
   function filters(ctx, m, offers, by) {
-    return h('div', {class:'filter-strip'}, seatChips(ctx, offers, by), languageSelect(ctx, m));
+    return h('div', {class:'filter-strip'}, seatChips(ctx, offers, by), languageSelect(ctx, m),
+      h('button', keyed('guide', {type:'button', class:'guide-link link-btn', popovertarget:'settings-menu',
+        'aria-label':'Room guide'}), h('span', {}, 'Room guide'), glyph('info')));
   }
   function sortControl(ctx) {
     return h('div', {class:'seg', role:'group', 'aria-label':'Sort cinemas'},
