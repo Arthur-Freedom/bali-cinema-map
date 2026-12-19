@@ -135,7 +135,7 @@ test('movie-page controls are touch-sized, and the language and source share one
   const padding = Number(rule('.lang-line a').match(/padding-block: (\d+)px;/)[1]);
   assert.ok(18 + 2 * padding >= 24, 'the language and JadwalNonton links are at least 24px inline targets');
   const line = K.byClass(K.page(`?movie=${DUNE}`).view(), 'lang-line')[0];
-  assert.equal(K.squash(line), 'Spoken in English ↗ · JadwalNonton listing ↗', 'one sentence: the language, then the source listing');
+  assert.equal(K.squash(line), 'Spoken in English ↗ · Listing ↗', 'one sentence: the language, then the source listing');
   assert.equal(K.findAll(line, node => node.tag === 'a').length, 2);
 });
 

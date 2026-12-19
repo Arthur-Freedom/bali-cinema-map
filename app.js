@@ -21,6 +21,18 @@
   try { storage = window.localStorage; } catch { storage = null; } // blocked storage: remember nothing
 
   const store = S.createStore({location:window.location, history:window.history, storage, onChange:render});
+  const picker = $('location-picker'), locationBtn = $('location-btn');
+  function drawPicker() { patch(picker, [V.wherePrompt(ctx(), true)]); }
+  locationBtn.addEventListener('click', () => {
+    if (store.state.origin) picker.showPopover();
+    else locate();
+  });
+  picker.addEventListener('beforetoggle', event => { if (event.newState === 'open') drawPicker(); });
+  function locationChanged(key) {
+    ++locationRequest;
+    picker.hidePopover();
+    focusKey(key, locationBtn);
+  }
   const act = S.createActions(store, {
     leaving:() => {
       const scroll = wide() ? $('sheet').scrollTop : window.scrollY;
@@ -29,10 +41,9 @@
     back:() => history.back(),
     opened:() => { closeMapIfOpen(); toTop(); focusTitle(); },
     settled:keepResultsInView,
-    originSet:() => focusKey('change-origin'),
-    originCleared:() => focusKey(store.state.sort === 'distance' ? 'locate' : 'back'),
+    originSet:() => locationChanged('change-origin'),
+    originCleared:() => locationChanged(store.state.sort === 'distance' ? 'locate' : 'back'),
     locate,
-    pick,
     trailerStarted:() => requestAnimationFrame(() => document.querySelector('.trailer.playing iframe')?.focus()),
     day:day => showDay(day, {focus:true}),
     reload:retry,
@@ -103,6 +114,10 @@
     const c = ctx();
     const focused = document.activeElement?.closest?.('#view [data-key]')?.getAttribute('data-key');
     patch($('view'), failed ? V.renderFailure(c) : V.renderView(c));
+    const label = c.ui.whereStatus.startsWith('Finding your location…') ? 'Locating…' : c.state.origin ? (c.state.origin.kind === 'area' ? c.state.origin.name : 'My location') : 'Use my location';
+    locationBtn.querySelector('span').textContent = label;
+    locationBtn.setAttribute('aria-label', c.state.origin ? 'Change location, ' + label : label);
+    if (picker.matches(':popover-open')) drawPicker();
     patch($('honest'), failed ? [] : V.renderFooter(c));
     if (!failed && $('room-guide').open && lastGuide !== V.model(c).listing) renderGuide();
     hideTip();
@@ -147,8 +162,8 @@
   }
 
   // ---------- focus and scrolling ----------
-  function focusKey(key) {
-    const element = document.querySelector(`#view [data-key="${CSS.escape(key)}"]`);
+  function focusKey(key, fallback) {
+    const element = document.querySelector(`#view [data-key="${CSS.escape(key)}"]`) || fallback;
     if (element) element.focus({preventScroll:true}); else focusTitle();
   }
   function focusTitle() { $('view-title')?.focus({preventScroll:true}); }
@@ -172,27 +187,22 @@
   function closeMapIfOpen() { if (window.CinemaMap?.isOpen()) window.CinemaMap.close(); }
 
   // ---------- a starting point ----------
+  let locationRequest = 0;
   function locate() {
-    if (!navigator.geolocation) { store.setUi({whereStatus:'Location is unavailable here. Pick an area or tap the map instead.'}); return; }
+    const request = ++locationRequest;
+    if (!navigator.geolocation) { picker.showPopover(); store.setUi({whereStatus:'Location is unavailable here. Choose an area instead.'}); return; }
     store.setUi({whereStatus:'Finding your location… Allow location access if your browser asks.'});
     navigator.geolocation.getCurrentPosition(position => {
+      if (request !== locationRequest) return;
       const approximate = position.coords.accuracy > 1000;
       act.point(position.coords.longitude, position.coords.latitude, approximate ? 'your approximate location' : 'your location');
     }, error => {
+      if (request !== locationRequest) return;
       const reason = error.code === 1 ? 'Location access is off or blocked.' : error.code === 3 ? 'Finding your location took too long.' : 'Your location is unavailable.';
-      const help = /Android/i.test(navigator.userAgent)
-        ? 'On your phone, swipe down and turn on Location (GPS), then allow location for Chrome or this app, and try again.'
-        : 'Turn on your device’s Location setting and allow location for this site, then try again.';
-      store.setUi({whereStatus:`${reason} ${help} Or pick an area.`});
-      focusKey('locate');
+      store.setUi({whereStatus:`${reason} Check location permissions for this site or choose an area.`});
+      if (!picker.matches(':popover-open')) picker.showPopover();
     }, {enableHighAccuracy:false, timeout:15000, maximumAge:60000});
   }
-  function pick() {
-    if (window.CinemaMap?.startPicking()) { store.setUi({whereStatus:'', picking:true}); return; }
-    store.setUi({whereStatus:document.body.classList.contains('map-failed')
-      ? 'The map could not load. Pick an area or use your location.' : 'The map is still loading. Pick an area, or tap the map in a moment.'});
-  }
-
   // Reuse the readable, offline Settings entries for the inline definitions and hover hints.
   const rooms = data.rooms = new Map();
   for (const entry of $('room-list').children) {
@@ -235,7 +245,7 @@
   }
   function showTip(event) {
     const target = event.target.closest('[data-help]');
-    if (!target || (event.type === 'pointerover' && event.pointerType === 'touch')) return;
+    if (!target || event.pointerType === 'touch' || (event.type === 'focusin' && !target.matches(':focus-visible'))) return;
     hideTip();
     const entries = [...rooms.values()].filter(e => e.kind === target.dataset.help);
     patch(tip, entries.map(e => V.h('p', {}, V.h('strong', {}, e.name + ' · '), e.description)));
@@ -366,8 +376,6 @@
       origin:() => store.state.origin,
       selected:() => store.state.cinema || null,
       onSelect:id => act.open({cinema:id}),
-      onPick:(lng, lat) => act.point(lng, lat, 'your point on the map'),
-      onPickCancel:() => { store.setUi({picking:false}); focusKey('pick'); },
     });
     window.CinemaMap.update();
     // MapLibre (171 kB) and its stylesheet are asked for once the listings have painted: the list never waits for the map.
@@ -395,6 +403,7 @@
   $('day-today').addEventListener('click', () => showDay('today'));
   $('day-tomorrow').addEventListener('click', () => showDay('tomorrow'));
   window.addEventListener('popstate', () => {
+    if (window.CinemaMap?.handleHistory()) return;
     ++dayTicket;
     preview = null;
     store.restore();

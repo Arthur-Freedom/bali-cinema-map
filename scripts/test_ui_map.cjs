@@ -61,7 +61,7 @@ test('map pins take taps only where they are drawn, so a tap never opens the nei
 });
 
 test('tapping a pin opens that cinema\'s page, and Back returns to the island', () => {
-  assert.match(K.read('island-map.js'), /pin\.addEventListener\('click', \(\) => \(picking \? finishPicking\(cinema\.coordinates\) : options\.onSelect\(cinema\.id\)\)\)/);
+  assert.match(K.read('island-map.js'), /leaveMap\(\(\) => options\.onSelect\(cinema\.id\)\)/);
   assert.match(K.read('app.js'), /onSelect:id => act\.open\(\{cinema:id\}\)/);
   const p = K.page('?at=15:00');
   p.act.open({cinema:'galeria-xxi'});
@@ -98,4 +98,49 @@ test('the source schedule link is called Check listing, and alerts say a languag
   const alerts = K.read('movie-alerts.js');
   assert.match(alerts, /'Language not listed'/);
   assert.doesNotMatch(alerts, /Language unknown/);
+});
+
+test('Explore consumes one history entry before selecting a cinema or returning to the sheet', () => {
+  const source = K.read('island-map.js');
+  const section = source.slice(source.indexOf('let afterClose;'), source.indexOf('root.CinemaMap ='));
+  const entries = [{island:1, scroll:228}];
+  let index = 0, open = false;
+  const history = {
+    get state() { return entries[index]; },
+    pushState(state) { entries.splice(++index, Infinity, state); },
+    back() { index--; },
+  };
+  const body = {classList:{add:name => {if (name === 'map-open') open = true;},
+    remove:name => {if (name === 'map-open') open = false;}}};
+  const api = new Function('history', 'body', 'location', '$',
+    'const wide=()=>false, isOpen=()=>body.classList.open(), onScroll=()=>{};\n' +
+    section + '\nreturn {openMap, closeMap, handleHistory, leaveMap};')(
+    history, body, {href:K.BASE}, () => ({focus(){}}));
+  body.classList.open = () => open;
+  api.openMap();
+  api.openMap();
+  assert.equal(index, 1);
+  history.back();
+  assert.equal(api.handleHistory(), true);
+  assert.equal(open, false);
+  assert.equal(history.state.scroll, 228);
+  index++;
+  api.handleHistory();
+  assert.equal(open, true);
+  let selected = false;
+  api.leaveMap(() => {selected = !open && index === 0;});
+  assert.equal(selected, false);
+  api.handleHistory();
+  assert.equal(selected, true);
+  api.openMap();
+  api.closeMap();
+  api.handleHistory();
+  assert.equal(index, 0);
+  assert.equal(api.handleHistory(), false);
+});
+
+test('touches on a pin and the map share the MapLibre gesture surface', () => {
+  const source = K.read('island-map.js');
+  assert.match(source, /map\.getCanvasContainer\(\)\.append\(\$\('pins'\)\)/);
+  assert.doesNotMatch(source, /dragPan\.disable|touchZoomRotate\.disable\(/);
 });

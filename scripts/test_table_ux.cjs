@@ -257,3 +257,18 @@ test('a cinema with one price and language shows each just once', () => {
   assert.equal(K.byClass(view, 'price').length, 0);
   assert.equal(K.byClass(view, 'film-language').length, 0);
 });
+
+test('cinema controls stay visible before, during and after seat filtering, even for zero matches', () => {
+  const p = K.page('?cinema=icon-bali-xxi');
+  const labels = () => K.byClass(p.view(), 'chip-kind').map(K.squash);
+  const expected = ['Big seats','IMAX','Regular'];
+  assert.deepEqual(labels(), expected);
+  p.press('seat:imax');
+  assert.deepEqual(labels(), expected);
+  p.press('seat:imax');
+  assert.equal(p.state.experience, '');
+  assert.deepEqual(labels(), expected);
+  p.choose('language','zz');
+  assert.deepEqual(labels(), expected);
+  assert.ok(K.byKey(p.view(),'language'));
+});

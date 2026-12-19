@@ -230,7 +230,7 @@ test('a damaged listing can never put a script address in a link: outside links 
   const data = K.realData({today:{...today, movies:today.movies.map(movie => (movie.id === DUNE ? {...movie, url:'javascript:alert(1)//'} : movie))}});
   const view = K.page(`?movie=${DUNE}`, {data}).view();
   assert.deepEqual(K.findAll(view, node => node.tag === 'a' && !/^(?:https:\/\/|\?|https:\/\/arthur-freedom)/.test(node.props.href || '')).map(node => node.props.href), []);
-  assert.match(K.squash(K.byClass(view, 'lang-line')[0]), /JadwalNonton listing ↗$/, 'the words stay, as plain text');
+  assert.match(K.squash(K.byClass(view, 'lang-line')[0]), /Listing ↗$/, 'the words stay, as plain text');
 });
 
 // ---------- polish after the first live look (18 Dec 2026) ----------

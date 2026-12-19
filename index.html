@@ -31,16 +31,16 @@
   <link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
   <!-- One stylesheet, from this site: first paint never waits for another host. MapLibre's own stylesheet
        arrives with the map library, after the listings (app.js). -->
-  <link rel="stylesheet" href="style.css?v=showtimes-2">
+  <link rel="stylesheet" href="style.css?v=touch-1">
   <script defer src="owner-refresh.js?v=phase0-1"></script>
   <script defer src="movie-alerts.js?v=ui-polish-1"></script>
-  <script defer src="showtime-utils.js?v=showtimes-2"></script>
+  <script defer src="showtime-utils.js?v=touch-1"></script>
   <script defer src="push-notifications.js?v=phase0-1"></script>
-  <script defer src="island-state.js?v=showtimes-2"></script>
-  <script defer src="island-views.js?v=showtimes-2"></script>
-  <script defer src="island-map.js?v=showtimes-2"></script>
+  <script defer src="island-state.js?v=touch-1"></script>
+  <script defer src="island-views.js?v=touch-1"></script>
+  <script defer src="island-map.js?v=touch-1"></script>
   <!-- app.js draws the listings first; it asks for MapLibre (171 kB) only once they are on screen. -->
-  <script defer src="app.js?v=showtimes-2"></script>
+  <script defer src="app.js?v=touch-1"></script>
 </head>
 <body>
   <svg width="0" height="0" aria-hidden="true" style="position:absolute">
@@ -48,7 +48,6 @@
       <path id="icon-pin" d="M8 1a5 5 0 0 1 5 5c0 4-5 9-5 9S3 10 3 6a5 5 0 0 1 5-5zm0 3a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/>
       <path id="icon-play" d="M5 3.5v9l7.5-4.5z"/>
       <path id="icon-locate" d="M8 1v2.1A5 5 0 0 1 12.9 8H15v1h-2.1A5 5 0 0 1 9 12.9V15H8v-2.1A5 5 0 0 1 3.1 9H1V8h2.1A5 5 0 0 1 8 3.1V1h1zm.5 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm0 2.2a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6z"/>
-      <path id="icon-tap" d="M7 1.5a1.5 1.5 0 0 1 3 0V7l3.2.9A1.6 1.6 0 0 1 14.4 9.6L13.6 14a1.5 1.5 0 0 1-1.5 1.2H7.4a1.5 1.5 0 0 1-1.2-.6L2.9 10a1.2 1.2 0 0 1 1.8-1.6L7 10.4z"/>
       <path id="icon-big-seats" d="M5 10V7q0-4 4-4h6q4 0 4 4v3M3 10a2 2 0 0 1 3 2v2h12v-2a2 2 0 0 1 4 0v4q0 3-3 3H5q-3 0-3-3v-4q0-1 1-2M6 19v2m12-2v2"/>
       <path id="icon-imax" d="M2 5q10 3 20 0v14q-10-3-20 0z"/>
       <path id="icon-regular" d="M5 11V6q0-3 3-3h8q3 0 3 3v5M3 15q0-2 2-2h14q2 0 2 2v2H3zM6 17v4m12-4v4"/>
@@ -90,21 +89,22 @@
     <div id="room-tip" popover="manual" role="tooltip" class="room-tip"></div>
   </main>
   <!-- The map, after the list in reading order: fixed behind the page. On phones the page scrolls over it and it
-       shrinks to a porthole that follows the cinema you are reading about. It never takes the page's scroll. -->
+       shrinks to a porthole that follows the cinema you are reading about. Drag the map to pan or the list to scroll. -->
   <div id="stage" class="stage">
     <div id="map" class="map" role="region" aria-label="Map of the cinemas in south Bali"></div>
     <div id="pins" class="pins" role="group" aria-label="Cinema pins"></div>
     <p id="map-notice" class="map-notice" role="status">Loading map…</p>
     <div class="stage-ui">
+      <button id="location-btn" class="pill-btn explore" type="button" aria-controls="location-picker" aria-label="Use my location"><svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><use href="#icon-locate"/></svg><span>Use my location</span></button>
       <button id="explore" class="pill-btn explore" type="button" aria-label="Explore map"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7V3h4M17 7V3h-4M3 13v4h4M17 13v4h-4" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>Explore map</span></button>
       <button id="close-map" class="pill-btn" type="button" hidden>← Back to the list</button>
     </div>
-    <p id="pick-hint" class="pick-hint" role="status" hidden>Tap the map where you are starting from</p>
     <div id="map-fallback" class="map-fallback" hidden>
       <p>The map could not load. Every cinema is listed, each with its Google Maps place.</p>
       <button id="retry-map" class="btn small" type="button" hidden>Retry map</button>
     </div>
   </div>
+  <div id="location-picker" popover aria-label="Starting point"></div>
   <section id="settings-menu" class="settings-menu" popover aria-labelledby="settings-title">
     <header class="settings-heading"><h2 id="settings-title">Settings &amp; help</h2><button type="button" popovertarget="settings-menu" popovertargetaction="hide" aria-label="Close settings">✕</button></header>
         <details id="push-controls" class="push-controls" hidden>
@@ -220,7 +220,7 @@
           <p>Only the site owner can start a refresh, from Owner sign-in below. It usually takes about a minute, and the new listings load automatically. Reloading alone loads the latest saved snapshot.</p>
           <p>Prices are listed per ticket; later showtimes may have different prices. The cinema confirms the final total and seat availability.</p>
           <p>The Spoken language filter uses explicit language information from JadwalNonton, Indonesia’s classification board (LSF) or a verified distributor source. Dubbing and subtitles can vary by screening; a movie without a verified language says Language not listed.</p>
-          <p>Distances are straight-line estimates, not driving distances. An area you pick is kept in the link; your location or a point on the map is saved only in this browser.</p>
+          <p>Distances are straight-line estimates, not driving distances. An area you choose is kept in the link. Your device location stays in this browser.</p>
           <p>Movie stills come from each movie’s trailer on YouTube and are saved with this site, so viewing the page sends nothing to YouTube until you press Trailer.</p>
           <p>New-movie notices are remembered in this browser. Personal push alerts are for the site owner; the device’s push address is stored privately and is never published on GitHub. Alerts follow successful refreshes, not live cinema updates.</p>
           <p>Basemap: OpenFreeMap, © OpenMapTiles, data from OpenStreetMap. Location data © OpenStreetMap contributors (ODbL).</p>

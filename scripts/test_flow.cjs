@@ -40,18 +40,18 @@ test('the owner\'s "cheapest Big seats for movie X" takes no more taps than befo
   assert.equal(Math.min(...rowPrices(K.rows(next.view())[0])), cheapest, 'two taps on the next visit');
 });
 
-// 2. A starting point from the map.
-test('Tap the map from the Nearest card asks the map to pick, and the point keeps the same movie, nearest first', () => {
+// 2. A starting point from GPS.
+test('Use my location from the Nearest card keeps the same movie and sorts by distance', () => {
   const p = K.page(`?movie=${DUNE}&sort=distance`);
-  p.press('pick');
-  assert.deepEqual(p.effects.at(-1), ['pick'], 'the map takes over (full screen on phones)');
+  p.press('locate');
+  assert.deepEqual(p.effects.at(-1), ['locate']);
   assert.equal(p.history.length, 1, 'nothing navigates away from the movie');
-  p.act.point(115.1682, -8.6913, 'your point on the map'); // what CinemaMap.onPick calls
+  p.act.point(115.1682, -8.6913, 'your location');
   assert.equal(p.state.movie, DUNE, 'the same movie');
   assert.equal(p.state.sort, 'distance');
   const km = K.rows(p.view()).map(row => Number(K.squash(K.find(row, node => K.hasClass(node, 'meta'))).match(/([\d.]+) km/)[1]));
   assert.deepEqual(km, [...km].sort((a, b) => a - b), 'nearest first');
-  assert.match(app, /onPick:\(lng, lat\) => act\.point\(lng, lat, 'your point on the map'\)/);
+  assert.doesNotMatch(p.location.href, /115\.1682|8\.6913/);
 });
 
 test('once a point is set, keyboard focus lands on "Change" beside it, not on the page', () => {
@@ -59,17 +59,19 @@ test('once a point is set, keyboard focus lands on "Change" beside it, not on th
   p.press('area:sanur');
   assert.deepEqual(p.effects.at(-1), ['originSet']);
   assert.ok(K.byKey(p.view(), 'change-origin'), 'Change is there to receive focus');
-  assert.match(app, /originSet:\(\) => focusKey\('change-origin'\)/);
+  assert.match(app, /originSet:\(\) => locationChanged\('change-origin'\)/);
 });
 
-test('Cancel or Escape while picking returns to the same movie without setting a point; focus goes back to Tap the map', () => {
-  assert.match(map, /if \(event\.key === 'Escape' && \(isOpen\(\) \|\| picking\)\) closeMap\(\);/, 'Escape closes the map');
-  assert.match(map, /if \(wasPicking\) options\.onPickCancel\(\);/, 'and says the pick was cancelled');
-  assert.match(app, /onPickCancel:\(\) => \{ store\.setUi\(\{picking:false\}\); focusKey\('pick'\); \}/);
-  const p = K.page(`?movie=${DUNE}&sort=distance`);
-  p.press('pick');
-  assert.equal(p.state.origin, null, 'no point was set');
-  assert.ok(K.find(p.view(), node => K.hasClass(node, 'where')), 'the card is still asking');
+test('the location shortcut asks for GPS directly and never turns the map into a picker', () => {
+  assert.match(app, /locationBtn\.addEventListener\('click',[\s\S]{1,115}else locate\(\);/);
+  assert.match(app, /navigator\.geolocation\.getCurrentPosition/);
+  assert.doesNotMatch(map, /startPicking|finishPicking|pick-hint/);
+  const p = K.page('?movie=' + DUNE + '&sort=distance');
+  assert.equal(K.byKey(p.view(), 'pick'), null);
+  p.store.setUi({whereStatus:'Location access is off or blocked.'});
+  p.press('area:sanur');
+  assert.equal(p.state.origin.name, 'Sanur');
+  assert.equal(p.state.movie, DUNE);
 });
 
 // 3. Languages.

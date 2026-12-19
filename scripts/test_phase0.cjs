@@ -73,7 +73,7 @@ test('1. what changes the view pushes; filters, sort, the clock and the day repl
 });
 
 test('1. Back and Forward restore movie, filters, sort, clock and day from the address without pushing', () => {
-  assert.match(app, /window\.addEventListener\('popstate', \(\) => \{[\s\S]{0,80}store\.restore\(\);/);
+  assert.match(app, /window\.addEventListener\('popstate', \(\) => \{[\s\S]{0,150}store\.restore\(\);/);
   const p = K.page('');
   p.act.open({movie:DUNE, experience:'imax', sort:'price', language:'en', at:19 * 60});
   p.history.back();
@@ -98,13 +98,13 @@ test('2. a link with sort=distance keeps Nearest chosen; rows come soonest first
   assert.match(K.squash(K.byClass(view, 'order')[0]), /^\d+ shows · Soonest first until you pick a starting point$/);
 });
 
-test('2. one compact card asks "Nearest from where?" with your location, the map and nine area centres', () => {
+test('2. one compact card asks "Nearest from where?" with your location and nine area centres', () => {
   const card = K.find(K.page(`?movie=${DUNE}&sort=distance`).view(), node => K.hasClass(node, 'where'));
   assert.ok(card, 'the card is shown');
   assert.equal(K.findAll(card, node => node.tag === 'h3').length, 1);
   assert.equal(K.squash(K.find(card, node => node.tag === 'h3')), 'Nearest from where?');
   const buttons = K.findAll(card, node => node.tag === 'button').map(K.squash);
-  assert.deepEqual(buttons, ['Use my location', 'Tap the map', 'Canggu', 'Seminyak', 'Kuta', 'Jimbaran', 'Nusa Dua', 'Uluwatu', 'Sanur', 'Denpasar', 'Ubud']);
+  assert.deepEqual(buttons, ['Use my location', 'Canggu', 'Seminyak', 'Kuta', 'Jimbaran', 'Nusa Dua', 'Uluwatu', 'Sanur', 'Denpasar', 'Ubud']);
   assert.deepEqual(K.S.AREAS.map(area => [area.name, area.lat, area.lng]), [['Canggu', -8.6478, 115.1385], ['Seminyak', -8.6913, 115.1682], ['Kuta', -8.7180, 115.1710],
     ['Jimbaran', -8.7900, 115.1600], ['Nusa Dua', -8.8000, 115.2300], ['Uluwatu', -8.8150, 115.0880], ['Sanur', -8.6880, 115.2620], ['Denpasar', -8.6560, 115.2160],
     ['Ubud', -8.5069, 115.2625]], 'each area keeps its centre; Uluwatu is added');
@@ -128,8 +128,8 @@ test('2. an area sets the starting point; rows go nearest first and say "straigh
   assert.match(K.squash(K.byClass(view, 'origin-line')[0]), /From Kuta \(area centre\) · straight lines/);
   const km = K.rows(view).map(row => Number(K.squash(K.find(row, node => K.hasClass(node, 'meta'))).match(/([\d.]+) km/)[1]));
   assert.deepEqual(km, [...km].sort((a, b) => a - b), 'rows in distance order, each with its distance');
-  p.act.point(115.2, -8.7, 'your point on the map'); // a point from the map or your location
-  assert.match(K.squash(K.byClass(p.view(), 'origin-line')[0]), /your point on the map · straight lines/);
+  p.act.point(115.2, -8.7, 'your location'); // a device location
+  assert.match(K.squash(K.byClass(p.view(), 'origin-line')[0]), /your location · straight lines/);
   assert.equal(param(p, 'from'), null, 'a point never goes in the link');
   assert.equal(p.storage.getItem('bali-cinema-starting-area'), null);
 });

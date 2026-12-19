@@ -75,27 +75,6 @@
   function languageFilterKeeps(movie, language) {
     return matchesMovieLanguage(movie, language) || (language !== 'unknown' && !movieLanguageCodes(movie).length);
   }
-  // The films one cinema shows in a schedule: formats cheapest first, the lowest listed price,
-  // and the next session. Films with a session still to come are first, soonest first.
-  function cinemaFilms(schedule, cinemaId, now = Date.now()) {
-    const films = new Map();
-    const titles = new Map((schedule?.movies || []).map(movie => [movie.id, movie.title]));
-    for (const screening of schedule?.screenings || []) {
-      if (screening.cinemaId !== cinemaId || !titles.has(screening.movieId)) continue;
-      const film = films.get(screening.movieId) || {movieId:screening.movieId, title:titles.get(screening.movieId), formats:new Map(), lowestPrice:null, next:null};
-      const price = Number.isFinite(screening.price) ? screening.price : null;
-      const known = film.formats.get(screening.format);
-      film.formats.set(screening.format, known === undefined || known === null ? price : price === null ? known : Math.min(known, price));
-      if (price !== null && (film.lowestPrice === null || price < film.lowestPrice)) film.lowestPrice = price;
-      const next = nextShowtime(schedule.date, screening.times || [], now);
-      if (next && (!film.next || next.start < film.next.start)) film.next = next;
-      films.set(screening.movieId, film);
-    }
-    const cheapestFirst = ([nameA, a], [nameB, b]) => (a ?? Infinity) - (b ?? Infinity) || nameA.localeCompare(nameB);
-    return [...films.values()]
-      .map(film => ({...film, formats:[...film.formats].sort(cheapestFirst).map(([name]) => name)}))
-      .sort((a, b) => (a.next?.start ?? Infinity) - (b.next?.start ?? Infinity) || a.title.localeCompare(b.title));
-  }
   const byPrice = (a, b) => (a.price ?? Infinity) - (b.price ?? Infinity);
   // One film's offers grouped by cinema, each cinema once with its formats. Cinemas follow the
   // venue sort: lowest price, soonest upcoming session, distance or name; formats inside a
@@ -158,8 +137,8 @@
   // The one notice Compare shows about the saved day (the map popup uses the same words):
   // a schedule from before today always says so, today's says so once every session has started.
   // The schedule refreshes around 07:17 and 13:17 WITA, so after midnight the saved day is yesterday.
-  function scheduleNotice(date, today, {allStarted = false, subject = ''} = {}) {
-    if (date === today) return allStarted ? `All of today’s sessions${subject} have started. Tomorrow’s listings usually arrive around 07:17 WITA.` : '';
+  function scheduleNotice(date, today, {allStarted = false, subject = '', presale = false} = {}) {
+    if (date === today) return allStarted ? `All of today’s sessions${subject} have started.` + (presale ? '' : ' Tomorrow’s listings usually arrive around 07:17 WITA.') : '';
     if (date === addDays(today, -1)) return `These are yesterday’s listings (${shortDate(date)}). Today’s usually arrive around 07:17 WITA.`;
     return `These are saved listings for ${shortDate(date)}, not today’s.`;
   }
@@ -195,13 +174,7 @@
   // Prices as cinemas list them ("Rp25.000"), and short on pins and cards ("Rp25k", "Rp27.5k").
   const rupiah = price => `Rp${new Intl.NumberFormat('id-ID').format(price)}`;
   const shortRupiah = price => `Rp${Math.round(price / 100) / 10}k`;
-  // "in 20 min", "in 1 h 05": how long until a session, from now.
-  function startsIn(start, now) {
-    const minutes = Math.max(0, Math.round((start - now) / 60000));
-    if (minutes < 60) return `in ${minutes} min`;
-    return `in ${Math.floor(minutes / 60)} h${minutes % 60 ? ' ' + String(minutes % 60).padStart(2, '0') : ''}`;
-  }
-  const helpers = {nextShowtime, splitTimes, cinemaSessions, rupiah, shortRupiah, startsIn, roomKind, SEAT_KINDS, SEAT_ROOMS, countSeatKinds, matchesMovieType, movieLanguageCodes, matchesMovieLanguage, languageFilterKeeps, languageName, cinemaFilms, groupOffersByCinema, summarizeMovies,
+  const helpers = {nextShowtime, splitTimes, cinemaSessions, rupiah, shortRupiah, roomKind, SEAT_KINDS, SEAT_ROOMS, countSeatKinds, matchesMovieType, movieLanguageCodes, matchesMovieLanguage, languageFilterKeeps, languageName, groupOffersByCinema, summarizeMovies,
     addDays, dayLabel, nextDayInfo, isNextListing, scheduleNotice, listingsName};
   if (typeof module !== 'undefined' && module.exports) module.exports = helpers;
   else window.CinemaShowtimes = helpers;

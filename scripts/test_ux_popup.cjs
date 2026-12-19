@@ -5,7 +5,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const {cinemaFilms} = require('../showtime-utils.js');
+const K = require('./island_kit.cjs');
 
 const schedule = {
   date: '2026-12-17',
@@ -28,37 +28,36 @@ const at = time => Date.parse(`2026-12-17T${time}:00+08:00`);
 // A movie heading as a screen reader hears it: the › after it is decoration (aria-hidden).
 const heading = block => K.squash(K.find(block, node => node.tag === 'h3')).replace(/\s*Compare ›$/, '');
 
-test('lists each film once per cinema, soonest next session first, with formats cheapest first', () => {
-  const films = cinemaFilms(schedule, 'beachwalk', at('16:00'));
-  assert.deepEqual(films.map(film => film.title), ['Avengers: Doomsday', 'Dune: Part Three', 'POK AME AME']);
-  const dune = films.find(film => film.movieId === '2026/dune');
-  assert.deepEqual(dune.formats, ['Reguler 2D', 'Premiere']);
-  assert.equal(dune.lowestPrice, 40000);
-  assert.equal(dune.next.time, '18:15', 'the next session across all of the film\'s formats');
+// Exercise the cinema page itself, including missing prices and orphaned source rows.
+function cinemaView(id, time = '16:00', today = schedule) {
+  const cinemas = ['beachwalk','galeria'].map((name, i) => ({...K.realData().cinemas[i], id:name}));
+  return K.page('?cinema=' + id, {data:K.realData({today, cinemas, nextDay:null}), now:at(time)}).view();
+}
+test('lists each movie once, soonest first, and each room cheapest first', () => {
+  const blocks = K.byClass(cinemaView('beachwalk'), 'film-block');
+  assert.deepEqual(blocks.map(heading), ['Avengers: Doomsday', 'Dune: Part Three', 'POK AME AME']);
+  assert.deepEqual(K.byClass(blocks[1], 'room-name').map(K.squash), ['Regular 2D', 'Premiere 2D']);
+  assert.deepEqual(K.byClass(blocks[1], 'price').map(K.squash), ['Rp40.000', 'Rp100.000']);
+  assert.match(K.squash(blocks[1]), /18:15/);
+});
+test('a movie whose sessions have all started goes last, with no next session', () => {
+  const pok = K.byClass(cinemaView('beachwalk'), 'film-block').at(-1);
+  assert.equal(heading(pok), 'POK AME AME');
+  assert.equal(K.byClass(pok, 'next').length, 0);
+  assert.match(K.squash(pok), /Price not listed/);
+});
+test('only this cinema’s screenings of movies in the schedule count', () => {
+  assert.match(K.squash(cinemaView('galeria')), /Rp35\.000/);
+  assert.doesNotMatch(K.squash(cinemaView('beachwalk')), /Rp30\.000/);
+  assert.deepEqual(K.byClass(cinemaView('no-such-cinema'), 'film-block'), []);
+  assert.deepEqual(K.byClass(cinemaView('beachwalk','16:00',null), 'film-block'), []);
+});
+test('late at night every movie is listed alphabetically with no next session', () => {
+  const view = cinemaView('beachwalk', '23:30');
+  assert.deepEqual(K.byClass(view, 'film-block').map(heading), ['Avengers: Doomsday', 'Dune: Part Three', 'POK AME AME']);
+  assert.equal(K.byClass(view, 'next').length, 0);
 });
 
-test('a film whose sessions have all started goes last, with no next session', () => {
-  const pok = cinemaFilms(schedule, 'beachwalk', at('16:00')).at(-1);
-  assert.equal(pok.title, 'POK AME AME');
-  assert.equal(pok.next, null);
-  assert.equal(pok.lowestPrice, null, 'an unlisted price stays unknown, not zero');
-});
-
-test('only this cinema\'s screenings of films in the schedule count', () => {
-  assert.deepEqual(cinemaFilms(schedule, 'galeria', at('16:00')).map(film => film.lowestPrice), [35000]);
-  assert.ok(!cinemaFilms(schedule, 'beachwalk', at('16:00')).some(film => film.movieId === '2026/not-listed'));
-  assert.deepEqual(cinemaFilms(schedule, 'no-such-cinema', at('16:00')), []);
-  assert.deepEqual(cinemaFilms(null, 'beachwalk'), [], 'no schedule yet: nothing to list');
-});
-
-test('late at night every film is listed with no next session', () => {
-  const films = cinemaFilms(schedule, 'beachwalk', at('23:30'));
-  assert.equal(films.length, 3);
-  assert.ok(films.every(film => film.next === null));
-  assert.deepEqual(films.map(film => film.title), ['Avengers: Doomsday', 'Dune: Part Three', 'POK AME AME'], 'alphabetical when none is upcoming');
-});
-
-const K = require('./island_kit.cjs');
 const mapSource = fs.readFileSync(path.join(__dirname, '..', 'island-map.js'), 'utf8');
 const appSource = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');
 

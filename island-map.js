@@ -1,8 +1,8 @@
 'use strict';
 // The island map. A sea-ink and sand basemap (OpenFreeMap's Positron, restyled), pins that say what you can see
 // there next, and the phone's one-scroll page: the sheet slides over the map, which shrinks to a porthole that
-// follows the cinema you are reading. On phones the map never takes the page's scroll: it pans and zooms only
-// after "Explore map". MapLibre arrives after the first paint (app.js loads it); the list never waits for it.
+// follows the cinema you are reading. The map takes gestures, the sheet scrolls the page.
+// MapLibre arrives after the first paint (app.js loads it); the list never waits for it.
 (function (root) {
   const PIN = 34; // pins stay 34 px: a wider tap ring sent taps to the neighbouring pin where they cluster
   const PORTHOLE = 128;
@@ -40,16 +40,19 @@
   function spreadPins(points, size = PIN, gap = 3) {
     const spots = points.map(point => ({...point}));
     for (let round = 0; round < 40; round++) {
+      let overlap = false;
       // The pull comes first, so every round ends with the pins apart.
       spots.forEach((spot, i) => { spot.x += (points[i].x - spot.x) * 0.06; spot.y += (points[i].y - spot.y) * 0.06; });
       for (let i = 0; i < spots.length; i++) for (let j = i + 1; j < spots.length; j++) {
         const a = spots[i], b = spots[j];
         let dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
         if (d >= size + gap) continue;
+        overlap = true;
         if (d < 0.01) { dx = 1; dy = 0.3; d = Math.hypot(dx, dy); }
         const push = (size + gap - d) / 2;
         a.x -= dx / d * push; a.y -= dy / d * push; b.x += dx / d * push; b.y += dy / d * push;
       }
+      if (!overlap) break;
     }
     return spots;
   }
@@ -80,7 +83,7 @@
   const wide = () => matchMedia('(min-width: 960px)').matches;
   const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   const isOpen = () => body.classList.contains('map-open');
-  let options = null, map = null, ready = false, porthole = false, focusId = null, hoverId = null, lastCamera = '', picking = false;
+  let options = null, map = null, ready = false, porthole = false, focusId = null, hoverId = null, lastCamera = '';
   let failedOnce = false, timer = 0;
   const pinEls = new Map(), tagEls = new Map(), tagSize = new Map();
   let leaders = null, originEl = null, originTag = null, pins = new Map();
@@ -94,7 +97,7 @@
   function padding() {
     if (wide()) { const panel = $('sheet').getBoundingClientRect(); return {top:70, bottom:50, left:Math.round(panel.right) + 50, right:150}; }
     if (isOpen()) return {top:80, bottom:90, left:40, right:90};
-    return {top:96, bottom:40, left:30, right:84};
+    return {top:82, bottom:80, left:30, right:70};
   }
   function bounds(ids) {
     const box = new maplibregl.LngLatBounds();
@@ -107,15 +110,17 @@
     addEventListener('scroll', onScroll, {passive:true});
     new ResizeObserver(() => {
       map?.resize();
+      if (wide() && isOpen()) closeMap();
+      wheelMode();
       onScroll();
-      setInteractive();
       camera(true, false);
     }).observe($('map'));
-    addEventListener('keydown', event => { if (event.key === 'Escape' && (isOpen() || picking)) closeMap(); });
-    $('explore').addEventListener('click', openMap);
-    $('close-map').addEventListener('click', closeMap);
+    addEventListener('keydown', event => { if (event.key === 'Escape' && isOpen()) closeMap(); });
+    $('explore').addEventListener('click', () => openMap());
+    $('close-map').addEventListener('click', () => closeMap());
     $('retry-map').addEventListener('click', () => { $('retry-map').hidden = true; failedOnce = false; start(); });
     $('to-map').addEventListener('click', () => window.scrollTo({top:0, behavior:reduceMotion() ? 'instant' : 'smooth'}));
+    if (history.state?.explore) openMap(true);
     onScroll();
   }
   // MapLibre is here: draw the island, already fitted to the cinemas (a fixed start zoom fetched tiles twice).
@@ -133,9 +138,11 @@
     } catch (error) { console.error('Unable to start the island map:', error); fail(); return; }
     map.addControl(new maplibregl.AttributionControl({compact:!wide()}), wide() ? 'bottom-right' : 'bottom-left');
     map.touchZoomRotate.disableRotation();
-    setInteractive();
-    map.on('move', () => requestAnimationFrame(placeOverlay));
-    map.on('click', event => { if (picking) finishPicking([event.lngLat.lng, event.lngLat.lat]); });
+    // Pin buttons share the gesture surface with the canvas, including multi-touch.
+    // Keep wheel scrolling on the list page, but allow direct drag and pinch everywhere.
+    map.getCanvasContainer().append($('pins'));
+    wheelMode();
+    map.on('move', queueOverlay);
     map.on('error', () => { if (!ready) backup(); });
     map.once('load', () => {
       ready = true; clearTimeout(timer);
@@ -160,16 +167,15 @@
   function fail() {
     clearTimeout(timer);
     if (ready) return;
+    $('stage').append($('pins'));
     map?.remove(); map = null;
     $('map-notice').hidden = true;
     $('map-fallback').hidden = false;
     $('retry-map').hidden = !window.maplibregl;
     body.classList.add('map-failed');
   }
-  function setInteractive() {
-    if (!map) return;
-    const on = wide() || isOpen();
-    for (const handler of ['dragPan', 'scrollZoom', 'touchZoomRotate', 'doubleClickZoom', 'keyboard', 'boxZoom']) map[handler][on ? 'enable' : 'disable']();
+  function wheelMode() {
+    if (map) map.scrollZoom[wide() || isOpen() ? 'enable' : 'disable']();
   }
 
   // ---------- pins ----------
@@ -180,6 +186,7 @@
     if (!leaders) {
       leaders = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
       leaders.setAttribute('class', 'leaders'); leaders.setAttribute('aria-hidden', 'true');
+      leaders.append(document.createElementNS(leaders.namespaceURI, 'path'));
       $('pins').append(leaders);
     }
     const selected = options.selected();
@@ -190,10 +197,13 @@
         pin = document.createElement('button');
         pin.type = 'button'; pin.className = 'pin'; pin.textContent = cinema.number;
         pin.style.setProperty('--chain', `var(--${{XXI:'xxi', 'Cinépolis':'cinepolis'}[cinema.chain] || 'independent'})`);
-        pin.addEventListener('click', () => (picking ? finishPicking(cinema.coordinates) : options.onSelect(cinema.id)));
+        pin.addEventListener('click', event => {
+          event.stopPropagation();
+          leaveMap(() => options.onSelect(cinema.id));
+        });
         pin.addEventListener('mouseenter', () => setFocus(cinema.id, 'hover'));
         pin.addEventListener('mouseleave', () => setFocus(null, 'hover'));
-        pin.addEventListener('focus', () => { setFocus(cinema.id, 'hover'); if (porthole && !wide()) window.scrollTo({top:0, behavior:'instant'}); });
+        pin.addEventListener('focus', () => { setFocus(cinema.id, 'hover'); if (porthole && pin.matches(':focus-visible')) window.scrollTo({top:0, behavior:'instant'}); });
         pin.addEventListener('blur', () => setFocus(null, 'hover'));
         const tag = document.createElement('div'); tag.className = 'tag'; tag.setAttribute('aria-hidden', 'true');
         pinEls.set(cinema.id, pin); tagEls.set(cinema.id, tag);
@@ -215,7 +225,7 @@
     }
     renderOrigin();
     for (const [id, tag] of tagEls) tagSize.set(id, tag.hidden ? null : {w:tag.offsetWidth, h:tag.offsetHeight});
-    paintFocus(); placeOverlay(); camera(false);
+    paintFocus(); queueOverlay(); camera(false);
   }
   function seatIcon() {
     const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -236,21 +246,24 @@
     originEl.setAttribute('aria-label', `Starting point: ${origin.name}`);
     originTag.textContent = origin.kind === 'area' ? `From ${origin.name}` : 'Your point';
   }
+  let frame;
+  function queueOverlay() {
+    if (!frame) frame = requestAnimationFrame(placeOverlay);
+  }
   function placeOverlay() {
+    frame = 0;
     if (!ready || !map) return;
     const anchors = options.cinemas().map(cinema => ({id:cinema.id, ...map.project(cinema.coordinates)}));
     const spots = spreadPins(anchors);
-    leaders.replaceChildren();
+    let lines = '';
     spots.forEach((spot, i) => {
       pinEls.get(spot.id).style.transform = `translate(${spot.x}px, ${spot.y}px)`;
       const anchor = anchors[i];
-      if (Math.hypot(spot.x - anchor.x, spot.y - anchor.y) <= 6) return;
-      const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-      Object.entries({x1:anchor.x, y1:anchor.y, x2:spot.x, y2:spot.y}).forEach(([key, value]) => line.setAttribute(key, value));
-      const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-      Object.entries({cx:anchor.x, cy:anchor.y, r:3}).forEach(([key, value]) => dot.setAttribute(key, value));
-      leaders.append(line, dot);
+      if (Math.hypot(spot.x - anchor.x, spot.y - anchor.y) > 6) {
+        lines += `M${anchor.x} ${anchor.y}L${spot.x} ${spot.y}`;
+      }
     });
+    leaders.firstChild.setAttribute('d', lines);
     const blocked = [];
     const origin = options.origin();
     if (originEl && origin) {
@@ -262,7 +275,7 @@
     }
     const stage = $('stage').getBoundingClientRect();
     // Wide screens: the floating panel covers the map's left side, so no label goes under it.
-    for (const element of [$('explore'), document.querySelector('.maplibregl-ctrl-attrib'), wide() ? $('sheet') : null]) {
+    for (const element of [$('location-btn'), $('explore'), $('close-map'), document.querySelector('.maplibregl-ctrl-attrib'), wide() ? $('sheet') : null]) {
       if (!element || !element.getClientRects().length) continue; // offsetParent is null for the fixed panel
       const r = element.getBoundingClientRect();
       blocked.push({x:r.left - stage.left - 4, y:r.top - stage.top - 4, w:r.width + 8, h:r.height + 8});
@@ -280,7 +293,7 @@
   const activeFocus = () => hoverId || options.selected() || focusId;
   function setFocus(id, source) {
     if (source === 'hover') hoverId = id; else focusId = id;
-    paintFocus(); placeOverlay();
+    paintFocus(); queueOverlay();
     if (source === 'scroll' && porthole) camera(false);
   }
   function paintFocus() {
@@ -315,23 +328,31 @@
   }
 
   // ---------- phones: one scroll; the map becomes a porthole ----------
-  let ticking = false;
+  // Scrolling changes only the clip. Wait for momentum to settle before moving
+  // the camera or laying out the labels again.
+  let ticking = false, settle;
   function onScroll() {
     if (ticking) return;
     ticking = true;
     requestAnimationFrame(() => {
       ticking = false;
+      clearTimeout(settle);
       const stage = $('stage');
-      if (wide() || isOpen() || body.classList.contains('map-failed')) { stage.style.removeProperty('--clip'); setPorthole(false); placeOverlay(); return; }
-      const visible = Math.max(PORTHOLE, stageHeight() - scrollY);
-      stage.style.setProperty('--clip', `${innerHeight - visible}px`);
-      setPorthole(visible <= PORTHOLE + 1);
-      if (porthole) {
-        const line = PORTHOLE + 44 + 24;
-        const row = [...document.querySelectorAll('.cine[data-cinema]')].find(item => item.getBoundingClientRect().bottom > line + 40);
-        if (row && row.dataset.cinema !== focusId) { setFocus(row.dataset.cinema, 'scroll'); return; }
+      if (wide() || isOpen() || body.classList.contains('map-failed')) {
+        stage.style.removeProperty('--clip');
+        setPorthole(false);
+        return;
       }
-      placeOverlay();
+      const visible = Math.max(PORTHOLE, stageHeight() - Math.max(0, scrollY));
+      const clip = (innerHeight - visible) + 'px';
+      if (stage.style.getPropertyValue('--clip') !== clip) stage.style.setProperty('--clip', clip);
+      setPorthole(visible <= PORTHOLE + 1);
+      settle = setTimeout(() => {
+        const row = porthole && [...document.querySelectorAll('.cine[data-cinema]')]
+          .find(item => item.getBoundingClientRect().bottom > PORTHOLE + 108);
+        if (row && row.dataset.cinema !== focusId) setFocus(row.dataset.cinema, 'scroll');
+        else { camera(false); queueOverlay(); }
+      }, 120);
     });
   }
   function setPorthole(value) {
@@ -341,39 +362,42 @@
     $('context-bar').setAttribute('aria-hidden', String(!porthole));
     $('to-map').tabIndex = porthole ? 0 : -1;
     $('context-back').tabIndex = porthole ? 0 : -1;
-    paintFocus(); camera(false);
+    paintFocus();
   }
 
-  // ---------- Explore map, and picking a starting point ----------
-  function openMap() {
-    if (wide()) return;
+  // ---------- Explore map ----------
+  // Explore owns one same-document history entry. Consume it before committing
+  // a pin selection so that Back from the cinema returns directly to the list.
+  let afterClose;
+  function openMap(restoring = false) {
+    if (isOpen() || (wide() && !restoring)) return;
+    if (!restoring) history.pushState({...history.state, explore:true}, '', location.href);
     body.classList.add('map-open');
     $('explore').hidden = true; $('close-map').hidden = false;
-    map?.resize(); setInteractive(); camera(true); placeOverlay();
-    $('close-map').focus();
+    $('sheet').inert = true;
+    $('close-map').focus({preventScroll:true});
+  }
+  function leaveMap(action) {
+    if (!isOpen()) return action();
+    if (afterClose) return;
+    afterClose = action;
+    history.back();
   }
   function closeMap() {
-    const wasPicking = picking;
-    picking = false; body.classList.remove('picking'); $('pick-hint').hidden = true;
-    if (isOpen()) {
-      body.classList.remove('map-open');
-      $('explore').hidden = false; $('close-map').hidden = true;
-      map?.resize(); setInteractive(); camera(true); onScroll();
-    }
-    if (wasPicking) options.onPickCancel();
+    leaveMap(() => {});
   }
-  function startPicking() {
-    if (!ready) return false;
-    picking = true; body.classList.add('picking'); $('pick-hint').hidden = false;
-    if (!wide()) openMap();
+  function handleHistory() {
+    if (history.state?.explore) { openMap(true); return true; }
+    if (!isOpen()) return false;
+    body.classList.remove('map-open');
+    $('explore').hidden = false; $('close-map').hidden = true;
+    $('sheet').inert = false;
+    $('explore').focus({preventScroll:true});
+    const action = afterClose;
+    afterClose = null;
+    action?.();
+    onScroll();
     return true;
   }
-  function finishPicking([lng, lat]) {
-    picking = false; body.classList.remove('picking'); $('pick-hint').hidden = true;
-    if (isOpen()) { body.classList.remove('map-open'); $('explore').hidden = false; $('close-map').hidden = true; map?.resize(); setInteractive(); }
-    options.onPick(lng, lat);
-    onScroll();
-  }
-
-  root.CinemaMap = {init, start, fail, update, startPicking, close:closeMap, isOpen, isReady:() => ready, restyle, spreadPins, placeTags};
+  root.CinemaMap = {init, start, fail, update, handleHistory, close:closeMap, isOpen, isReady:() => ready, restyle, spreadPins, placeTags};
 })(typeof window !== 'undefined' ? window : globalThis);

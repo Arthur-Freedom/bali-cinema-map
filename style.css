@@ -288,14 +288,10 @@ input:focus-visible {
   height: 100%;
   overflow: visible;
 }
-.leaders line {
+.leaders path {
   stroke: var(--sea-ink);
   stroke-width: 1;
   opacity: 0.55;
-}
-.leaders circle {
-  fill: var(--sea-ink);
-  opacity: 0.7;
 }
 .pin {
   position: absolute;
@@ -419,7 +415,8 @@ input:focus-visible {
   bottom: var(--clip, calc(100svh - var(--stage-h)));
   display: flex;
   justify-content: flex-end;
-  padding: 0 12px 14px;
+  gap: 6px;
+  padding: 0 10px 12px;
   pointer-events: none;
 }
 .pill-btn {
@@ -428,7 +425,7 @@ input:focus-visible {
   align-items: center;
   gap: 7px;
   min-height: var(--touch);
-  padding: 0 16px;
+  padding: 0 11px;
   border-radius: 999px;
   border: 0;
   background: var(--sea);
@@ -464,25 +461,6 @@ input:focus-visible {
   color: #cfe1e3;
   font-weight: 600;
 }
-.pick-hint {
-  pointer-events: none;
-  position: fixed;
-  left: 50%;
-  top: max(16px, env(safe-area-inset-top));
-  transform: translateX(-50%);
-  margin: 0;
-  background: var(--coral);
-  color: var(--sea-ink);
-  font-weight: 600;
-  padding: 9px 14px;
-  border-radius: 999px;
-  box-shadow: 0 6px 18px rgba(10, 42, 50, 0.3);
-  white-space: nowrap;
-  z-index: 3;
-}
-.picking .stage .map {
-  cursor: crosshair;
-}
 .map-fallback {
   position: absolute;
   left: 20px;
@@ -501,6 +479,16 @@ input:focus-visible {
   display: block;
   margin: 8px auto 0;
 }
+.map-open #location-btn { display: none; }
+#location-picker {
+  width: min(360px, 94vw);
+  border: 0;
+  border-radius: var(--radius);
+  padding: 0;
+  background: var(--sea);
+}
+#location-picker .where { margin: 0; padding: 16px; }
+#location-picker::backdrop { background: #0a2a3259; }
 .map-open .stage {
   clip-path: none;
   z-index: 8;
@@ -796,10 +784,13 @@ input[type="range"]::-moz-range-thumb {
 }
 /* Chips 40 px tall, rows 44 px apart: every chip keeps a 44 px target without overlapping its neighbours. */
 .where-chips {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 4px;
 }
 .where .chip {
-  padding: 0 9px;
+  justify-content: center;
+  padding: 0 3px;
   gap: 5px;
   background: transparent;
   color: var(--paper);
@@ -807,6 +798,7 @@ input[type="range"]::-moz-range-thumb {
   font-size: 13px;
 }
 .where .chip-action {
+  grid-column: 1 / -1;
   background: var(--lamp);
   border-color: var(--lamp);
   color: var(--sea-ink);
@@ -963,7 +955,8 @@ input[type="range"]::-moz-range-thumb {
 .meta span, .time-row small { display:block }
 .count, .next { text-align:center }
 .next { color:var(--ink); background:#ffe1a5; padding:4px; border-radius:7px; font-weight:650 }
-.next.done { font-weight:400; background:none; line-height:1.1; padding:0 }
+.count:has(+ .next.done) { display:none }
+.next.done { grid-column:4 / 6; font-weight:400; color:var(--muted); background:none; padding:0 }
 .chev { color:var(--muted); font-size:1rem }
 .film-title { margin:0 }
 .film-title a { color:var(--ink); min-height:var(--control-h); font-size:var(--title); font-weight:650; line-height:1.2; text-decoration:none; letter-spacing:-.018em }
@@ -1007,6 +1000,7 @@ input[type="range"]::-moz-range-thumb {
   .foot { gap:3px }
 }
 @media (max-width: 355px) {
+  .stage-ui .pill-btn { padding-inline: 8px; gap: 4px; }
   .topbar { left: 5px; right: 5px; gap: 3px; }
   .topbar h1 { font-size: var(--label); }
   .day-switch button { padding-inline: 7px; }
@@ -1016,6 +1010,7 @@ input[type="range"]::-moz-range-thumb {
 }
 @media (max-width:320px) {
   .room { grid-template-columns:1fr }
+  .room-info { display:flex; align-items:center; justify-content:space-between }
   .room-label { flex-flow:row wrap; align-items:center; justify-content:flex-start }
   .film-title a, .listing-foot, .time-row { flex-wrap:wrap }
 }
@@ -1364,7 +1359,8 @@ input[type="range"]::-moz-range-thumb {
     inset: 0;
     height: auto;
   }
-  .stage-ui,
+  .stage-ui { bottom: 28px; }
+  #explore,
   .context-bar {
     display: none;
   }

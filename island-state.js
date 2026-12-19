@@ -26,7 +26,6 @@
   const CLOCK = {min:540, max:1425, step:15};
   const KEYS = {sort:'bali-cinema-sort', point:'bali-cinema-starting-point', area:'bali-cinema-starting-area'};
   const LANGUAGE = /^(?:[a-z]{2,3}|unknown)$/;
-  const OWN_PARAMS = ['movie', 'cinema', 'experience', 'language', 'sort', 'at', 'from', 'day', 'format', 'by'];
 
   function seatChoices(value) {
     const choices = new Map();
@@ -105,13 +104,12 @@
     set('day', state.day === 'tomorrow' ? 'tomorrow' : '');
     return url.href.replace(/%2F/g, '/');
   }
-  const ownParamsIn = href => OWN_PARAMS.some(name => new URL(href).searchParams.has(name));
 
   // The only writer of the state. `push` adds a history entry (a view: a movie, a cinema); everything else replaces.
   // It also owns what only this visit knows: unfolded "N earlier" times, the playing trailer, a location answer.
   function createStore({location, history, storage = null, onChange = () => {}}) {
     let state = readState(location.href, storage);
-    let ui = {expanded:new Set(), trailer:'', whereStatus:'', stills:false, picking:false};
+    let ui = {expanded:new Set(), trailer:'', whereStatus:'', stills:false};
     function commit(next, push) {
       const href = writeHref(location.href, next);
       const entry = push && href !== location.href
@@ -176,13 +174,12 @@
       },
       point(lng, lat, name) {
         if (!Number.isFinite(lng) || !Number.isFinite(lat)) return;
-        store.setUi({whereStatus:'', picking:false});
+        store.setUi({whereStatus:''});
         store.setOrigin({kind:'point', id:'', name, lng, lat});
         run('originSet');
       },
       clearOrigin() { store.setOrigin(null); run('originCleared'); },
       locate() { run('locate'); },
-      pick() { run('pick'); },
       fold(key) {
         const expanded = new Set(store.ui.expanded);
         if (expanded.has(key)) expanded.delete(key); else expanded.add(key);
@@ -222,7 +219,7 @@
   }
 
   const api = {AREAS, EXPERIENCES, SORTS, DEFAULT_SORT, CLOCK, KEYS, seatChoices, normalizeExperience, hhmm, parseClock, readState, writeHref,
-    ownParamsIn, createStore, createActions, baliNow, clockFor, distanceKm, areaOrigin};
+    createStore, createActions, baliNow, clockFor, distanceKm, areaOrigin};
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.CinemaIsland = api;
 })(typeof window !== 'undefined' ? window : globalThis);

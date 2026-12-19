@@ -138,8 +138,9 @@
     const tomorrow = offer ? button('see-next', `See ${offer.label.toLowerCase()}’s early listings (${plural(offer.movieIds.length, 'movie')})`, () => ctx.act.day('tomorrow'), 'btn small') : null;
     if (m.listing.date !== m.today) return h('div', {class:'notice is-stale', role:'status'}, h('p', {}, U.scheduleNotice(m.listing.date, m.today)), tomorrow ? h('p', {class:'notice-actions'}, tomorrow) : null);
     if (!allStarted) return null;
+    if (tomorrow && !m.clock.set && !m.movie && !m.cinema) return tomorrow;
     const after = m.clock.set ? ` after ${m.clock.label}` : '';
-    const text = m.clock.set ? `Nothing${subject} starts${after} today.` : U.scheduleNotice(m.listing.date, m.today, {allStarted:true, subject});
+    const text = m.clock.set ? `Nothing${subject} starts${after} today.` : U.scheduleNotice(m.listing.date, m.today, {allStarted:true, subject, presale:Boolean(tomorrow)});
     return notice(text, tomorrow, m.clock.set && m.clock.isToday ? button('back-now', 'Back to now', () => ctx.act.set({at:null}), 'btn small') : null);
   }
 
@@ -148,7 +149,6 @@
   function seatChips(ctx, offers, by) {
     const counts = U.countSeatKinds(offers, by);
     const selected = S.seatChoices(ctx.state.experience);
-    if (!counts.all && !selected.size) return null;
     const kinds = counts.other || selected.has('other') ? [...KINDS, 'other'] : KINDS;
     const labels = {'big-seats':'Big seats', imax:'IMAX', regular:'Regular', other:'Other'};
     return h('div', {class:'seats', role:'group', 'aria-labelledby':'seats-label'},
@@ -202,14 +202,15 @@
       Object.entries(S.SORTS).map(([sort, label]) => h('button', keyed(`sort:${sort}`, {type:'button', 'aria-pressed':String(ctx.state.sort === sort), onclick:() => ctx.act.sort(sort)}), label)));
   }
   // Nearest needs a starting point: one compact card, with the area chips, your location and the map.
-  function wherePrompt(ctx) {
-    return h('section', {class:'where', 'aria-labelledby':'where-title'},
+  function wherePrompt(ctx, popup = false) {
+    const id = popup ? 'location-title' : 'where-title';
+    return h('section', {class:'where', 'aria-labelledby':id},
       // No second line: the order line under the card already says "soonest first until you pick a starting point".
-      h('h3', {id:'where-title'}, 'Nearest from where?'),
+      h('h3', {id}, popup ? 'Location' : 'Nearest from where?'),
       h('div', {class:'chips where-chips'},
         button('locate', [glyph('locate', true), 'Use my location'], () => ctx.act.locate(), 'chip chip-action'),
-        button('pick', [glyph('tap', true), 'Tap the map'], () => ctx.act.pick(), 'chip chip-action'),
         S.AREAS.map(area => h('button', keyed(`area:${area.id}`, {type:'button', class:'chip', 'data-area':area.id, onclick:() => ctx.act.area(area.id)}), area.name))),
+      popup && ctx.state.origin ? button('clear-origin', 'Clear location', () => ctx.act.clearOrigin(), 'chip') : null,
       ctx.ui.whereStatus ? h('p', {class:'where-status', role:'status'}, ctx.ui.whereStatus) : null);
   }
   function originLine(ctx) {
@@ -380,12 +381,12 @@
       h('div', {class:`movie-head${playing || !TRAILER_ID.test(movie.trailerYouTubeId || '') ? ' no-still' : ''}`}, playing ? null : trailer(ctx, movie),
         h('div', {}, h('h2', {class:'headline', id:'view-title', tabindex:'-1'}, movie.title),
           h('p', {class:'lang-line'}, languageLine(ctx, movie), movie.url ? [h('span', {'aria-hidden':'true'}, ' · '),
-            external('JadwalNonton listing ↗', `${movie.url.replace(/\/$/, '')}/di-bali/`)] : null))),
+            external('Listing ↗', `${movie.url.replace(/\/$/, '')}/di-bali/`)] : null))),
       playing ? trailer(ctx, movie) : null,
       h('div', {class:'controls'}, filters(ctx, m, languageKeeps ? everything : [], 'cinemaId'),
         chainMenu(ctx, everything, 'cinemaId'), sortControl(ctx)),
       waitingFor, dayNotice(ctx, m, {allStarted, subject:' for this movie'}),
-      groups.length ? h('p', {class:'order'}, plural(showCount(offers), 'show') + ' · ' +
+      active.length ? h('p', {class:'order'}, plural(showCount(offers), 'show') + ' · ' +
         (waiting ? 'Soonest first until you pick a starting point' : S.SORTS[sort].toLowerCase() + ' first')) : null,
       groups.length ? movieRows(ctx, m, movie, groups, {first, low, high}) : excluded(ctx, movie, languageKeeps, everything.length),
     ];
@@ -425,21 +426,20 @@
         h('h2', {class:'headline', id:'view-title', tabindex:'-1'}, title, h('span', {class:'locality'}, ' · ' + cinema.area))),
     ];
     if (!m.listing) return [...view, notice('Movie listings could not load. Check listing ↗ has this cinema’s movies and prices.')];
-    const here = offersFor(ctx, m, {cinema:cinema.id});
+    const movies = new Map(m.listing.movies.map(movie => [movie.id, movie]));
+    const here = offersFor(ctx, m, {cinema:cinema.id}).filter(o => movies.has(o.movieId));
     const films = new Map();
     here.forEach(offer => films.set(offer.movieId, [...(films.get(offer.movieId) || []), offer]));
     const firstStart = id => Math.min(...films.get(id).map(offer => offer.next?.start ?? Infinity));
-    const order = [...films.keys()].sort((a, b) => (a === ctx.state.movie ? -1 : b === ctx.state.movie ? 1 : 0) || firstStart(a) - firstStart(b));
-    const movies = new Map(m.listing.movies.map(movie => [movie.id, movie]));
+    const order = [...films.keys()].sort((a, b) => (a === ctx.state.movie ? -1 : b === ctx.state.movie ? 1 : 0) || firstStart(a) - firstStart(b) || movies.get(a).title.localeCompare(movies.get(b).title));
     const price = shared(here.map(priceOf));
     const language = shared(order.map(id => languageOf(movies.get(id))));
     const summary = [plural(showCount(here), 'show'), language, price, km(ctx, cinema)].filter(Boolean);
     view.push(h('div', {class:'schedule-heading'}, h('span', {}, summary.join(' · ')),
       here.length ? button('view-order', [glyph('clock'), ctx.state.byTime ? 'By movie' : 'By time'],
         () => ctx.act.set({byTime:!ctx.state.byTime})) : null));
-    if (ctx.state.language || ctx.state.experience) {
-      view.push(h('div', {class:'controls'}, filters(ctx, m, offersFor(ctx, m, {cinema:cinema.id, kind:''}), 'movieId')));
-    }
+    const choices = offersFor(ctx, m, {cinema:cinema.id, kind:''});
+    view.push(h('div', {class:'controls'}, filters(ctx, m, choices, 'movieId'), chainMenu(ctx, choices, 'movieId')));
     view.push(dayNotice(ctx, m, {allStarted:here.length > 0 && here.every(offer => !offer.next)}));
     if (!order.length) return [...view, notice('Nothing listed here with these filters.',
       ctx.state.experience ? button('reset-seats', 'Show any seats or screen', () => ctx.act.set({experience:''})) : null,
@@ -561,7 +561,7 @@
     return ctx.data.cinemas.map(cinema => cinema.id);
   }
 
-  const api = {h, model, renderView, renderFailure, renderFooter, pageTitle, contextLine, pinModel, cameraIds, placeUrl, NO_LANGUAGE, LANGUAGE_SOURCES};
+  const api = {h, model, wherePrompt, renderView, renderFailure, renderFooter, pageTitle, contextLine, pinModel, cameraIds, placeUrl, NO_LANGUAGE, LANGUAGE_SOURCES};
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.CinemaViews = api;
 })(typeof window !== 'undefined' ? window : globalThis);
