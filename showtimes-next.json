@@ -1,6 +1,6 @@
 {
-  "date": "2026-12-19",
-  "refreshedAt": "2026-12-18T21:56:41+08:00",
+  "date": "2026-12-20",
+  "refreshedAt": "2026-12-19T10:07:37+08:00",
   "movies": [
     {
       "id": "2026/3726-mdpl",
@@ -176,16 +176,8 @@
       "price": 30000,
       "times": [
         "13:25",
+        "15:35",
         "17:55"
-      ]
-    },
-    {
-      "movieId": "2026/pulang-kampung",
-      "cinemaId": "lippo-plaza-sunset",
-      "format": "Regular 2D",
-      "price": 30000,
-      "times": [
-        "15:30"
       ]
     },
     {
@@ -374,9 +366,6 @@
       "format": "Reguler 2D",
       "price": 75000,
       "times": [
-        "11:45",
-        "12:15",
-        "12:45",
         "14:35",
         "15:05",
         "15:35",
