@@ -86,7 +86,7 @@
     return h('span', {class:'spoken'}, 'Spoken in ', allowed
       ? external(`${label} ↗`, url.href, {title:`Language reported by ${movie.languageInfo.sourceName}`}) : h('b', {}, label));
   }
-  const showCount = offers => offers.reduce((n, o) => n + o.split.later.length, 0);
+  const showCount = (offers, period = 'later') => offers.reduce((n, o) => n + o.split[period].length, 0);
   const priceOf = offer => Number.isFinite(offer.price) ? U.rupiah(offer.price) : 'Price not listed';
   const languageOf = movie => U.movieLanguageCodes(movie).map(U.languageName).join(', ') || NO_LANGUAGE;
   const shared = labels => new Set(labels).size === 1 ? labels[0] : '';
@@ -134,13 +134,11 @@
   function dayNotice(ctx, m, {allStarted = false, subject = ''} = {}) {
     if (ctx.ui.dayProblem && !m.early) return notice(ctx.ui.dayProblem);
     if (m.early) return null;
-    const offer = m.offer && !m.early ? m.offer : null;
+    const offer = m.offer;
     const tomorrow = offer ? button('see-next', `See ${offer.label.toLowerCase()}’s early listings (${plural(offer.movieIds.length, 'movie')})`, () => ctx.act.day('tomorrow'), 'btn small') : null;
     if (m.listing.date !== m.today) return h('div', {class:'notice is-stale', role:'status'}, h('p', {}, U.scheduleNotice(m.listing.date, m.today)), tomorrow ? h('p', {class:'notice-actions'}, tomorrow) : null);
     if (!allStarted) return null;
-    if (tomorrow && !m.clock.set && !m.movie && !m.cinema) return tomorrow;
-    const after = m.clock.set ? ` after ${m.clock.label}` : '';
-    const text = m.clock.set ? `Nothing${subject} starts${after} today.` : U.scheduleNotice(m.listing.date, m.today, {allStarted:true, subject, presale:Boolean(tomorrow)});
+    const text = m.clock.set ? `Nothing${subject} starts after ${m.clock.label} today.` : U.scheduleNotice(m.listing.date, m.today, {allStarted:true, subject, presale:Boolean(tomorrow)});
     return notice(text, tomorrow, m.clock.set && m.clock.isToday ? button('back-now', 'Back to now', () => ctx.act.set({at:null}), 'btn small') : null);
   }
 
@@ -197,7 +195,7 @@
   function filters(ctx, m, offers, by) {
     return h('div', {class:'filter-strip'}, seatChips(ctx, offers, by), languageSelect(ctx, m),
       h('button', keyed('guide', {type:'button', class:'guide-link link-btn', popovertarget:'settings-menu',
-        'aria-label':'Room guide'}), h('span', {}, 'Room guide'), glyph('info')));
+        'aria-label':'Room guide'}), glyph('info'), h('span', {}, 'Room guide')));
   }
   function sortControl(ctx) {
     return h('div', {class:'seg', role:'group', 'aria-label':'Sort cinemas'},
@@ -275,34 +273,40 @@
     if (ctx.state.movie && !m.movie) head.push(notice(m.early ? 'That movie isn’t on presale for tomorrow yet.' : 'The linked movie isn’t in these listings.'));
     if (!m.listing) return renderNoListings(ctx, head);
     const movies = m.listing.movies.filter(movie => U.languageFilterKeeps(movie, ctx.state.language));
-    const all = offersFor(ctx, m);
-    const known = m.listing.screenings.filter(s => ctx.data.byId.has(s.cinemaId) && (!ctx.state.format || U.roomKind(s.format).name === ctx.state.format));
+    const choices = offersFor(ctx, m, {kind:''});
+    const all = choices.filter(s => U.matchesMovieType(s.format, ctx.state.experience));
     // Under one language, movies whose language is not listed come last: reachable, never presented as in it.
     const unlisted = movie => !U.matchesMovieLanguage(movie, ctx.state.language);
-    const summaries = U.summarizeMovies(movies, known, m.listing.date, m.cut, ctx.state.experience)
+    const summaries = U.summarizeMovies(movies, all, m.listing.date, m.cut)
       .sort((a, b) => Number(unlisted(a.movie)) - Number(unlisted(b.movie)));
-    const playing = new Set(all.map(offer => offer.cinemaId));
-    const upcoming = summaries.some(item => item.next);
-    const nothingLeft = summaries.length && !upcoming;
-    head.push(h('h2', {class:nothingLeft || !summaries.length ? 'headline' : 'sr-only', id:'view-title', tabindex:'-1'},
-      nothingLeft ? (m.clock.set ? 'Nothing left after ' + m.clock.label : 'Nothing left today') :
-        !summaries.length ? 'No movies match these filters' : m.early ? 'On presale for ' + longDate(m.listing.date) : 'What’s on from ' + m.clock.label),
-      dayNotice(ctx, m, {allStarted:Boolean(nothingLeft)}));
-    const shown = new Set(movies.map(movie => movie.id));
-    const choices = known.filter(s => shown.has(s.movieId));
+    const nothingLeft = summaries.length && !summaries.some(item => item.next);
+    const finished = nothingLeft && !m.clock.set && !m.early && m.listing.date === m.today && !ctx.ui.dayProblem;
+    if (finished) {
+      const count = m.offer && plural(m.offer.movieIds.length, 'movie');
+      head.push(h('div', {class:'day-end'},
+        h('h2', {id:'view-title', tabindex:'-1'}, 'Done today'),
+        m.offer ? h('button', keyed('see-next', {type:'button', onclick:() => ctx.act.day('tomorrow'),
+          'aria-label':`See tomorrow’s early listings (${count})`}),
+          `Tomorrow · ${count} →`) : null));
+    } else {
+      head.push(h('h2', {class:nothingLeft || !summaries.length ? 'headline' : 'sr-only', id:'view-title', tabindex:'-1'},
+        nothingLeft ? (m.clock.set ? 'Nothing left after ' + m.clock.label : 'Nothing left today') :
+          !summaries.length ? 'No movies match these filters' : m.early ? 'On presale for ' + longDate(m.listing.date) : 'What’s on from ' + m.clock.label),
+        dayNotice(ctx, m, {allStarted:Boolean(nothingLeft)}));
+    }
     if (!summaries.length && !ctx.state.format) head.push(notice('Try another filter.',
       ctx.state.language ? button('reset-language', 'Show any language', () => ctx.act.set({language:''})) : null,
       ctx.state.experience ? button('reset-seats', 'Show any seats or screen', () => ctx.act.set({experience:''})) : null));
     return [...head, h('div', {class:'controls'}, filters(ctx, m, choices, 'movieId')),
       movieRail(ctx, m, summaries),
       chainMenu(ctx, choices, 'movieId'),
-      h('div', {class:'list-heading'}, h('h2', {}, 'Cinemas by area'), h('span', {}, 'Shows'), h('span', {}, 'Next')),
-      islandRows(ctx, m, all, playing)];
+      h('div', {class:'list-heading'}, h('h2', {}, 'Cinemas by area'),
+        finished ? h('span', {class:'earlier-count'}, 'Earlier shows') : [h('span', {}, 'Shows'), h('span', {}, 'Next')]),
+      islandRows(ctx, m, all, finished)];
   }
-  function movieRail(ctx, m, summaries) {
-    if (!summaries.length) return null;
+  function movieRail(ctx, m, movies) {
+    if (!movies.length) return null;
     const open = ctx.ui.expanded.has('more-movies');
-    const movies = summaries;
     return h('ul', {class:'rail', 'aria-label':m.early ? 'Movies on presale' : 'Movies'},
       movies.map(({movie, next}, i) => h('li', {hidden:i > 1 && !open},
         link(ctx, [h('span', {class:'card-title'}, movie.title), h('span', {'aria-hidden':'true'}, ' ›'),
@@ -313,15 +317,15 @@
         onclick:() => ctx.act.fold('more-movies')}), open ? 'Less' : '+' + plural(movies.length - 2, 'movie'))) : null);
   }
   // A single link opens the complete schedule. Both columns use the exact same cutoff.
-  function islandRows(ctx, m, all, playing) {
+  function islandRows(ctx, m, all, finished = false) {
     const list = h('ol', {class:'rows', id:'cinema-rows', 'aria-label':'Cinemas by area'});
     for (const [, cinemas] of areaGroups(ctx.data.cinemas)) {
       for (const cinema of cinemas) {
-        const listed = playing.has(cinema.id);
-        if (!listed && m.listing) continue;
         const offers = all.filter(o => o.cinemaId === cinema.id);
+        if (!offers.length && m.listing) continue;
         const first = offers.map(o => o.next).filter(Boolean).sort((a,b) => a.start - b.start)[0];
-        const next = m.listing ? [h('span', {class:'count'}, showCount(offers)),
+        const next = finished ? h('span', {class:'earlier-count'}, showCount(offers, 'earlier'),
+          h('span', {class:'sr-only'}, ' earlier shows')) : m.listing ? [h('span', {class:'count'}, showCount(offers)),
           h('span', {class:first ? 'next' : 'next done'}, first ? first.time : 'Done today')] : null;
         list.children.push(cinemaRow(ctx, cinema, {changes:{cinema:cinema.id, movie:''}, next}));
       }
@@ -332,7 +336,7 @@
     return [...head, h('h2', {class:'headline', id:'view-title', tabindex:'-1'}, 'Bali’s cinemas'),
       notice('Movie listings could not load. ', external('Browse current Bali schedules ↗', 'https://jadwalnonton.com/bioskop/di-bali/'),
         button('retry-listings', 'Try again', () => ctx.act.reload(), 'btn small')),
-      h('div', {class:'list-heading'}, h('h2', {}, 'Cinemas by area'), infoButton()), islandRows(ctx, model(ctx), [], new Set())];
+      h('div', {class:'list-heading'}, h('h2', {}, 'Cinemas by area'), infoButton()), islandRows(ctx, model(ctx), [])];
   }
 
   // A still from the movie's trailer, saved with the site when it is published (scripts/fetch_stills.cjs), so the

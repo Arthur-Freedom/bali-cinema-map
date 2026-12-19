@@ -126,7 +126,8 @@ test('when today is over, the notice offers the early listings with the number o
   const p = page('', '23:30');
   const view = p.view();
   const button = K.byKey(view, 'see-next');
-  assert.equal(K.squash(button), 'See tomorrow’s early listings (1 movie)');
+  assert.match(K.squash(button), /Tomorrow · 1 movie\b/);
+  assert.equal(button.props['aria-label'], 'See tomorrow’s early listings (1 movie)');
   p.press('see-next');
   assert.deepEqual(p.effects.at(-1), ['day', 'tomorrow']);
   assert.equal(K.byKey(p.view(), 'see-next'), null, 'no such button on the early listings themselves');

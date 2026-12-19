@@ -289,4 +289,7 @@ test('every seats filter row opens the same searchable Room guide, including emp
   assert.equal((html.match(/id="room-search"/g) || []).length, 1);
   assert.match(rule('.filter-strip'), /white-space:\s*nowrap/);
   assert.doesNotMatch(rule('.seats'), /flex-wrap:\s*wrap/);
+  assert.match(rule('.chip-kind, .select-wrap'), /min-height:\s*var\(--touch\)/);
+  assert.match(rule('.chip-kind::after'), /content:\s*none/, 'no protruding tap area to trigger a scrollbar');
+  assert.doesNotMatch(rule('.select-wrap'), /\bborder:/, 'the native select fits the full wrapper height');
 });

@@ -51,9 +51,16 @@ test('a set time earlier than now counts as now: the page never shows sessions t
 
 test('when nothing is left today, the page says so plainly and offers Tomorrow', () => {
   const late = K.page('', {now:K.at('2026-12-18', '23:50')});
-  assert.equal(headline(late), 'Nothing left today');
+  assert.equal(headline(late), 'Done today');
+  assert.ok(K.rows(late.view()).every(row => !K.squash(row).includes('Done today')));
+  assert.match(K.squash(K.byClass(late.view(), 'list-heading')[0]), /Earlier shows/);
+  for (const row of K.rows(late.view())) {
+    const earlier = late.data.today.screenings.filter(s => s.cinemaId === row.props['data-cinema']).flatMap(s => s.times);
+    assert.equal(parseInt(K.squash(K.byClass(row, 'earlier-count')[0]), 10), earlier.length);
+  }
   const offer = K.byKey(late.view(), 'see-next');
-  assert.equal(K.squash(offer), 'See tomorrow’s early listings (4 movies)');
+  assert.match(K.squash(offer), /Tomorrow · 4 movies/);
+  assert.equal(offer.props['aria-label'], 'See tomorrow’s early listings (4 movies)');
   late.press('see-next');
   assert.deepEqual(late.effects.at(-1), ['day', 'tomorrow']);
   const set = K.page('?at=23:45');
