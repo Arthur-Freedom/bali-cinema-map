@@ -24,9 +24,9 @@ const schedule = {
   ],
 };
 const at = time => Date.parse(`2026-12-17T${time}:00+08:00`);
-
+
 // A movie heading as a screen reader hears it: the › after it is decoration (aria-hidden).
-const heading = block => K.squash(K.find(block, node => node.tag === 'h3')).replace(/\s*›$/, '');
+const heading = block => K.squash(K.find(block, node => node.tag === 'h3')).replace(/\s*Compare ›$/, '');
 
 test('lists each film once per cinema, soonest next session first, with formats cheapest first', () => {
   const films = cinemaFilms(schedule, 'beachwalk', at('16:00'));
@@ -96,7 +96,7 @@ test('on phones the camera keeps the cinema you are reading inside the porthole,
 test('choosing a movie on a cinema\'s page or in the new-movies notice moves keyboard focus to that movie\'s title', () => {
   assert.match(appSource, /opened:\(\) => \{ closeMapIfOpen\(\); toTop\(\); focusTitle\(\); \}/, 'every opened view focuses its title');
   const choose = appSource.slice(appSource.indexOf("window.addEventListener('cinema:choose-movie'"), appSource.indexOf('// Keep "next" times'));
-  assert.match(choose, /act\.open\(\{movie:event\.detail, cinema:'', day:'today', experience:'', language:''\}\)/, 'a notice opens the movie on today, filters cleared');
+  assert.match(choose, /act\.open\(\{movie:event\.detail, cinema:'', day:'today', experience:'', format:'', language:''\}\)/, 'a notice opens the movie on today, filters cleared');
   const p = K.page('?cinema=icon-bali-xxi&experience=big-seats&language=en');
   p.act.open({movie:'2026/avengers-doomsday', cinema:'', day:'today', experience:'', language:''});
   assert.equal(K.squash(K.byId(p.view(), 'view-title')), 'Avengers: Doomsday');

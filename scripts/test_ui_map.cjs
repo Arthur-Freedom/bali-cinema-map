@@ -10,7 +10,7 @@ const css = K.read('style.css');
 const today = K.json('showtimes.json');
 const savedOn = date => K.realData({today:{...today, date, next:null}, nextDay:null});
 const cinemaPage = (date, now) => K.page('?cinema=beachwalk-xxi', {data:savedOn(date), now});
-const eyebrow = p => K.squash(K.byClass(p.view(), 'eyebrow')[0]);
+const eyebrow = p => K.squash(K.byClass(p.view(), 'listing-day')[0]);
 
 // CSS: one rule block for a selector, as Prettier writes it (one declaration per line).
 function rule(selector) {
@@ -38,12 +38,13 @@ test('an older saved schedule is labelled as saved listings, never as today', ()
 });
 
 test('the current day keeps the Today heading', () => {
-  assert.match(eyebrow(cinemaPage('2026-12-18', K.at('2026-12-18', '14:05'))), /^Today · 18 Dec · from 14:05$/);
+  assert.equal(eyebrow(cinemaPage('2026-12-18', K.at('2026-12-18', '14:05'))), 'Today · 18 Dec · WITA');
 });
 
 test('page copy says movie, not film', () => {
-  const words = K.read('island-views.js').replace(/\/\/.*$/gm, '').match(/'[^'\n]*'|`[^`\n]*`/g).join('\n');
-  assert.doesNotMatch(words.replace(/film-block|film:|films\.|data-key/g, ''), /\bfilms?\b/i);
+  for (const query of ['', '?cinema=beachwalk-xxi', '?movie=2026/dune-messiah']) {
+    assert.doesNotMatch(K.squash(K.page(query).view()), /\bfilms?\b/i);
+  }
 });
 
 test('the map attribution uses the site font, not MapLibre\'s Helvetica', () => {
@@ -64,7 +65,7 @@ test('tapping a pin opens that cinema\'s page, and Back returns to the island', 
   assert.match(K.read('app.js'), /onSelect:id => act\.open\(\{cinema:id\}\)/);
   const p = K.page('?at=15:00');
   p.act.open({cinema:'galeria-xxi'});
-  assert.match(K.squash(K.byId(p.view(), 'view-title')), /Galeria XXI/);
+  assert.equal(K.squash(K.byId(p.view(), 'view-title')), 'XXI Galeria · Kuta');
   p.history.back();
   assert.equal(p.state.cinema, '');
   assert.match(K.squash(K.byId(p.view(), 'view-title')), /What’s on from 15:00/);
@@ -75,7 +76,7 @@ test('map controls and page buttons are full tap targets (44 px)', () => {
   for (const selector of ['.pill-btn', '.btn', '.link-btn', '.back']) assert.match(rule(selector), /min-height: var\(--touch\)/, selector);
   assert.match(rule('.chip'), /min-height: 40px/);
   assert.match(rule('.chip::after'), /inset: -3px -2px/, 'a 40 px chip reaches 44 px with its tap ring');
-  assert.match(rule('.t.fold::after'), /inset: -7px -2px/, 'the earlier-times fold reaches 44 px with its tap ring');
+  assert.match(rule('.t.fold'), /min-height: var\(--touch\)/);
 });
 
 test('Explore map gives the map the whole screen; nothing half-covers its controls', () => {
@@ -84,7 +85,7 @@ test('Explore map gives the map the whole screen; nothing half-covers its contro
 });
 
 test('section labels share one style', () => {
-  assert.equal((css.match(/\n\.eyebrow \{/g) || []).length, 1);
+  assert.match(css, /\.place-head \.headline, \.movie-head \.headline \{[^}]*font-size:\s*var\(--title\)/);
   assert.doesNotMatch(css, /\n\.(?:headline|sub) \{[^}]*text-transform: uppercase/);
 });
 

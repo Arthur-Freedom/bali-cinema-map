@@ -22,6 +22,11 @@
 
   const store = S.createStore({location:window.location, history:window.history, storage, onChange:render});
   const act = S.createActions(store, {
+    leaving:() => {
+      const scroll = wide() ? $('sheet').scrollTop : window.scrollY;
+      history.replaceState({...history.state, scroll}, '', location.href);
+    },
+    back:() => history.back(),
     opened:() => { closeMapIfOpen(); toTop(); focusTitle(); },
     settled:keepResultsInView,
     originSet:() => focusKey('change-origin'),
@@ -29,13 +34,12 @@
     locate,
     pick,
     trailerStarted:() => requestAnimationFrame(() => document.querySelector('.trailer.playing iframe')?.focus()),
-    guide:openRoomGuide,
     day:day => showDay(day, {focus:true}),
     reload:retry,
   });
   const hrefFor = state => S.writeHref(window.location.href, state);
   function ctx() {
-    return {state:preview === null ? store.state : {...store.state, at:preview}, ui:{...store.ui, dayProblem}, data, now:Date.now(), act, hrefFor};
+    return {previous:store.previous, state:preview === null ? store.state : {...store.state, at:preview}, ui:{...store.ui, dayProblem}, data, now:Date.now(), act, hrefFor};
   }
 
   // ---------- drawing the views' tree into the page ----------
@@ -100,6 +104,8 @@
     const focused = document.activeElement?.closest?.('#view [data-key]')?.getAttribute('data-key');
     patch($('view'), failed ? V.renderFailure(c) : V.renderView(c));
     patch($('honest'), failed ? [] : V.renderFooter(c));
+    if (!failed && $('room-guide').open && lastGuide !== V.model(c).listing) renderGuide();
+    hideTip();
     if (focused && (!document.activeElement || document.activeElement === document.body)) focusKey(focused);
     // Without the cinema list the map has nothing to show: say so, instead of "Loading map…" for ever.
     if (failed) { $('when').hidden = true; $('map-notice').textContent = 'The map needs the cinema list.'; return; }
@@ -187,15 +193,70 @@
       ? 'The map could not load. Pick an area or use your location.' : 'The map is still loading. Pick an area, or tap the map in a moment.'});
   }
 
-  // ---------- Settings & help ----------
-  // "What do these mean?" beside the chips: Settings opens on the room guide, unfolded and focused.
-  function openRoomGuide(source) {
-    const menu = $('settings-menu'), guide = $('room-guide');
-    if (!menu.matches(':popover-open')) menu.showPopover({source});
-    guide.open = true;
-    guide.querySelector('summary').focus({preventScroll:true});
-    guide.scrollIntoView({block:'start', behavior:behavior()});
+  // Reuse the readable, offline Settings entries for the inline definitions and hover hints.
+  const rooms = data.rooms = new Map();
+  for (const entry of $('room-list').children) {
+    const name = entry.querySelector('span').textContent;
+    const room = U.roomKind(name);
+    rooms.set(name, {name, kind:room.kind, description:entry.querySelector('p').textContent,
+      photo:entry.querySelector('a')?.href, entry});
+    const find = document.createElement('button');
+    find.className = 'link-btn';
+    find.textContent = 'Find ' + name + ' across Bali ›';
+    find.onclick = () => {
+      $('settings-menu').hidePopover();
+      act.open({format:name, experience:'', movie:'', cinema:''});
+    };
+    entry.append(find);
   }
+  let lastGuide;
+  function renderGuide() {
+    lastGuide = V.model(ctx()).listing;
+    const term = $('room-search').value.trim().toLowerCase();
+    const listed = new Set(lastGuide?.screenings.map(s => U.roomKind(s.format).name));
+    let count = 0;
+    for (const {entry, name, kind} of rooms.values()) {
+      const words = [entry.textContent, entry.dataset.alias, U.SEAT_KINDS[kind]].join(' ');
+      entry.hidden = !words.toLowerCase().includes(term);
+      entry.querySelector('button').hidden = !listed.has(name);
+      if (!entry.hidden) count++;
+    }
+    $('no-room').hidden = count > 0;
+    if (count === 1) $('room-list').querySelector('details:not([hidden])').open = true;
+  }
+  $('room-search').addEventListener('input', renderGuide);
+  $('room-guide').addEventListener('toggle', () => { if ($('room-guide').open) renderGuide(); });
+
+  // The seat hints use the very same definitions as the searchable guide.
+  const tip = $('room-tip');
+  function hideTip() {
+    if (tip.matches(':popover-open')) tip.hidePopover();
+    document.querySelector('[aria-describedby="room-tip"]')?.removeAttribute('aria-describedby');
+  }
+  function showTip(event) {
+    const target = event.target.closest('[data-help]');
+    if (!target || (event.type === 'pointerover' && event.pointerType === 'touch')) return;
+    hideTip();
+    const entries = [...rooms.values()].filter(e => e.kind === target.dataset.help);
+    patch(tip, entries.map(e => V.h('p', {}, V.h('strong', {}, e.name + ' · '), e.description)));
+    target.setAttribute('aria-describedby', 'room-tip');
+    tip.showPopover();
+    positionPopup(tip, target);
+  }
+  function positionPopup(box, target) {
+    const rect = target.getBoundingClientRect();
+    box.style.left = Math.max(6, Math.min(innerWidth - box.offsetWidth - 6, rect.left)) + 'px';
+    const top = rect.bottom + 5;
+    box.style.top = (top + box.offsetHeight <= innerHeight ? top : Math.max(6, rect.top - box.offsetHeight - 5)) + 'px';
+  }
+  for (const type of ['pointerover','focusin']) $('view').addEventListener(type, showTip);
+  for (const type of ['pointerout','focusout']) $('view').addEventListener(type, event => {
+    if (event.target.closest('[data-help]') && !event.target.closest('[data-help]').contains(event.relatedTarget)) hideTip();
+  });
+  document.addEventListener('keydown', event => { if (event.key === 'Escape') hideTip(); });
+  document.addEventListener('toggle', event => {
+    if (event.newState === 'open' && event.target.id === 'big-rooms') positionPopup(event.target, $('view').querySelector('.chain-trigger'));
+  }, true);
 
   // ---------- the listings ----------
   // index.html starts the cinema and schedule downloads; each is used once, then requests are fresh.
@@ -276,7 +337,8 @@
     }
     if (ticket !== dayTicket) return;
     dayProblem = '';
-    store.go({day:day === 'tomorrow' && offer ? 'tomorrow' : 'today'});
+    const selected = day === 'tomorrow' && offer ? 'tomorrow' : 'today';
+    store.go(selected === store.state.day ? {} : {day:selected, at:null});
     if (focus) { toTop(); focusTitle(); }
   }
   async function retry() {
@@ -333,8 +395,13 @@
   $('day-today').addEventListener('click', () => showDay('today'));
   $('day-tomorrow').addEventListener('click', () => showDay('tomorrow'));
   window.addEventListener('popstate', () => {
+    ++dayTicket;
     preview = null;
     store.restore();
+    const scroll = history.state?.scroll || 0;
+    if (wide()) $('sheet').scrollTop = scroll;
+    else window.scrollTo({top:scroll, behavior:'instant'});
+    focusTitle();
     if (store.state.day === 'tomorrow' && !data.nextDay && data.today) showDay('tomorrow');
   });
   // A new-movie notice opens that movie on today's listings, with the filters cleared.
@@ -342,7 +409,7 @@
     if (!data.today?.movies.some(movie => movie.id === event.detail)) return;
     ++dayTicket;
     dayProblem = '';
-    act.open({movie:event.detail, cinema:'', day:'today', experience:'', language:''});
+    act.open({movie:event.detail, cinema:'', day:'today', experience:'', format:'', language:''});
   });
   // Keep "next" times and the struck-through started sessions current, without moving a keyboard user.
   function tick() {

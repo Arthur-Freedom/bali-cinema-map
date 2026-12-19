@@ -37,8 +37,9 @@ test('"Regular seats" matches the standard room of every chain, in either spelli
 test('the filter leads with the goal and names each chain beside its room', () => {
   const seats = K.find(K.page('?movie=2026/dune-messiah&experience=big-seats').view(), node => node.props.role === 'group' && node.props['aria-labelledby'] === 'seats-label');
   assert.equal(K.squash(K.byId(seats, 'seats-label')), 'Seats & screen');
-  assert.deepEqual(K.chips(seats).map(chip => K.squash(chip).replace(/\s*\d+$/, '')), ['Any', 'Big seats', 'Big screen · IMAX', 'Regular seats',
-    'XXI Premiere', 'Cinépolis VIP', 'Denpasar Cineplex Executive'], 'the plain kinds first, then each chain\'s own room name');
+  assert.deepEqual(K.chips(seats).map(K.squash), ['Big seats', 'IMAX', 'Regular']);
+  const rooms = K.byClass(K.page('?experience=big-seats').view(), 'chip-room');
+  assert.deepEqual(rooms.map(r => r.props['aria-label'].split(',')[0]), ['All chains', 'XXI Premiere', 'Cinépolis VIP', 'Denpasar Cineplex Executive']);
   assert.deepEqual(Object.keys(SEAT_KINDS).slice(0, 3), ['big-seats', 'imax', 'regular'], 'Big seats comes first; chain rooms only after it is picked');
   assert.equal(SEAT_KINDS.imax, 'Big screen', 'IMAX is a screen, not a seat');
   assert.deepEqual(bigSeatRooms, ['premiere', 'vip', 'executive']);
@@ -49,8 +50,8 @@ test('the filter leads with the goal and names each chain beside its room', () =
 test('every choice reads well inside a sentence (summary, empty state)', () => {
   for (const value of choices) assert.ok(names[value], `${value || 'Any'} needs a name in EXPERIENCES`);
   assert.equal(names['big-seats'], 'big seats');
-  const p = K.page('?movie=2026/dune-messiah&experience=imax');
-  assert.match(K.squash(p.view()), /No listing in big-screen rooms in the saved schedule; the movie may play in other rooms\./, 'the not-listed line reads as a sentence');
+  const p = K.page('?movie=2026/dune-messiah&experience=big-seats');
+  assert.match(K.squash(p.view()), /No listings for Dune: Part Three in big seats\./);
 });
 
 test('old links to the "premium" mix open Big seats', () => {

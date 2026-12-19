@@ -31,18 +31,35 @@
   <link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
   <!-- One stylesheet, from this site: first paint never waits for another host. MapLibre's own stylesheet
        arrives with the map library, after the listings (app.js). -->
-  <link rel="stylesheet" href="style.css?v=polish-1">
+  <link rel="stylesheet" href="style.css?v=showtimes-2">
   <script defer src="owner-refresh.js?v=phase0-1"></script>
   <script defer src="movie-alerts.js?v=ui-polish-1"></script>
-  <script defer src="showtime-utils.js?v=island-1"></script>
+  <script defer src="showtime-utils.js?v=showtimes-2"></script>
   <script defer src="push-notifications.js?v=phase0-1"></script>
-  <script defer src="island-state.js?v=island-1"></script>
-  <script defer src="island-views.js?v=polish-1"></script>
-  <script defer src="island-map.js?v=polish-1"></script>
+  <script defer src="island-state.js?v=showtimes-2"></script>
+  <script defer src="island-views.js?v=showtimes-2"></script>
+  <script defer src="island-map.js?v=showtimes-2"></script>
   <!-- app.js draws the listings first; it asks for MapLibre (171 kB) only once they are on screen. -->
-  <script defer src="app.js?v=island-2"></script>
+  <script defer src="app.js?v=showtimes-2"></script>
 </head>
 <body>
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+    <defs>
+      <path id="icon-pin" d="M8 1a5 5 0 0 1 5 5c0 4-5 9-5 9S3 10 3 6a5 5 0 0 1 5-5zm0 3a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/>
+      <path id="icon-play" d="M5 3.5v9l7.5-4.5z"/>
+      <path id="icon-locate" d="M8 1v2.1A5 5 0 0 1 12.9 8H15v1h-2.1A5 5 0 0 1 9 12.9V15H8v-2.1A5 5 0 0 1 3.1 9H1V8h2.1A5 5 0 0 1 8 3.1V1h1zm.5 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm0 2.2a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6z"/>
+      <path id="icon-tap" d="M7 1.5a1.5 1.5 0 0 1 3 0V7l3.2.9A1.6 1.6 0 0 1 14.4 9.6L13.6 14a1.5 1.5 0 0 1-1.5 1.2H7.4a1.5 1.5 0 0 1-1.2-.6L2.9 10a1.2 1.2 0 0 1 1.8-1.6L7 10.4z"/>
+      <path id="icon-big-seats" d="M5 10V7q0-4 4-4h6q4 0 4 4v3M3 10a2 2 0 0 1 3 2v2h12v-2a2 2 0 0 1 4 0v4q0 3-3 3H5q-3 0-3-3v-4q0-1 1-2M6 19v2m12-2v2"/>
+      <path id="icon-imax" d="M2 5q10 3 20 0v14q-10-3-20 0z"/>
+      <path id="icon-regular" d="M5 11V6q0-3 3-3h8q3 0 3 3v5M3 15q0-2 2-2h14q2 0 2 2v2H3zM6 17v4m12-4v4"/>
+      <path id="icon-magnify8" d="M7 11V6q0-2 2-2h6q2 0 2 2v5M6 14h12v3H6zM8 17v4m8-4v4M3 7q-3 5 0 10M21 7q3 5 0 10"/>
+      <path id="icon-clock" d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 2"/>
+      <path id="icon-check" d="M4 12l5 5L20 6"/>
+      <path id="icon-down" d="M6 9l6 6 6-6"/>
+      <path id="icon-info" d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 11v6m0-10v.4"/>
+      <path id="icon-globe" d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12h20M12 2q-9 10 0 20 9-10 0-20"/>
+    </defs>
+  </svg>
   <a class="skip" href="#view">Skip to listings</a>
   <header class="topbar" id="topbar">
     <h1><a class="brand" href="./"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#ffb547"/><path d="M9 20c3-6 7-9 14-9-2 3-3 6-3 10-3-2-7-2-11-1z" fill="#0f3a45"/></svg><span>Bali <span class="accent">cinema</span> map</span></a></h1>
@@ -63,14 +80,14 @@
         <span id="clock-live" class="live" hidden>Now</span>
         <button id="clock-now" class="link-btn" type="button" hidden>Back to now</button>
       </div>
-      <input id="clock" type="range" min="540" max="1425" step="15" value="540" aria-describedby="clock-scale">
-      <div id="clock-scale" class="scale" aria-hidden="true"><span style="left:0%">09</span><span style="left:20.3%">12</span><span style="left:40.7%">15</span><span style="left:61%">18</span><span style="left:81.4%">21</span><span style="left:100%">24</span></div>
+      <input id="clock" type="range" min="540" max="1425" step="15" value="540" aria-label="Showing from, Bali time">
     </section>
     <div id="view" tabindex="-1">
       <h2 id="view-title" class="headline" tabindex="-1">What’s on <span class="accent">today</span></h2>
       <p class="sub" role="status">Loading the latest saved listings…</p>
     </div>
-    <footer id="honest" class="honest"></footer>
+    <aside id="honest" popover class="honest" aria-label="Listing information"></aside>
+    <div id="room-tip" popover="manual" role="tooltip" class="room-tip"></div>
   </main>
   <!-- The map, after the list in reading order: fixed behind the page. On phones the page scrolls over it and it
        shrinks to a porthole that follows the cinema you are reading about. It never takes the page's scroll. -->
@@ -134,18 +151,66 @@
           <p><a href="https://www.cinema21.co.id/faq" target="_blank" rel="noopener">Cinema XXI’s pricing explanation ↗</a></p>
         </details>
         <details id="room-guide" class="format-guide">
-          <summary>Big seats, big screen or regular?</summary>
-          <p>Each chain has its own name for its big-seat room. Pick <strong>Big seats</strong> in Seats &amp; screen to see them all together, then a chain’s room if you want just one.</p>
-          <dl>
-            <dt>Big seats</dt>
-            <dd><a href="https://www.cinema21.co.id/products-services/cinema/the-premiere" target="_blank" rel="noopener">XXI Premiere ↗</a>: reclining seats, a more private room and butler service; food and drinks cost extra.</dd>
-            <dd><a href="https://www.cinepolis.co.id/images/SpecialFormats/VIP/cinema_class_vip.jpg" target="_blank" rel="noopener">Cinépolis VIP · photo ↗</a>: reclining seats with food and drinks served by attendants.</dd>
-            <dd><a href="https://www.denpasarcineplex.com/images/kursi-executive.jpg" target="_blank" rel="noopener">Denpasar Cineplex Executive · photo ↗</a>: big leather armchairs with cupholders at Denpasar Cineplex.</dd>
-            <dt>Big screen</dt>
-            <dd><a href="https://www.cinema21.co.id/products-services/cinema/imax" target="_blank" rel="noopener">XXI IMAX ↗</a>: a large screen with specialised projection and sound, and ordinary seats. IMAX 2D needs no 3D glasses.</dd>
-            <dt>Regular seats</dt>
-            <dd>Regular at XXI and Cinépolis, and Deluxe at Denpasar Cineplex (its standard room, despite the name). Cinépolis Magnify8 is a regular room whose seats vibrate with the movie. Seats still vary by cinema.</dd>
-          </dl>
+          <summary>Room guide</summary>
+          <p>Choose one or more seat types. Clear the last selection for all rooms. With Big seats selected, use All chains to narrow those rooms.</p>
+          <label class="guide-search">Search rooms or features
+            <input id="room-search" type="search" placeholder="Try Magnify8, recliners or 3D">
+          </label>
+          <div id="room-list">
+            <details data-alias="Reguler">
+              <summary><span>Regular 2D</span><small>Standard seats, flat picture</small></summary>
+              <p>A standard screening without 3D glasses. XXI also spells this “Reguler 2D”.</p>
+            </details>
+            <details>
+              <summary><span>Regular 3D</span><small>Standard seats, 3D glasses</small></summary>
+              <p>A 3D screening in a regular room. You need 3D glasses to see the depth effect.</p>
+            </details>
+            <details data-alias="Regular - (Magnify8) 2D">
+              <summary><span>Magnify8 2D</span><small>Vibrating seats · Cinépolis</small></summary>
+              <p>Regular seats vibrate in sync with the movie. The picture is 2D, so you don’t need 3D glasses. Filter under Regular.</p>
+            </details>
+            <details>
+              <summary><span>Deluxe</span><small>Standard room · Denpasar Cineplex</small></summary>
+              <p>The standard room at Denpasar Cineplex. For the larger leather seats, look for Executive.</p>
+            </details>
+            <details>
+              <summary><span>Premiere 2D</span><small>Recliners · XXI</small></summary>
+              <p>XXI’s more private room with reclining seats and butler service. Food and drinks cost extra. Also listed as Premiere.</p>
+              <a href="https://www.cinema21.co.id/products-services/cinema/the-premiere" target="_blank" rel="noopener">Room photo ↗</a>
+            </details>
+            <details>
+              <summary><span>VIP 2D</span><small>Recliners · Cinépolis</small></summary>
+              <p>Reclining seats with food and drinks served by attendants.</p>
+              <a href="https://www.cinepolis.co.id/images/SpecialFormats/VIP/cinema_class_vip.jpg" target="_blank" rel="noopener">Room photo ↗</a>
+            </details>
+            <details>
+              <summary><span>Executive</span><small>Leather armchairs · Denpasar Cineplex</small></summary>
+              <p>Larger leather armchairs with cupholders. The standard room here is called Deluxe.</p>
+              <a href="https://www.denpasarcineplex.com/images/kursi-executive.jpg" target="_blank" rel="noopener">Room photo ↗</a>
+            </details>
+            <details>
+              <summary><span>IMAX 2D</span><small>Larger screen · XXI</small></summary>
+              <p>A larger screen with specialised projection and sound. Seats are ordinary. IMAX 2D does not require 3D glasses.</p>
+              <a href="https://www.cinema21.co.id/products-services/cinema/imax" target="_blank" rel="noopener">Room photo ↗</a>
+            </details>
+            <details>
+              <summary><span>IMAX 3D</span><small>Larger screen, 3D glasses · XXI</small></summary>
+              <p>IMAX projection and sound with a 3D picture. You need 3D glasses. Also listed as IMAX 3D Film.</p>
+            </details>
+            <details>
+              <summary><span>Regular 2D, Atmos</span><small>Standard seats, surround sound</small></summary>
+              <p>A flat 2D picture with Dolby Atmos surround sound. Atmos describes the sound, not the seats.</p>
+            </details>
+            <details>
+              <summary><span>Regular 2D, 3D, Atmos</span><small>Mixed formats, surround sound</small></summary>
+              <p>This listing groups 2D and 3D shows with Dolby Atmos sound. Check the cinema listing to see which times require glasses.</p>
+            </details>
+            <details>
+              <summary><span>Special Film</span><small>Room type not specified</small></summary>
+              <p>The source uses a special listing label without specifying the seats or screen. Check the cinema listing for details.</p>
+            </details>
+          </div>
+          <p id="no-room" hidden>No match. Try “VIP” or “vibrate”.</p>
         </details>
         <details>
           <summary>About this map</summary>

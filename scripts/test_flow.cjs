@@ -29,7 +29,8 @@ test('the owner\'s "cheapest Big seats for movie X" takes no more taps than befo
   const cheapest = Math.min(...offers.map(s => s.price));
   const first = K.rows(view)[0];
   assert.equal(Math.min(...rowPrices(first)), cheapest, 'the first row is the cheapest big-seat room for the movie');
-  assert.match(K.squash(first), /Big seats/);
+  assert.match(K.squash(first), /Premiere|VIP|Executive/);
+  assert.ok(K.pressed(K.byKey(view, 'seat:big-seats')));
   assert.match(K.squash(first), /Lowest listed/, 'and says so');
   assert.match(p.location.href, /movie=2026\/avengers-doomsday&experience=big-seats&sort=price/, 'the answer is a link');
   // Next visit: Cheapest is remembered, so it is two taps.

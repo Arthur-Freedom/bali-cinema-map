@@ -12,7 +12,7 @@ const html = K.read('index.html');
 const css = K.read('style.css');
 const app = K.read('app.js');
 const rule = selector => { const at = css.indexOf(`\n${selector} {`); assert.ok(at >= 0, selector); return css.slice(at, css.indexOf('}', at)); };
-const today = K.json('showtimes.json');
+const today = K.realData().today;
 const DUNE = '2026/dune-messiah';
 
 // Every format string published in the 143 saved versions of showtimes.json up to 18 Dec 2026 (15 strings),
@@ -34,12 +34,6 @@ function invented(screenings, {others = true} = {}) {
 const DOOMSDAY = [screening('level-21-xxi', 'Premiere 2D', 100001), screening('level-21-xxi', 'Reguler 2D', 45001), screening('denpasar-cineplex', 'Executive', 30001),
   screening('denpasar-cineplex', 'Deluxe', 25001), screening('cinemaxx-lippo-mall-kuta', 'Regular 2D', 40001), screening('cinemaxx-lippo-mall-kuta', 'Regular 3D', 55001)];
 const moviePage = (query = '', screenings = DOOMSDAY) => K.page(`?movie=${DUNE}${query}&at=19:00`, {data:invented(screenings)});
-const seatGroup = view => K.find(view, node => node.props['aria-labelledby'] === 'seats-label');
-const chainGroup = view => K.find(view, node => node.props['aria-label'] === 'Big seats by chain');
-const read = chip => ({value:chip.props['data-key'].slice('seat:'.length), text:K.squash(chip).replace(/\s+(\d+)$/, '$1'), pressed:chip.props['aria-pressed'],
-  disabled:Boolean(chip.props.disabled), name:chip.props['aria-label']});
-const kindChips = view => K.findAll(seatGroup(view), node => K.hasClass(node, 'chip-kind')).map(read);
-const roomChips = view => (chainGroup(view) ? K.findAll(chainGroup(view), node => K.hasClass(node, 'chip-room')).map(read) : null);
 
 test('"Regular seats" includes XXI\'s regular rooms, which the source spells "Reguler"', () => {
   // 13 of today's 21 Avengers: Doomsday listings at 7 XXI cinemas were missing from "Regular seats".
@@ -66,67 +60,102 @@ test('Magnify8 is named for what it is: Cinépolis regular seats that vibrate', 
   assert.equal(utils.roomKind('Regular 3D').threeD, true);
 });
 
-test('rows speak the filter\'s words: each room line is the kind first, then the cinema\'s own room name', () => {
-  const formats = ['Premiere 2D', 'Reguler 2D', 'Deluxe', 'Regular 3D', 'Special Film'];
-  const p = moviePage('', formats.map((format, i) => screening('level-21-xxi', format, 30001 + i * 10000)));
-  const lines = K.byClass(p.view(), 'room-line').map(line => [K.squash(K.byClass(line, 'kind')[0]), K.squash(K.byClass(line, 'rn')[0])]);
-  assert.deepEqual(lines, [['Big seats', 'Premiere 2D'], ['Regular seats', 'Regular 2D'], ['Regular seats', 'Deluxe'], ['Regular seats · 3D', 'Regular 3D'], ['Other room', 'Special Film']],
-  // Newcomers read "Deluxe" at Rp25.000 as cheap luxury; it is Cineplex's standard room.
-  'rooms cheapest first (the invented prices rise in this order), each named by its kind');
-  assert.doesNotMatch(K.squash(p.view()), /\bFormat\b/, 'no "Format" column word left');
-  assert.equal(K.findAll(p.view(), node => node.tag === 'table').length, 0, 'rows, not a table, at every width');
+test('show the actual room names in price order with one explanation per room', () => {
+  const view = moviePage('&sort=price').view();
+  const names = K.rows(view).map(row => K.byClass(row, 'room-name').map(K.squash));
+  assert.deepEqual(names, [['Deluxe', 'Executive'], ['Regular 2D', 'Regular 3D'], ['Regular 2D', 'Premiere 2D']]);
+  assert.equal(K.byClass(view, 'room-label').length, 6);
 });
 
-test('chips above the rows: Any, Big seats, Big screen, Regular seats, each with how many cinemas list it', () => {
-  const view = moviePage().view();
-  assert.deepEqual(kindChips(view).map(c => [c.value, c.text, c.pressed, c.disabled]), [
-    ['', 'Any3', 'true', false], ['big-seats', 'Big seats2', 'false', false], ['imax', 'Big screen · IMAX0', 'false', true], ['regular', 'Regular seats3', 'false', false]],
-  'a kind no cinema lists is greyed out, not hidden');
-  assert.equal(kindChips(view)[1].name, 'Big seats, 2 cinemas', 'the count is named for screen readers');
-  assert.equal(roomChips(view), null, 'chain rooms wait until Big seats is picked');
+test('three unselected chips mean all seats, with counts by cinema and unavailable choices disabled', () => {
+  const p = moviePage();
+  const chips = K.byClass(p.view(), 'chip-kind');
+  assert.deepEqual(chips.map(K.squash), ['Big seats', 'IMAX', 'Regular']);
+  assert.deepEqual(chips.map(node => node.props['aria-label']), ['Big seats, 2 cinemas', 'Big screen · IMAX, 0 cinemas', 'Regular seats, 3 cinemas']);
+  assert.ok(!chips.some(K.pressed));
+  assert.equal(chips[1].props['aria-disabled'], 'true');
+  p.press('seat:imax');
+  assert.equal(p.state.experience, '');
+  assert.equal(K.rows(p.view()).length, 3);
 });
 
-test('once Big seats is picked, each chain\'s big-seat room is a second row; picking one keeps Big seats lit', () => {
-  const big = moviePage('&experience=big-seats').view();
-  assert.deepEqual(roomChips(big).map(c => [c.value, c.text, c.pressed, c.disabled]), [
-    ['premiere', 'XXI Premiere1', 'false', false], ['vip', 'Cinépolis VIP0', 'false', true], ['executive', 'Denpasar Cineplex Executive1', 'false', false]]);
-  const premiere = moviePage('&experience=premiere').view();
-  assert.deepEqual([...kindChips(premiere), ...roomChips(premiere)].filter(c => c.pressed === 'true').map(c => c.value), ['big-seats', 'premiere']);
-  assert.equal(roomChips(moviePage('&experience=regular').view()), null);
-  const special = kindChips(moviePage('', [...DOOMSDAY, screening('galeria-xxi', 'Special Film')]).view());
-  assert.deepEqual(special.find(c => c.value === 'other'), {value:'other', text:'Other rooms1', pressed:'false', disabled:false, name:'Other rooms, 1 cinema'});
-  assert.equal(kindChips(moviePage().view()).some(c => c.value === 'other'), false, 'Other rooms appears only when listed');
+test('combining rooms is a union, survives sharing and clears with the last toggle', () => {
+  const p = moviePage();
+  p.press('seat:big-seats');
+  assert.equal(K.byClass(p.view(), 'room-label').length, 2);
+  p.press('seat:regular');
+  assert.equal(K.byClass(p.view(), 'room-label').length, 6);
+  const shared = K.page(p.location.href, {data:p.data});
+  assert.deepEqual(K.byClass(shared.view(), 'chip-kind').filter(K.pressed).map(K.squash), ['Big seats', 'Regular']);
+  shared.press('seat:big-seats');
+  assert.equal(K.byClass(shared.view(), 'room-label').length, 4);
+  shared.press('seat:regular');
+  assert.equal(new URL(shared.location.href).searchParams.has('experience'), false);
 });
 
-test('on a narrow phone the chain chips name only the chain, so the row fits; the spoken name stays whole', () => {
-  const chips = K.findAll(chainGroup(moviePage('&experience=big-seats').view()), node => K.hasClass(node, 'chip-room'));
-  const narrow = chip => K.squash({...chip, children:chip.children.filter(part => !K.hasClass(part, 'chip-room-name'))});
-  assert.deepEqual(chips.map(narrow), ['XXI1', 'Cinépolis0', 'Denpasar Cineplex1'], 'under the row label "By chain"');
-  assert.deepEqual(chips.map(chip => chip.props['aria-label']), ['XXI Premiere, 1 cinema', 'Cinépolis VIP, 0 cinemas', 'Denpasar Cineplex Executive, 1 cinema']);
-  assert.match(css, /@media \(max-width: 559px\) \{\s*\.chip-room-name,\s*\.chain-row \.control-label \{\s*display: none;/,
-    'phones show the chain only, and the row label gives way, so XXI · Cinépolis · Denpasar Cineplex fit one line');
+test('chain menu narrows only Big seats, retaining regular screenings', () => {
+  const p = moviePage('&experience=regular');
+  assert.equal(K.byKey(p.view(), 'chains'), null);
+  p.press('seat:big-seats');
+  assert.ok(K.pressed(K.byKey(p.view(), 'all-chains')));
+  assert.equal(K.byKey(p.view(), 'seat:vip').props.disabled, true);
+  p.press('seat:premiere');
+  assert.equal(K.byClass(p.view(), 'room-label').length, 5);
+  assert.ok(K.pressed(K.byKey(p.view(), 'seat:big-seats')));
+  assert.ok(K.pressed(K.byKey(p.view(), 'seat:premiere')));
+  p.press('all-chains');
+  assert.equal(K.byClass(p.view(), 'room-label').length, 6);
+  p.press('seat:big-seats');
+  assert.equal(p.state.experience, 'regular');
 });
 
-test('the chips never strand a choice: shown while one is set, and Any is always pressable', () => {
-  // A language with no listings must not hide the way back.
-  const none = K.page(`?movie=${DUNE}&experience=imax&language=id`);
-  assert.deepEqual(kindChips(none.view()).filter(c => !c.disabled).map(c => c.value), ['', 'imax'], 'Any and the chosen kind');
-  none.press('seat:');
-  assert.equal(none.state.experience, '');
-  assert.equal(seatGroup(K.page(`?movie=${DUNE}&language=id`).view()), null, 'nothing listed and nothing chosen: no chips');
+test('all archived and current labels resolve to a single room guide entry', () => {
+  const titles = [...html.matchAll(/<summary><span>([^<]+)<\/span>/g)].map(m => m[1]);
+  for (const format of savedFormats()) {
+    assert.equal(titles.filter(title => title === utils.roomKind(format).name).length, 1, format);
+  }
+  assert.match(html, /Leather armchairs · Denpasar Cineplex/);
+  assert.match(html, /leather armchairs with cupholders/);
+  assert.equal(K.S.EXPERIENCES.executive, 'Denpasar Cineplex Executive');
+  assert.doesNotMatch(html, /sofa|not recliners|no served food/i);
 });
 
-test('before a movie is picked, the chips count movies, so "which movies have big seats?" is one tap', () => {
-  // Three cinemas, two movies: the counts must be movies, not the cinemas that list them.
-  const big = '2026/avengers-doomsday', plain = '2026/pok-ame-ame';
-  const data = K.realData({today:{...today, movies:today.movies.filter(movie => movie.id === big || movie.id === plain),
-    screenings:[screening('level-21-xxi', 'Premiere 2D', 50001, big), screening('denpasar-cineplex', 'Executive', 30001, big),
-      screening('tsm-xxi', 'Reguler 2D', 40001, big), screening('level-21-xxi', 'Reguler 2D', 40001, plain), screening('tsm-xxi', 'Regular 2D', 40001, plain)]}});
-  const home = K.page('?at=19:00', {data});
-  assert.deepEqual(kindChips(home.view()).map(c => c.name), ['Any, 2 movies', 'Big seats, 1 movie', 'Big screen · IMAX, 0 movies', 'Regular seats, 2 movies']);
-  home.press('seat:big-seats');
-  assert.deepEqual(K.findAll(K.find(home.view(), node => node.tag === 'ul' && K.hasClass(node, 'rail')), node => K.hasClass(node, 'card-title')).map(K.squash),
-    ['Avengers: Doomsday'], 'one tap lists the movies with big seats');
+test('a room explanation reuses the guide and links to exact matches across Bali', () => {
+  const p = moviePage('', [screening('cinemaxx-sidewalk-jimbaran', 'Regular - (Magnify8) 2D')]);
+  p.data.rooms = new Map([['Magnify8 2D', {description:'Test guide entry'}]]);
+  const room = K.byClass(p.view(), 'room-label')[0];
+  assert.match(K.squash(room), /Magnify8 2DSeats vibrate/);
+  p.press(room.props['data-key']);
+  const definition = K.byClass(p.view(), 'room-definition')[0];
+  assert.match(K.squash(definition), /Test guide entry/);
+  const href = K.find(definition, node => node.tag === 'a').props.href;
+  const results = K.page(href, {data:p.data});
+  assert.equal(results.state.format, 'Magnify8 2D');
+  assert.equal(results.state.movie, '');
+  assert.ok(K.rows(results.view()).length > 0);
+  assert.ok(K.rows(results.view()).every(row => /Cinépolis/.test(K.rowName(row))));
+  results.press('remove-format');
+  assert.equal(results.state.format, '');
+});
+
+test('previously unseen rooms stay visible and filterable', () => {
+  const p = moviePage('', [...DOOMSDAY, screening('level-21-xxi', 'Mystery theatre')]);
+  p.press('seat:other');
+  assert.deepEqual(K.byClass(p.view(), 'room-name').map(K.squash), ['Mystery theatre']);
+});
+
+test('time order keeps every session, including same-time starts, and survives a reload', () => {
+  const p = moviePage();
+  p.act.open({cinema:'level-21-xxi', movie:''});
+  const starts = page => K.byClass(page.view(), 't').map(n => K.squash(n).match(/\d\d:\d\d/)?.[0]).filter(Boolean);
+  const times = starts(p);
+  assert.ok(times.length >= 4);
+  p.press('view-order');
+  assert.equal(new URL(p.location.href).searchParams.get('by'), 'time');
+  assert.deepEqual(starts(p), times.slice().sort());
+  assert.deepEqual(starts(K.page(p.location.href, {data:p.data})), starts(p));
+  p.press('view-order');
+  assert.deepEqual(starts(p), times);
 });
 
 test('the chips are the only Seats & screen control: no select, at any width or state', () => {
@@ -138,65 +167,6 @@ test('the chips are the only Seats & screen control: no select, at any width or 
   }
 });
 
-test('a chip sets the one state; the rows, the movie rail and the link follow', () => {
-  const p = moviePage();
-  p.press('seat:big-seats');
-  assert.equal(p.state.experience, 'big-seats');
-  assert.equal(new URL(p.location.href).searchParams.get('experience'), 'big-seats', 'the link keeps it');
-  assert.deepEqual(K.rows(p.view()).map(K.rowName), ['Denpasar Cineplex', 'Level 21 XXI']);
-  assert.ok(K.byClass(p.view(), 'kind').every(kind => K.squash(kind) === 'Big seats'), 'only big-seat rooms are listed');
-  assert.equal(K.page('?experience=not-a-room').state.experience, '', 'an unknown link value falls back to Any');
-});
-
-test('the movie list and the rows say what narrowed them: "in big seats"', () => {
-  const home = K.page('?experience=big-seats&at=12:00');
-  assert.match(K.squash(K.byClass(home.view(), 'sub')[0]), /^\d+ movies? at \d+ of 12 cinemas · big seats\./);
-  const p = moviePage('&experience=big-seats');
-  assert.equal(K.squash(K.byClass(p.view(), 'order')[0]), '2 cinemas · soonest first · big seats');
-  const early = K.page('?day=tomorrow&experience=premiere');
-  assert.match(K.squash(K.byClass(early.view(), 'sub')[0]), /· XXI Premiere\./);
-});
-
-test('chip presses: a kind picks it; the chosen chain room pressed again goes back to all big seats', () => {
-  const first = moviePage();
-  first.press('seat:big-seats');
-  assert.equal(first.state.experience, 'big-seats');
-  assert.deepEqual(first.effects.at(-1), ['settled'], 'a chip press keeps the chips and first results on screen');
-  const room = moviePage('&experience=big-seats');
-  room.press('seat:premiere');
-  assert.equal(room.state.experience, 'premiere');
-  room.press('seat:premiere');
-  assert.equal(room.state.experience, 'big-seats', 'the chosen chain room pressed again widens to all big seats');
-  const widen = moviePage('&experience=premiere');
-  widen.press('seat:big-seats');
-  assert.equal(widen.state.experience, 'big-seats', 'Big seats widens a chain room back');
-  const same = moviePage('&experience=regular');
-  const before = same.location.href;
-  same.press('seat:regular');
-  assert.equal(same.location.href, before);
-  assert.deepEqual(same.effects, [], 'pressing the chosen kind again changes nothing');
-});
-
-test('Soonest, Cheapest and Nearest are one switch: the pressed one is the order the rows say they follow', () => {
-  const p = moviePage();
-  const sorts = () => K.findAll(K.find(p.view(), node => node.props['aria-label'] === 'Sort cinemas'), node => node.tag === 'button');
-  assert.deepEqual(sorts().map(button => [K.squash(button), button.props['aria-pressed']]), [['Soonest', 'true'], ['Cheapest', 'false'], ['Nearest', 'false']]);
-  p.press('sort:price');
-  assert.deepEqual(sorts().map(button => button.props['aria-pressed']), ['false', 'true', 'false']);
-  assert.match(K.squash(K.byClass(p.view(), 'order')[0]), /cheapest first$/);
-  assert.deepEqual(K.rows(p.view()).map(K.rowName), ['Denpasar Cineplex', 'Cinépolis Lippo Mall Kuta', 'Level 21 XXI'], 'lowest listed price first');
-  assert.equal(new URL(p.location.href).searchParams.get('sort'), 'price', 'the link keeps it');
-  assert.deepEqual(p.effects.at(-1), ['settled']);
-});
-
-test('Executive is described from evidence: big leather armchairs, nothing unverified', () => {
-  // The cinema's photo shows individual leather armchairs with cupholders; "sofas" read as couches.
-  assert.match(html, /Denpasar Cineplex Executive · photo ↗<\/a>: big leather armchairs with cupholders/, 'the chain is named as the rows name the cinema');
-  assert.equal(K.S.EXPERIENCES.executive, 'Denpasar Cineplex Executive');
-  assert.doesNotMatch(html, /sofa|not recliners|no served food/i);
-});
-
-// A control's tap box: its drawn height plus the invisible ring (::after with a negative inset) around it.
 function tapHeight(selector) {
   const drawn = Number((rule(selector).match(/min-height: (\d+)px/) || [])[1] || 0);
   const at = css.indexOf(`\n${selector}::after {`);
@@ -206,33 +176,6 @@ function tapHeight(selector) {
 test('chips and the sort switch are full-size controls (44 px tap boxes)', () => {
   assert.ok(tapHeight('.chip') >= 44, `.chip: ${tapHeight('.chip')}`);
   assert.ok(tapHeight('.seg button') >= 44, `.seg button: ${tapHeight('.seg button')}`);
-});
-
-test('"What do these mean?" beside the chips opens Settings on the room guide, unfolded and focused', () => {
-  const guideButton = K.byKey(moviePage().view(), 'guide');
-  assert.equal(K.squash(guideButton), 'What do these mean?');
-  assert.equal(guideButton.props['aria-controls'], 'settings-menu');
-  const p = moviePage();
-  p.press('guide');
-  assert.equal(p.effects.at(-1)[0], 'guide', 'the press asks the page to open the guide');
-  assert.match(app, /guide:openRoomGuide/);
-  assert.match(html, /<details id="room-guide" class="format-guide">\s*<summary>Big seats, big screen or regular\?<\/summary>/);
-  const opened = [], focused = [], scrolled = [];
-  const summary = {focus:options => focused.push(options)};
-  const menu = {matches:() => false, showPopover:options => opened.push(options)};
-  const guide = {open:false, querySelector:() => summary, scrollIntoView:options => scrolled.push(options)};
-  const $ = id => ({'settings-menu':menu, 'room-guide':guide})[id];
-  const source = app.slice(app.indexOf('function openRoomGuide('), app.indexOf('\n  }', app.indexOf('function openRoomGuide(')) + 4);
-  const open = new Function('$', 'behavior', `${source}\nreturn openRoomGuide;`)($, () => 'instant');
-  const button = {id:'guide'};
-  open(button);
-  assert.deepEqual(opened, [{source:button}], 'Settings opens, and focus can return to the button');
-  assert.equal(guide.open, true);
-  assert.deepEqual(focused, [{preventScroll:true}]);
-  assert.deepEqual(scrolled, [{block:'start', behavior:'instant'}]);
-  menu.matches = () => true;
-  open(button);
-  assert.equal(opened.length, 1, 'an open Settings is not reopened (that would throw)');
 });
 
 test('after a chip or Sort change, the chips and the first results stay on screen; the page never jumps to the top', () => {
@@ -254,16 +197,63 @@ test('after a chip or Sort change, the chips and the first results stay on scree
   assert.match(rule('.controls'), /scroll-margin-top: calc\(var\(--porthole\) \+ 52px\);/, 'phones stop it under the porthole and context bar');
 });
 
-test('room labels and showtimes do not look like buttons: no borders; the next showtime stays lit', () => {
-  assert.doesNotMatch(rule('.kind'), /border:/);
-  assert.doesNotMatch(rule('.t'), /border:/);
-  assert.match(rule('.t.next'), /background: var\(--lamp\);/);
-  const times = K.byClass(moviePage().view(), 't');
-  assert.ok(times.every(node => node.tag === 'span' || K.hasClass(node, 'fold')), 'only the "N earlier" fold is a button');
+test('area labels use the source records and leave out the street address', () => {
+  for (const cinema of K.realData().cinemas) {
+    const page = K.page('?cinema=' + cinema.id);
+    const title = K.squash(K.byId(page.view(), 'view-title'));
+    assert.ok(title.endsWith(' · ' + cinema.area), title);
+    assert.equal(title.split(cinema.area).length, 2);
+    if (cinema.address) assert.ok(!K.squash(page.view()).includes(cinema.address));
+  }
 });
 
-test('the controls never widen a 320px phone: the language select and sort switch can shrink and wrap', () => {
-  assert.match(rule('.select-wrap'), /min-width: 0;/);
-  assert.match(rule('.select'), /max-width: 100%;/);
-  assert.match(rule('.row-2'), /flex-wrap: wrap;/);
+test('source and refresh details stay in the info disclosure on all three pages', () => {
+  for (const query of ['', '?movie=' + DUNE, '?cinema=icon-bali-xxi']) {
+    const p = K.page(query);
+    assert.ok(K.find(p.view(), n => n.props.popovertarget === 'honest'));
+    assert.doesNotMatch(K.squash(p.view()), /schedules checked|live seat availability/);
+    assert.match(K.squash(p.footer()), /Source: JadwalNonton .*schedules checked .*refreshed/);
+    assert.match(K.squash(p.footer()), /live seat availability/);
+  }
+});
+
+test('more movies shows the exact number of additional direct links and folds back', () => {
+  const p = K.page();
+  const hidden = () => K.byClass(p.view(), 'rail')[0].children.filter(n => n.props.hidden).length;
+  const count = hidden();
+  assert.ok(count > 0);
+  assert.equal(K.squash(K.byKey(p.view(), 'more-movies')), '+' + count + ' movies');
+  p.press('more-movies');
+  assert.equal(hidden(), 0);
+  p.press('more-movies');
+  assert.equal(hidden(), count);
+});
+
+test('the packaged schedules always reconcile the show counts with their source times', () => {
+  for (const file of ['showtimes.json', 'showtimes-next.json']) {
+    const listing = K.json(file);
+    if (!listing.screenings.length) continue;
+    const data = K.realData({today:listing, nextDay:null});
+    const p = K.page('', {data, now:K.at(listing.date, '09:00')});
+    for (const row of K.rows(p.view())) {
+      const cinema = row.props['data-cinema'];
+      const starts = listing.screenings.filter(s => s.cinemaId === cinema).flatMap(s => s.times);
+      assert.equal(Number(K.squash(K.byClass(row, 'count')[0])), starts.filter(t => t > '09:00').length, cinema + ' at the live clock');
+    }
+  }
+});
+
+test('the compact map clips at its rendered height and updates when a cinema opens', () => {
+  const source = K.read('island-map.js');
+  assert.match(source, /stageHeight = \(\) => \$\('map'\)\.offsetHeight/);
+  assert.match(source, /\.observe\(\$\('map'\)\)/);
+  assert.match(css, /body:has\(\.place-head\) \{\s*--stage-h:/);
+});
+
+test('a cinema with one price and language shows each just once', () => {
+  const data = invented([screening('level-21-xxi', 'Regular 2D'), screening('level-21-xxi', 'IMAX 2D')], {others:false});
+  const view = K.page('?cinema=level-21-xxi', {data}).view();
+  assert.match(K.squash(K.byClass(view, 'schedule-heading')[0]), /4 shows · English · Rp50\.001/);
+  assert.equal(K.byClass(view, 'price').length, 0);
+  assert.equal(K.byClass(view, 'film-language').length, 0);
 });

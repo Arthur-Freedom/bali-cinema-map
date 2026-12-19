@@ -54,7 +54,7 @@ test('every link that leaves the site opens a new tab safely and says so with â†
 });
 
 test('Settings speaks of movies and cinemas, never films, venues or booking', () => {
-  const words = textOf(settings);
+  const words = textOf(settings).replace(/Special Film|IMAX 3D Film/g, ''); // Published format names
   for (const word of [/\bfilms?\b/i, /\bvenues?\b/i, /\bbook(ing)?\b/i]) assert.doesNotMatch(words, word);
   assert.doesNotMatch(words, /\b\d{1,2} (January|February|March|April|May|June|July|August|September|October|November|December) \d{4}/, 'dates read "5 Oct 2026"');
 });

@@ -68,7 +68,9 @@ test('the switch sits in the top bar, hidden until offered, and the early captio
   assert.match(bar, /<button id="day-today" type="button" aria-pressed="true">Today<\/button>/);
   assert.match(bar, /<button id="day-tomorrow" type="button" aria-pressed="false">Tomorrow<\/button>/);
   assert.match(functionSource('renderDaySwitch'), /\$\('day-switch'\)\.hidden = !offer;/, 'shown only when offered');
-  assert.match(K.squash(page('?day=tomorrow', '20:00').view()), /Early listings: only movies already on presale\. More are usually added on the day\./);
+  const tomorrow = page('?day=tomorrow', '20:00');
+  assert.match(K.squash(tomorrow.view()), /Early listings/);
+  assert.match(K.squash(tomorrow.footer()), /Only movies already on presale are listed\. More are usually added on the day\./);
   const everything = ['app.js', 'island-views.js', 'island-state.js', 'island-map.js', 'index.html'].map(K.read).join('\n');
   assert.doesNotMatch(everything, /\bBook\b|Buy ticket/i, 'booking stays out of scope');
 });
@@ -105,15 +107,15 @@ test('on Tomorrow the island lists the early movies, and the link keeps day=tomo
   assert.equal(new URL(early.location.href).searchParams.get('day'), 'tomorrow');
   const normal = page('?experience=regular', '20:00');
   assert.deepEqual(titles(normal.view()).sort(), ['CLAUDE-TEST Presale', 'CLAUDE-TEST Today Only']);
-  normal.press('seat:');
+  normal.press('seat:regular');
   assert.equal(new URL(normal.location.href).searchParams.get('day'), null, 'today is the default and needs no parameter');
 });
 
-test('early listings show plain times: nothing is marked past or next', () => {
+test('early listings highlight the first time without marking any past', () => {
   const early = page('?day=tomorrow&movie=test/presale', '23:30').view();
   const chips = K.byClass(early, 't');
-  assert.deepEqual(chips.map(K.squash), ['09:00', '21:00'], 'tomorrow\'s sessions are plain times, none folded away');
-  assert.ok(chips.every(chip => !K.hasClass(chip, 'past') && !K.hasClass(chip, 'next')));
+  assert.deepEqual(chips.map(K.squash), ['First: 09:00', '21:00']);
+  assert.ok(chips.every(chip => !K.hasClass(chip, 'past')));
   const tonight = page('?movie=test/today-only', '19:30').view();
   assert.ok(K.byClass(tonight, 'fold').length === 1, 'today folds the started session under "1 earlier"');
   const night = page('?movie=test/presale', '20:00').view();

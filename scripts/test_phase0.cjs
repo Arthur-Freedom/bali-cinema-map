@@ -95,7 +95,7 @@ test('2. a link with sort=distance keeps Nearest chosen; rows come soonest first
   assert.equal(param(p, 'sort'), 'distance', 'and stays in the address');
   const soonest = K.page(`?movie=${DUNE}&sort=time`);
   assert.deepEqual(K.rows(view).map(K.rowName), K.rows(soonest.view()).map(K.rowName), 'until then the rows are in Soonest order');
-  assert.equal(K.squash(K.find(view, node => K.hasClass(node, 'order'))), '9 cinemas · soonest first until you pick a starting point');
+  assert.match(K.squash(K.byClass(view, 'order')[0]), /^\d+ shows · Soonest first until you pick a starting point$/);
 });
 
 test('2. one compact card asks "Nearest from where?" with your location, the map and nine area centres', () => {
@@ -124,11 +124,12 @@ test('2. an area sets the starting point; rows go nearest first and say "straigh
   assert.deepEqual(JSON.parse(p.storage.getItem('bali-cinema-starting-point')), [115.171, -8.718]);
   const view = p.view();
   assert.equal(K.find(view, node => K.hasClass(node, 'where')), null, 'the card has done its job');
-  assert.match(K.squash(K.find(view, node => K.hasClass(node, 'order'))), /nearest first, straight line from the centre of Kuta/);
+  assert.match(K.squash(K.byClass(view, 'order')[0]), /nearest first/);
+  assert.match(K.squash(K.byClass(view, 'origin-line')[0]), /From Kuta \(area centre\) · straight lines/);
   const km = K.rows(view).map(row => Number(K.squash(K.find(row, node => K.hasClass(node, 'meta'))).match(/([\d.]+) km/)[1]));
   assert.deepEqual(km, [...km].sort((a, b) => a - b), 'rows in distance order, each with its distance');
   p.act.point(115.2, -8.7, 'your point on the map'); // a point from the map or your location
-  assert.match(K.squash(K.find(p.view(), node => K.hasClass(node, 'order'))), /straight line from your starting point/);
+  assert.match(K.squash(K.byClass(p.view(), 'origin-line')[0]), /your point on the map · straight lines/);
   assert.equal(param(p, 'from'), null, 'a point never goes in the link');
   assert.equal(p.storage.getItem('bali-cinema-starting-area'), null);
 });

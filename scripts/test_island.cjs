@@ -67,7 +67,7 @@ test('Soonest is the default sort, and orders a movie\'s cinemas by their next s
   assert.equal(K.S.DEFAULT_SORT, 'time');
   const p = K.page(`?movie=${DUNE}`);
   assert.equal(pressedSort(p), 'Soonest');
-  const firsts = K.rows(p.view()).map(row => K.squash(K.byClass(row, 'next')[0]).slice(0, 5)).filter(time => /^\d\d:\d\d$/.test(time));
+  const firsts = K.rows(p.view()).map(row => K.byClass(row, 't').map(chip => K.squash(chip).match(/\d\d:\d\d/)?.[0]).filter(Boolean).sort()[0]).filter(Boolean);
   assert.ok(firsts.length > 3);
   assert.deepEqual(firsts, [...firsts].sort(), 'earliest next start first');
 });
@@ -152,11 +152,11 @@ test('the listings render without the map: the view, the pins and the footer nee
 
 // ---------- trailer stills ----------
 test('trailer stills come from the site after the page has loaded, and a missing one leaves the card as it was', () => {
-  const p = K.page('');
+  const p = K.page('?movie=' + DUNE);
   const images = () => K.findAll(p.view(), node => node.tag === 'img');
   assert.equal(images().length, 0, 'no image on the first paint');
   p.store.setUi({stills:true});
-  assert.ok(images().length >= 5);
+  assert.equal(images().length, 1);
   for (const image of images()) {
     assert.match(image.props.src, /^\.\/stills\/[A-Za-z0-9_-]{11}\.jpg$/, 'the site\'s own copy');
     assert.equal(image.props.loading, 'lazy');
@@ -214,7 +214,8 @@ test('the first screen is the map with the island\'s list as its legend: numbere
   const p = K.page('');
   const numbers = K.rows(p.view()).map(row => Number(K.squash(K.byClass(row, 'badge')[0])));
   assert.deepEqual([...numbers].sort((a, b) => a - b), K.json('cinemas.json').cinemas.map(cinema => cinema.number).sort((a, b) => a - b), 'each pin number once');
-  assert.deepEqual(K.findAll(p.view(), node => K.hasClass(node, 'area-head')).map(K.squash).slice(0, 2), ['Kuta', 'Sunset Road']);
+  const areas = K.byClass(p.view(), 'meta').map(K.squash);
+  assert.deepEqual([...new Set(areas)].slice(0, 2), ['Kuta', 'Sunset Road']);
 });
 
 test('no Book or Buy link anywhere: the page shows listings, never ticket availability', () => {
@@ -345,13 +346,13 @@ test('one plain sans-serif font: no serif, no italics, no tracked capitals', () 
 });
 
 test('text is big enough and dark enough to read: nothing under 12 px, reading text at 13 px or more, secondary text 6.5:1', () => {
-  const sizes = [...css().matchAll(/font(?:-size)?: (?:\d{3} )?(\d+(?:\.\d+)?)px/g)].map(match => Number(match[1]));
+  const sizes = [...css().matchAll(/font(?:-size)?:\s*(?:\d{3} )?([\d.]+)(px|rem)|font(?:-size)?:\s*(?:\d{3} )?var\(--(label|title)\)/g)]
+    .map(([, size, unit, name]) => name ? parseFloat(css().split('--' + name + ':')[1]) * 16 : Number(size) * (unit === 'rem' ? 16 : 1));
   assert.ok(sizes.length > 40, 'the stylesheet was read');
   assert.deepEqual(sizes.filter(size => size < 12), [], 'no text under 12 px');
-  for (const selector of ['.meta', '.card-meta', '.next small', '.stats dt', '.honest', '.eyebrow', '.scale', '.when-chip small', '.control-label', '.lang']) {
-    const size = Number((cssBlock(css(), selector).match(/font(?:-size)?: (?:\d{3} )?(\d+(?:\.\d+)?)px/) || [])[1]);
-    assert.ok(size >= 13, `${selector} is ${size} px; reading text is at least 13 px`);
-  }
+  assert.match(css(), /--label:\s*\.875rem/);
+  assert.match(css(), /\.meta,[^{}]+\{[^}]*font-size:\s*var\(--label\)/);
+  assert.match(cssBlock(css(), '.t'), /font:\s*\d+ 1rem/);
   assert.ok(contrast(token('muted'), token('paper')) >= 6.5, `secondary text contrast ${contrast(token('muted'), token('paper')).toFixed(2)}:1`);
 });
 
@@ -361,8 +362,7 @@ test('a finished show reads "Done today" everywhere, once, and a done cinema\'s 
     assert.doesNotMatch(text, /No more today|none later/, `${query || 'home'} uses one wording`);
     assert.match(text, /Done today/, `${query || 'home'} says Done today`);
   }
-  const stats = K.squash(K.byClass(K.page(`?movie=${DUNE}`, {now:LATE}).view(), 'stats')[0]);
-  assert.match(stats, /Done today/, 'the movie\'s "next" says Done today, not a dash');
+  assert.equal(K.byClass(K.page('?movie=' + DUNE, {now:LATE}).view(), 'next').length, 0);
   const pins = [...K.page('', {now:LATE}).pins().values()];
   assert.ok(pins.some(pin => pin.done), 'late at night some cinemas are done');
   for (const pin of pins.filter(pin => pin.done)) assert.equal(pin.on, false, 'a done cinema\'s pin is quiet, with no label');
@@ -375,16 +375,24 @@ test('pin labels on a wide screen name the movie in full short form, never cut m
   for (const sub of subs) assert.doesNotMatch(sub, /…$/, `"${sub}" is not cut short`);
 });
 
-test('the home list names a room kind only when it is special: Big seats or Big screen, never "Regular seats" on every line', () => {
-  const text = K.squash(K.page('').view());
-  assert.doesNotMatch(text, /· Regular seats/);
-  assert.match(text, /· Big (seats|screen)/, 'special rooms still say so');
+test('each cinema shows the remaining count and one next time, then opens its full schedule', () => {
+  const p = K.page('?at=16:00');
+  for (const row of K.rows(p.view())) {
+    const link = K.find(row, node => node.tag === 'a');
+    const id = new URL(link.props.href, K.BASE).searchParams.get('cinema');
+    const starts = p.data.today.screenings.filter(s => s.cinemaId === id).flatMap(s => s.times).filter(t => t >= '16:00').sort();
+    assert.equal(Number(K.squash(K.byClass(row, 'count')[0])), starts.length, id);
+    assert.ok(K.squash(row).includes(starts[0] || 'Done today'));
+    p.press(link.props['data-key']);
+    assert.equal(K.byClass(p.view(), 't').filter(t => /\d\d:\d\d/.test(K.squash(t))).length, starts.length);
+    p.history.back();
+  }
 });
 
 test('the Big screen chip names IMAX, so people looking for IMAX find it', () => {
   const chip = K.find(K.page('').view(), node => node.tag === 'button' && /^seat:imax$/.test(node.props['data-key'] || ''));
   assert.ok(chip, 'there is a Big screen chip');
-  assert.match(K.squash(chip), /^Big screen · IMAX\s*\d+$/);
+  assert.equal(K.squash(chip), 'IMAX');
   assert.match(chip.props['aria-label'], /^Big screen · IMAX, \d+ (movies?|cinemas?)$/);
 });
 

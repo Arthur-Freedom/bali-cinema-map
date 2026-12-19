@@ -16,7 +16,7 @@
     {id:'denpasar', name:'Denpasar', lat:-8.6560, lng:115.2160},
     {id:'ubud', name:'Ubud', lat:-8.5069, lng:115.2625},
   ];
-  // Seats & screen is ONE choice (the `experience` parameter). Each name reads inside a sentence ("in big seats").
+  // The experience parameter combines seat families with commas. A chain room replaces big-seats. Each name reads inside a sentence ("in big seats").
   const EXPERIENCES = {'':'any seats or screen', 'big-seats':'big seats', imax:'big-screen rooms', regular:'regular seats', other:'other rooms',
     premiere:'XXI Premiere', vip:'Cinépolis VIP', executive:'Denpasar Cineplex Executive'};
   // Soonest is the default (owner, 18 Dec 2026): the question is "what can I still see".
@@ -26,13 +26,18 @@
   const CLOCK = {min:540, max:1425, step:15};
   const KEYS = {sort:'bali-cinema-sort', point:'bali-cinema-starting-point', area:'bali-cinema-starting-area'};
   const LANGUAGE = /^(?:[a-z]{2,3}|unknown)$/;
-  const OWN_PARAMS = ['movie', 'cinema', 'experience', 'language', 'sort', 'at', 'from', 'day'];
+  const OWN_PARAMS = ['movie', 'cinema', 'experience', 'language', 'sort', 'at', 'from', 'day', 'format', 'by'];
 
-  function normalizeExperience(value) {
-    if (value === 'deluxe') return 'regular'; // older links, from before standard seating was grouped
-    if (value === 'premium') return 'big-seats'; // the old Premiere/VIP/IMAX mix
-    return Object.hasOwn(EXPERIENCES, value || '') ? value || '' : '';
+  function seatChoices(value) {
+    const choices = new Map();
+    for (let token of (value || '').split(',')) {
+      if (token === 'deluxe') token = 'regular';
+      if (token === 'premium') token = 'big-seats';
+      if (token && Object.hasOwn(EXPERIENCES, token)) choices.set(U.SEAT_ROOMS[token] || token, token);
+    }
+    return choices;
   }
+  const normalizeExperience = value => [...seatChoices(value).values()].join(',');
   const pad = number => String(number).padStart(2, '0');
   const hhmm = minutes => `${pad(Math.floor(minutes / 60) % 24)}:${pad(minutes % 60)}`;
   function parseClock(text) {
@@ -70,6 +75,8 @@
     return {
       movie: movie.length <= 120 ? movie : '',
       cinema: /^[a-z0-9-]{1,60}$/.test(cinema) ? cinema : '',
+      format: (params.get('format') || '').slice(0, 100),
+      byTime: Boolean(cinema) && params.get('by') === 'time',
       experience: normalizeExperience(params.get('experience')),
       language: LANGUAGE.test(params.get('language') || '') ? params.get('language') : '',
       // A sort in the link always wins; without one, the visitor's last choice.
@@ -86,6 +93,8 @@
     const set = (name, value) => { if (value) url.searchParams.set(name, value); else url.searchParams.delete(name); };
     set('movie', state.movie);
     set('cinema', state.cinema);
+    set('format', state.format);
+    set('by', state.cinema && state.byTime ? 'time' : '');
     set('experience', state.experience);
     set('language', state.language);
     // The sort orders a movie's cinemas; elsewhere it stays remembered but out of the link. A sort the link
@@ -105,7 +114,9 @@
     let ui = {expanded:new Set(), trailer:'', whereStatus:'', stills:false, picking:false};
     function commit(next, push) {
       const href = writeHref(location.href, next);
-      const entry = {island:1};
+      const entry = push && href !== location.href
+        ? {island:1, previous:location.href}
+        : {...history.state, island:1};
       if (push && href !== location.href) history.pushState(entry, '', href);
       else history.replaceState(entry, '', href);
       if (next.movie !== state.movie) ui = {...ui, trailer:''};
@@ -113,6 +124,10 @@
       onChange(state);
     }
     return {
+      get previous() {
+        if (!history.state?.previous) return null;
+        return readState(history.state.previous, storage);
+      },
       get state() { return state; },
       get ui() { return ui; },
       setUi(changes) { ui = {...ui, ...changes}; onChange(state); },
@@ -137,17 +152,18 @@
     const run = (name, ...args) => (typeof env[name] === 'function' ? env[name](...args) : undefined);
     return {
       // A view: a movie or a cinema. Back returns here.
-      open(changes) { store.go(changes, {push:true}); run('opened'); },
+      back() { run('back'); },
+      open(changes) { run('leaving'); store.go({byTime:false, ...changes}, {push:true}); run('opened'); },
       // A filter, the clock or the day: the address is replaced, the view stays.
       set(changes) { store.go(changes); run('settled'); },
-      // The chosen kind stays chosen (Any is the way back); the chosen chain room pressed again widens to all big seats.
+      // Each family toggles independently. A room refines only the Big seats family.
       seats(choice, tier) {
-        let value = choice;
-        if (value === store.state.experience) {
-          if (tier !== 'room') return;
-          value = U.SEAT_ROOMS[value];
-        }
-        store.go({experience:normalizeExperience(value)});
+        const choices = seatChoices(store.state.experience);
+        const family = U.SEAT_ROOMS[choice] || choice;
+        if (tier === 'room') choices.set(family, choices.get(family) === choice ? family : choice);
+        else if (choices.has(family)) choices.delete(family);
+        else choices.set(family, choice);
+        store.go({format:'', experience:[...choices.values()].join(',')});
         run('settled');
       },
       sort(sort) { if (sort !== store.state.sort) { store.chooseSort(sort); run('settled'); } },
@@ -173,7 +189,6 @@
         store.setUi({expanded});
       },
       trailer(id) { store.setUi({trailer:id}); run('trailerStarted'); },
-      guide(source) { run('guide', source); },
       day(day) { run('day', day); },
       reload() { run('reload'); },
     };
@@ -206,7 +221,7 @@
     return 12742.0176 * Math.asin(Math.sqrt(a));
   }
 
-  const api = {AREAS, EXPERIENCES, SORTS, DEFAULT_SORT, CLOCK, KEYS, normalizeExperience, hhmm, parseClock, readState, writeHref,
+  const api = {AREAS, EXPERIENCES, SORTS, DEFAULT_SORT, CLOCK, KEYS, seatChoices, normalizeExperience, hhmm, parseClock, readState, writeHref,
     ownParamsIn, createStore, createActions, baliNow, clockFor, distanceKm, areaOrigin};
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.CinemaIsland = api;

@@ -61,7 +61,8 @@ test('today’s notice keeps its neutral tone; sessions still to come need no no
   assert.match(K.squash(tonight), /^All of today’s sessions for this movie have started\./);
   assert.equal(notices(K.page(`?movie=${DUNE}`, {now:K.at('2026-12-18', '11:00')}).view()).length, 0, 'sessions still to come: no notice');
   const early = K.page(`?movie=${DUNE}&day=tomorrow`, {now:K.at('2026-12-18', '11:00')});
-  assert.match(K.squash(notices(early.view())[0]), /^Early listings: only movies already on presale\./);
+  assert.match(K.squash(early.view()), /Early listings/);
+  assert.match(K.squash(early.footer()), /Only movies already on presale/);
 });
 
 test('the language line links to each source that can report it, and to no other site', () => {
@@ -138,10 +139,9 @@ test('movie-page controls are touch-sized, and the language and source share one
   assert.equal(K.findAll(line, node => node.tag === 'a').length, 2);
 });
 
-test('the price range never breaks at its dash, and an empty result hides the order line', () => {
-  const p = K.page(`?movie=${DUNE}`);
-  const range = K.squash(K.byClass(p.view(), 'range')[0]);
-  assert.match(range, /^Rp[\d.]+–\u2060Rp[\d.]+$/, 'a word joiner follows the dash');
+test('prices are shown beside results and an empty result hides the order line', () => {
+  const p = K.page('?movie=' + DUNE);
+  for (const row of K.rows(p.view())) assert.match(K.squash(K.byClass(row, 'price')[0]), /^Rp[\d.]+/);
   const empty = K.page(`?movie=${DUNE}&experience=premiere&at=23:45`);
   assert.equal(K.rows(empty.view()).length, 0);
   assert.equal(K.byClass(empty.view(), 'order').length, 0, 'no "0 cinemas · soonest first" line over nothing');

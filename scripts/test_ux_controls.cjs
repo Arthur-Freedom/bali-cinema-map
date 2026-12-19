@@ -22,7 +22,7 @@ const params = p => new URL(p.location.href).searchParams;
 
 test('a seats choice that excludes the opened movie keeps the movie and its ?movie= link', () => {
   // The chip itself is greyed out when the movie has no such room, so this arrives by a shared link.
-  assert.equal(K.byKey(page('?movie=test/film-without-imax').view(), 'seat:imax').props.disabled, true);
+  assert.equal(K.byKey(page('?movie=test/film-without-imax').view(), 'seat:imax').props['aria-disabled'], 'true');
   const p = page('?movie=test/film-without-imax&experience=imax');
   p.press('sort:price'); // any change rewrites the address
   const view = p.view();
@@ -32,9 +32,9 @@ test('a seats choice that excludes the opened movie keeps the movie and its ?mov
   assert.match(K.squash(view), /No listings for CLAUDE-TEST Film Without IMAX in big-screen rooms\./, 'the view says which filter hides it');
 });
 
-test('going back to Any seats shows the same movie\'s cinemas again', () => {
+test('clearing the last seats filter shows the same movie’s cinemas again', () => {
   const p = page('?movie=test/film-without-imax&experience=imax');
-  p.press('seat:');
+  p.press('seat:imax');
   assert.equal(title(p.view()), 'CLAUDE-TEST Film Without IMAX');
   assert.equal(K.rows(p.view()).length, 1);
   assert.equal(params(p).get('experience'), null);
@@ -52,7 +52,8 @@ test('a spoken language that excludes the opened movie keeps the movie too', () 
 test('without an opened movie, a filter lists only the movies that match', () => {
   const view = page('?experience=imax').view();
   assert.deepEqual(K.byClass(view, 'card-title').map(K.squash), ['CLAUDE-TEST IMAX Film']);
-  assert.match(K.squash(K.find(view, node => K.hasClass(node, 'sub'))), /^1 movie at 1 of 12 cinemas · big-screen rooms\./, 'and says what narrowed it');
+  assert.equal(K.rows(view).length, 1);
+  assert.ok(K.pressed(K.byKey(view, 'seat:imax')));
 });
 
 test('the view says which filter hides the movie and offers a one-tap reset in that filter\'s words', () => {

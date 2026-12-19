@@ -38,12 +38,14 @@
     const match = ROOMS.find(room => room.test.test(text));
     // The cinema's own name for the room, tidied: "Reguler 2D" → "Regular 2D", "Regular - (Magnify8) 2D" → "Magnify8 2D".
     const name = text.replace(/\bReguler\b/i, 'Regular').replace(/^Regular\s*-\s*\(\s*(Magnify\s*8)\s*\)\s*/i, 'Magnify8 ')
+      .replace(/^IMAX 3D Film$/i, 'IMAX 3D').replace(/^Premiere$/i, 'Premiere 2D')
       .replace(/\s*,\s*/g, ', ').replace(/[,\s]+$/, '').trim();
     return {kind: match ? match.kind : 'other', room: match ? match.room : '', name: name || 'Room not listed',
       note: match?.note || '', threeD: /\b3D\b/i.test(text) && !/\b2D\b/i.test(text)};
   }
   function matchesMovieType(format, type) {
     if (!type) return true;
+    if (type.includes(',')) return type.split(',').some(part => part && matchesMovieType(format, part));
     const {kind, room} = roomKind(format);
     if (Object.hasOwn(SEAT_KINDS, type)) return kind === type;
     if (type === 'premium') return ['premiere', 'vip', 'imax'].includes(room); // older shared links: the Premiere/VIP/IMAX mix

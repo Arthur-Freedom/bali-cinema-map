@@ -85,7 +85,8 @@
   const pinEls = new Map(), tagEls = new Map(), tagSize = new Map();
   let leaders = null, originEl = null, originTag = null, pins = new Map();
 
-  const stageHeight = () => (wide() ? innerHeight : Math.round(innerHeight * 0.56));
+  // Match the CSS height on both the island and the compact cinema page.
+  const stageHeight = () => $('map').offsetHeight;
   function band() {
     if (wide() || isOpen()) return {top:wide() ? 0 : 64, bottom:innerHeight};
     return {top:porthole ? 6 : 64, bottom:Math.max(PORTHOLE, stageHeight() - scrollY) - 4};
@@ -104,7 +105,12 @@
   function init(config) {
     options = config;
     addEventListener('scroll', onScroll, {passive:true});
-    addEventListener('resize', () => { onScroll(); setInteractive(); camera(true, false); });
+    new ResizeObserver(() => {
+      map?.resize();
+      onScroll();
+      setInteractive();
+      camera(true, false);
+    }).observe($('map'));
     addEventListener('keydown', event => { if (event.key === 'Escape' && (isOpen() || picking)) closeMap(); });
     $('explore').addEventListener('click', openMap);
     $('close-map').addEventListener('click', closeMap);

@@ -14,7 +14,8 @@ const json = file => JSON.parse(read(file));
 const BASE = 'https://arthur-freedom.github.io/bali-cinema-map/';
 const at = (date, time) => Date.parse(`${date}T${time}:00+08:00`);
 
-function realData({today = json('showtimes.json'), nextDay = json('showtimes-next.json'), cinemas = json('cinemas.json').cinemas} = {}) {
+// Fixed Bali dates for clock, fold and presale cases. Snapshots from 7535719.
+function realData({today = json('scripts/fixtures/island-today.json'), nextDay = json('scripts/fixtures/island-next.json'), cinemas = json('cinemas.json').cinemas} = {}) {
   return {today, nextDay, cinemas, byId:new Map(cinemas.map(cinema => [cinema.id, cinema]))};
 }
 function memoryStorage(items = {}) {
@@ -97,7 +98,7 @@ const byId = (node, id) => find(node, item => item.props.id === id);
 const hasClass = (node, name) => typeof node === 'object' && String(node.props.class || '').split(/\s+/).includes(name);
 const byClass = (node, name) => findAll(node, item => hasClass(item, name));
 const rows = view => findAll(view, item => item.tag === 'li' && hasClass(item, 'cine'));
-const rowName = row => squash(find(row, item => item.tag === 'h3'));
+const rowName = row => squash(byClass(row, 'cine-head')[0]);
 const chips = view => findAll(view, item => hasClass(item, 'chip'));
 const chip = (view, label) => chips(view).find(item => squash(item).replace(/\s*\d+$/, '') === label) || null;
 const pressed = node => node?.props['aria-pressed'] === 'true';
