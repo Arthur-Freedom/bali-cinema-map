@@ -1,66 +1,66 @@
 {
-  "date": "2026-12-19",
-  "refreshedAt": "2026-12-19T23:35:07+08:00",
+  "date": "2026-12-20",
+  "refreshedAt": "2026-12-20T09:55:12+08:00",
   "sources": [
     {
       "cinemaId": "beachwalk-xxi",
       "url": "https://jadwalnonton.com/bioskop/di-bali/beachwalk-xxi-bali.html",
-      "date": "2026-12-19"
+      "date": "2026-12-20"
     },
     {
       "cinemaId": "cinemaxx-lippo-mall-kuta",
       "url": "https://jadwalnonton.com/bioskop/di-bali/cinemaxx-lippo-mall-kuta-bali.html",
-      "date": "2026-12-19"
+      "date": "2026-12-20"
     },
     {
       "cinemaId": "lippo-plaza-sunset",
       "url": "https://jadwalnonton.com/bioskop/di-bali/lippo-plaza-sunset-bali.html",
-      "date": "2026-12-19"
+      "date": "2026-12-20"
     },
     {
       "cinemaId": "cinemaxx-plaza-renon",
       "url": "https://jadwalnonton.com/bioskop/di-bali/cinemaxx-plaza-renon-bali.html",
-      "date": "2026-12-19"
+      "date": "2026-12-20"
     },
     {
       "cinemaId": "cinemaxx-sidewalk-jimbaran",
       "url": "https://jadwalnonton.com/bioskop/di-bali/cinemaxx-sidewalk-jimbaran-bali.html",
-      "date": "2026-12-19"
+      "date": "2026-12-20"
     },
     {
       "cinemaId": "denpasar-cineplex",
       "url": "https://jadwalnonton.com/bioskop/di-bali/denpasar-cineplex-bali.html",
-      "date": "2026-12-19"
+      "date": "2026-12-20"
     },
     {
       "cinemaId": "galeria-xxi",
       "url": "https://jadwalnonton.com/bioskop/di-bali/galeria-xxi-bali.html",
-      "date": "2026-12-19"
+      "date": "2026-12-20"
     },
     {
       "cinemaId": "icon-bali-xxi",
       "url": "https://jadwalnonton.com/bioskop/di-bali/icon-bali-xxi-bali.html",
-      "date": "2026-12-19"
+      "date": "2026-12-20"
     },
     {
       "cinemaId": "level-21-xxi",
       "url": "https://jadwalnonton.com/bioskop/di-bali/level-21-xxi-bali.html",
-      "date": "2026-12-19"
+      "date": "2026-12-20"
     },
     {
       "cinemaId": "living-world-denpasar-xxi",
       "url": "https://jadwalnonton.com/bioskop/di-bali/living-world-denpasar-xxi-bali.html",
-      "date": "2026-12-19"
+      "date": "2026-12-20"
     },
     {
       "cinemaId": "park-23-xxi",
       "url": "https://jadwalnonton.com/bioskop/di-bali/park-23-xxi-bali.html",
-      "date": "2026-12-19"
+      "date": "2026-12-20"
     },
     {
       "cinemaId": "tsm-xxi",
       "url": "https://jadwalnonton.com/bioskop/di-bali/tsm-xxi-bali.html",
-      "date": "2026-12-19"
+      "date": "2026-12-20"
     }
   ],
   "movies": [
@@ -329,16 +329,8 @@
       "price": 30000,
       "times": [
         "13:25",
+        "15:35",
         "17:55"
-      ]
-    },
-    {
-      "movieId": "2026/pulang-kampung",
-      "cinemaId": "lippo-plaza-sunset",
-      "format": "Regular 2D",
-      "price": 30000,
-      "times": [
-        "15:30"
       ]
     },
     {
@@ -398,6 +390,19 @@
       ]
     },
     {
+      "movieId": "2026/avengers-doomsday",
+      "cinemaId": "cinemaxx-plaza-renon",
+      "format": "Regular - (Magnify8) 2D",
+      "price": 60000,
+      "times": [
+        "09:00",
+        "12:05",
+        "15:10",
+        "18:15",
+        "21:20"
+      ]
+    },
+    {
       "movieId": "2026/dune-messiah",
       "cinemaId": "cinemaxx-sidewalk-jimbaran",
       "format": "Regular 2D",
@@ -405,6 +410,7 @@
       "times": [
         "11:00",
         "14:05",
+        "16:55",
         "17:10",
         "20:15"
       ]
@@ -419,7 +425,6 @@
         "12:05",
         "13:50",
         "15:10",
-        "16:55",
         "18:15",
         "20:00",
         "21:20"
@@ -466,7 +471,8 @@
       "price": 25000,
       "times": [
         "12:45",
-        "15:45"
+        "15:45",
+        "21:45"
       ]
     },
     {
@@ -502,7 +508,7 @@
       "format": "Reguler 2D",
       "price": 55000,
       "times": [
-        "18:30"
+        "21:20"
       ]
     },
     {
@@ -519,9 +525,9 @@
         "15:35",
         "17:25",
         "17:55",
+        "18:30",
         "20:15",
-        "20:45",
-        "21:15"
+        "20:45"
       ]
     },
     {
@@ -618,9 +624,8 @@
       "format": "Reguler 2D",
       "price": 75000,
       "times": [
-        "12:05",
-        "14:05",
-        "19:00"
+        "15:25",
+        "20:30"
       ]
     },
     {
@@ -629,19 +634,15 @@
       "format": "Reguler 2D",
       "price": 75000,
       "times": [
-        "11:45",
-        "12:15",
-        "12:45",
         "14:35",
         "15:05",
         "15:35",
-        "16:05",
         "17:25",
+        "17:30",
         "17:55",
         "18:25",
         "20:15",
         "20:45",
-        "21:00",
         "21:15"
       ]
     },
@@ -663,7 +664,7 @@
       "format": "Reguler 2D",
       "price": 40000,
       "times": [
-        "17:45"
+        "14:50"
       ]
     },
     {
@@ -677,10 +678,10 @@
         "12:15",
         "12:30",
         "14:35",
-        "14:50",
         "15:05",
         "15:20",
         "17:25",
+        "17:40",
         "17:55",
         "18:10",
         "20:15",
