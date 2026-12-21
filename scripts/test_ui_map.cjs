@@ -161,7 +161,8 @@ function resizeHarness() {
     map: {resize() { calls.push('clear'); }, redraw() { calls.push('paint'); }},
     placeOverlay() { calls.push('pins'); }, cancelAnimationFrame() {},
   };
-  require('node:vm').runInNewContext(observer, env);
+  const flush = source.slice(source.indexOf('function flushOverlay('), source.indexOf('function placeOverlay('));
+  require('node:vm').runInNewContext(flush + observer, env);
   return {calls, resize, env};
 }
 
@@ -199,7 +200,7 @@ test('a user move survives same-layout resizing but the next cinema selection st
   const source = K.read('island-map.js');
   const camera = source.slice(source.indexOf('function camera('), source.indexOf('// ---------- phones'));
   const fits = [];
-  const env = {ready:true, map:{fitBounds:ids => fits.push(ids.join())}, lastCamera:'', porthole:false,
+  const env = {ready:true, savedView:null, map:{fitBounds:ids => fits.push(ids.join())}, lastCamera:'', porthole:false,
     options:{cameraIds:() => ['a','b'], origin:() => null}, wide:() => true, isOpen:() => false,
     reduceMotion:() => false, bounds:ids => ids, padding:() => ({})};
   require('node:vm').runInNewContext(camera, env);
@@ -230,4 +231,73 @@ test('the mobile credit control starts folded when it replaces desktop credits',
   assert.deepEqual(calls, ['remove','bottom-left']);
   assert.equal(ctrl.open, false);
   assert.equal(ctrl.classList.has('maplibregl-compact-show'), false);
+});
+
+test('a map render flushes the pending pin positions before paint and only once', () => {
+  const source = K.read('island-map.js');
+  const env = {frame:0, requestAnimationFrame:() => 3, cancelAnimationFrame:id => assert.equal(id, 3)};
+  let paints = 0;
+  env.placeOverlay = () => { paints++; env.frame = 0; };
+  const helpers = source.slice(source.indexOf('function queueOverlay('), source.indexOf('function placeOverlay('));
+  require('node:vm').runInNewContext(helpers, env);
+  env.queueOverlay();
+  assert.match(source, /map\.on\('render', flushOverlay\)/);
+  env.flushOverlay();
+  env.flushOverlay();
+  assert.equal(paints, 1);
+  assert.doesNotMatch(rule('.tag'), /transition: opacity/, 'hidden labels cannot linger at stale coordinates');
+});
+
+test('scrolling past controls does not zoom to a distant row, and returning restores a manually adjusted view', () => {
+  const source = K.read('island-map.js');
+  const camera = source.slice(source.indexOf('function camera('), source.indexOf('// ---------- phones'));
+  const calls = [];
+  const env = {
+    ready:true, lastCamera:'', manual:false, savedView:null, porthole:false, focusId:null,
+    document:{querySelector:() => ({dataset:{cinema:'a'}})}, PORTHOLE:128, stageHeight:() => 360,
+    map:{fitBounds() { calls.push('fit'); }, easeTo:o => calls.push(o.zoom), getZoom:() => 11.25, getCenter:() => [115,-8]},
+    options:{cameraIds:() => ['a','b'], origin:() => null, selected:() => null, cinema:() => ({coordinates:[115,-8]})},
+    wide:() => false, isOpen:() => false, reduceMotion:() => false, bounds:ids => ids, padding:() => ({}),
+  };
+  require('node:vm').runInNewContext(camera, env);
+  env.camera(true, false);
+  env.manual = true;
+  env.porthole = true;
+  env.camera(false);
+  assert.deepEqual(calls, ['fit'], 'no cinema in reading position');
+  env.focusId = 'a';
+  env.camera(false);
+  env.porthole = false;
+  env.camera(false);
+  assert.deepEqual(calls, ['fit', 13.4, 11.25]);
+  env.camera(true, false);
+  assert.equal(calls.length, 3, 'restored zoom still survives a resize');
+  env.options.cameraIds = () => ['b'];
+  env.camera(false);
+  assert.equal(calls.at(-1), 'fit', 'never restore a manual view for another destination');
+});
+
+test('the phone follows only a cinema in reading position once the list settles', () => {
+  const source = K.read('island-map.js');
+  const scroll = source.slice(source.indexOf('let ticking ='), source.indexOf('function setPorthole'));
+  const rows = [ {dataset:{cinema:'past'}, getBoundingClientRect:() => ({top:50, bottom:170})} ];
+  let nextTop = 500;
+  rows.push({dataset:{cinema:'next'}, getBoundingClientRect:() => ({top:nextTop, bottom:nextTop+80})});
+  let settle;
+  const targets = [];
+  const env = {wide:() => false, isOpen:() => false, body:{classList:{contains:() => false}},
+    $:() => ({style:{setProperty(){}}}), document:{querySelectorAll:() => rows},
+    stageHeight:() => 363, PORTHOLE:128, scrollY:236, innerHeight:844, focusId:null,
+    setPorthole:on => {env.porthole=on;}, setTimeout:fn => {settle=fn;}, clearTimeout(){},
+    setFocus:id => targets.push(id), camera(){}, queueOverlay(){}};
+  require('node:vm').runInNewContext(scroll, env);
+  env.syncScroll();
+  settle();
+  assert.deepEqual(targets, []);
+  env.scrollY += 200;
+  nextTop -= 200;
+  env.syncScroll();
+  assert.deepEqual(targets, [], 'no camera change while scrolling');
+  settle();
+  assert.deepEqual(targets, ['next']);
 });

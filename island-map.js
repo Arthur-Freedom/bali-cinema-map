@@ -125,7 +125,7 @@
       // Resizing clears WebGL after the frame callbacks have run. Draw the fitted map
       // and its pins now, before the browser composites an empty frame.
       map?.redraw();
-      if (frame) { cancelAnimationFrame(frame); placeOverlay(); }
+      flushOverlay();
     }).observe($('map'));
     addEventListener('keydown', event => { if (event.key === 'Escape' && isOpen()) closeMap(); });
     $('explore').addEventListener('click', () => openMap());
@@ -160,6 +160,9 @@
       queueOverlay();
     });
     map.on('error', () => { if (!ready) backup(); });
+    // MapLibre can advance the camera inside its animation frame. Flush queued pins
+    // on that render so a drag, pinch or wheel step never paints with the previous frame's positions.
+    map.on('render', flushOverlay);
     map.once('load', () => {
       ready = true; clearTimeout(timer);
       $('map-notice').hidden = true;
@@ -280,6 +283,9 @@
   function queueOverlay() {
     if (!frame) frame = requestAnimationFrame(placeOverlay);
   }
+  function flushOverlay() {
+    if (frame) { cancelAnimationFrame(frame); placeOverlay(); }
+  }
   function placeOverlay() {
     frame = 0;
     if (!ready || !map) return;
@@ -333,21 +339,33 @@
   }
   // Where the camera looks: the cinemas in view (one cinema, a movie's cinemas, the island) or, in the porthole,
   // the cinema you are reading.
+  let savedView;
   function camera(force, animate = true) {
     if (!ready || !map) return;
     const duration = animate && !reduceMotion() ? 700 : 0;
     let key, run;
     if (porthole && !wide() && !isOpen()) {
-      const id = options.selected() || focusId || document.querySelector('.cine[data-cinema]')?.dataset.cinema;
+      const id = options.selected() || focusId;
       const cinema = id && options.cinema(id);
       if (!cinema) return;
       key = `port:${id}`;
+      if (manual && lastCamera.startsWith('fit:')) {
+        savedView = {key:lastCamera, center:map.getCenter(), zoom:map.getZoom()};
+      }
       run = () => map.easeTo({center:cinema.coordinates, zoom:13.4, offset:[0, (PORTHOLE - stageHeight()) / 2], duration, essential:true});
     } else {
       const ids = options.cameraIds();
       const origin = options.origin();
       key = `fit:${ids.join()}:${origin ? `${origin.lng},${origin.lat}` : ''}:${wide()}:${isOpen()}`;
+      // The compact map is temporary. Give the visitor their own view back on the way up.
+      const previous = savedView;
+      savedView = null;
       run = () => {
+        if (previous?.key === key) {
+          manual = true;
+          map.easeTo({center:previous.center, zoom:previous.zoom, duration, essential:true});
+          return;
+        }
         const box = bounds(ids);
         if (origin) box.extend([origin.lng, origin.lat]);
         map.fitBounds(box, {padding:padding(), maxZoom:ids.length === 1 && !origin ? 12.6 : 13.2, duration, essential:true});
@@ -376,12 +394,16 @@
       setPorthole(false);
       return;
     }
-    const scroll = Math.max(0, scrollY);
+    const limit = stageHeight() - PORTHOLE;
+    const scroll = Math.min(limit, Math.max(0, scrollY));
     stage.style.setProperty('--scroll', scroll + 'px');
-    setPorthole(stageHeight() - scroll <= PORTHOLE + 1);
+    setPorthole(scroll >= limit - 1);
     settle = setTimeout(() => {
-      const row = porthole && [...document.querySelectorAll('.cine[data-cinema]')]
-        .find(item => item.getBoundingClientRect().bottom > PORTHOLE + 108);
+      // Crossing the compact-map threshold while reading the filters is not a cinema choice.
+      const row = porthole && [...document.querySelectorAll('.cine[data-cinema]')].find(item => {
+        const r = item.getBoundingClientRect();
+        return r.bottom > PORTHOLE + 108 && r.top < Math.min(innerHeight, PORTHOLE + 240);
+      });
       if (row && row.dataset.cinema !== focusId) setFocus(row.dataset.cinema, 'scroll');
       else { camera(false); queueOverlay(); }
     }, 120);

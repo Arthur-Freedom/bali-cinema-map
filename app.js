@@ -217,8 +217,9 @@
   for (const entry of $('room-list').children) {
     const name = entry.querySelector('span').textContent;
     const room = U.roomKind(name);
+    const photo = entry.querySelector('a');
     rooms.set(name, {name, kind:room.kind, description:entry.querySelector('p').textContent,
-      photo:entry.querySelector('a')?.href, entry});
+      photo:photo?.href, photoLabel:photo?.textContent, entry});
     const find = document.createElement('button');
     find.className = 'link-btn';
     find.textContent = 'Find ' + name + ' across Bali ›';

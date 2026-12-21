@@ -122,12 +122,14 @@ test('all archived and current labels resolve to a single room guide entry', () 
 
 test('a room explanation reuses the guide and links to exact matches across Bali', () => {
   const p = moviePage('', [screening('cinemaxx-sidewalk-jimbaran', 'Regular - (Magnify8) 2D')]);
-  p.data.rooms = new Map([['Magnify8 2D', {description:'Test guide entry'}]]);
+  p.data.rooms = new Map([['Magnify8 2D', {description:'Test guide entry', photo:'https://example.org/claude-test.jpg', photoLabel:'Photo example'}]]);
   const room = K.byClass(p.view(), 'room-label')[0];
   assert.match(K.squash(room), /Magnify8 2DSeats vibrate/);
   p.press(room.props['data-key']);
   const definition = K.byClass(p.view(), 'room-definition')[0];
   assert.match(K.squash(definition), /Test guide entry/);
+  const photo = K.find(definition, node => node.props?.href === 'https://example.org/claude-test.jpg');
+  assert.equal(K.squash(photo), 'Photo example');
   const href = K.find(definition, node => node.tag === 'a').props.href;
   const results = K.page(href, {data:p.data});
   assert.equal(results.state.format, 'Magnify8 2D');
@@ -329,4 +331,15 @@ test('every seats filter row opens the same searchable Room guide, including emp
   assert.match(rule('.chip-kind, .select-wrap'), /min-height:\s*var\(--touch\)/);
   assert.match(rule('.chip-kind::after'), /content:\s*none/, 'no protruding tap area to trigger a scrollbar');
   assert.doesNotMatch(rule('.select-wrap'), /\bborder:/, 'the native select fits the full wrapper height');
+});
+
+test('every guide entry offers an HTTPS photo or a clearly labelled gallery without downloading on load', () => {
+  const guide = html.split('id="room-list"')[1].split('id="no-room"')[0];
+  const entries = [...guide.matchAll(/<details[^>]*>[\s\S]*?<span>([^<]+)<\/span>([\s\S]*?)<\/details>/g)];
+  assert.equal(entries.length, 12);
+  assert.doesNotMatch(guide, /<img\b/);
+  for (const [,name,entry] of entries) {
+    assert.match(entry, /<a href="https:\/\/[^"]+" target="_blank" rel="noopener" referrerpolicy="no-referrer">[^<]*photo[^<]*↗<\/a>/i, name);
+    if (name === 'Special Film' || name.includes('Atmos')) assert.match(entry, /example/i, name);
+  }
 });

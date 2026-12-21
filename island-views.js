@@ -106,7 +106,7 @@
       h('strong', {}, room.name + ' · ' + U.SEAT_KINDS[room.kind]),
       h('p', {}, item?.description || 'Check with the cinema for details about this room.'),
       link(ctx, 'Find ' + room.name + ' across Bali ›', {movie:'', cinema:'', experience:'', format:room.name}),
-      item?.photo ? external('Room photo ↗', item.photo) : null);
+      item?.photo ? external(item.photoLabel, item.photo, {referrerpolicy:'no-referrer'}) : null);
   }
   function roomRow(ctx, m, offer, key, showPrice, first, lowest = false) {
     return h('div', {class:'room'}, h('div', {class:'room-info'}, roomButton(ctx, offer.format, key),
