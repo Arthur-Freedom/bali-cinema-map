@@ -217,9 +217,13 @@
   for (const entry of $('room-list').children) {
     const name = entry.querySelector('span').textContent;
     const room = U.roomKind(name);
-    const photo = entry.querySelector('a');
-    rooms.set(name, {name, kind:room.kind, description:entry.querySelector('p').textContent,
-      photo:photo?.href, photoLabel:photo?.textContent, entry});
+    // Only explicitly labelled examples have no cinema ID.
+    const photos = new Map();
+    for (const a of entry.querySelectorAll('a')) {
+      const label = a.closest('.room-photos') ? 'Photo · ' + a.textContent : a.textContent;
+      photos.set(a.dataset.cinema, {href:a.href, label});
+    }
+    rooms.set(name, {name, kind:room.kind, description:entry.querySelector('p').textContent, photos, entry});
     const find = document.createElement('button');
     find.className = 'link-btn';
     find.textContent = 'Find ' + name + ' across Bali ›';
@@ -238,6 +242,11 @@
     for (const {entry, name, kind} of rooms.values()) {
       const words = [entry.textContent, entry.dataset.alias, U.SEAT_KINDS[kind]].join(' ');
       entry.hidden = !words.toLowerCase().includes(term);
+      // A cinema search narrows the photo grid. A format search still shows all branches.
+      const links = [...entry.querySelectorAll('.room-photos a')];
+      const matches = term.length >= 3 ? links.filter(a => a.textContent.toLowerCase().includes(term)) : [];
+      for (const a of links) a.hidden = matches.length > 0 && !matches.includes(a);
+      if (matches.length === 1) entry.open = true;
       entry.querySelector('button').hidden = !listed.has(name);
       if (!entry.hidden) count++;
     }

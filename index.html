@@ -31,16 +31,16 @@
   <link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
   <!-- One stylesheet, from this site: first paint never waits for another host. MapLibre's own stylesheet
        arrives with the map library, after the listings (app.js). -->
-  <link rel="stylesheet" href="style.css?v=motion-1">
+  <link rel="stylesheet" href="style.css?v=branch-photos-1">
   <script defer src="owner-refresh.js?v=phase0-1"></script>
   <script defer src="movie-alerts.js?v=ui-polish-1"></script>
   <script defer src="showtime-utils.js?v=bali-day-1"></script>
   <script defer src="push-notifications.js?v=phase0-1"></script>
   <script defer src="island-state.js?v=bali-day-1"></script>
-  <script defer src="island-views.js?v=motion-1"></script>
+  <script defer src="island-views.js?v=branch-photos-1"></script>
   <script defer src="island-map.js?v=motion-1"></script>
   <!-- app.js draws the listings first; it asks for MapLibre (171 kB) only once they are on screen. -->
-  <script defer src="app.js?v=motion-1"></script>
+  <script defer src="app.js?v=branch-photos-1"></script>
 </head>
 <body>
   <svg width="0" height="0" aria-hidden="true" style="position:absolute">
@@ -158,19 +158,32 @@
         <details id="room-guide" class="format-guide">
           <summary>Room guide</summary>
           <p>Choose one or more seat types. Clear the last selection for all rooms. With Big seats selected, use All chains to narrow those rooms.</p>
-          <label class="guide-search">Search rooms or features
-            <input id="room-search" type="search" placeholder="Try Magnify8, recliners or 3D">
+          <label class="guide-search">Search rooms, cinemas or features
+            <input id="room-search" type="search" placeholder="Try Premiere, Beachwalk or 3D">
           </label>
           <div id="room-list">
             <details data-alias="Reguler">
               <summary><span>Regular 2D</span><small>Standard seats, flat picture</small></summary>
               <p>A standard screening without 3D glasses. XXI also spells this “Reguler 2D”.</p>
-              <a href="https://storage.googleapis.com/web-corp-prod-bucket/images/post/a10d74a1-74e2-4048-b463-750773d68763.jpg" target="_blank" rel="noopener" referrerpolicy="no-referrer">Room photo · ICON Bali XXI ↗</a>
+              <strong>Photos by cinema</strong>
+              <div class="room-photos">
+                <a data-cinema="beachwalk-xxi" href="https://storage.googleapis.com/web-corp-prod-bucket/images/post/97df9764-e35b-4868-b31c-fbff08745317.jpg" target="_blank" rel="noopener" referrerpolicy="no-referrer">Beachwalk XXI ↗</a>
+                <a data-cinema="galeria-xxi" href="https://storage.googleapis.com/web-corp-prod-bucket/images/post/7a4b2aca-2ce1-4a67-b2e6-d2a3aa1c10e2.jpg" target="_blank" rel="noopener" referrerpolicy="no-referrer">Galeria XXI ↗</a>
+                <a data-cinema="icon-bali-xxi" href="https://storage.googleapis.com/web-corp-prod-bucket/images/post/a10d74a1-74e2-4048-b463-750773d68763.jpg" target="_blank" rel="noopener" referrerpolicy="no-referrer">ICON Bali XXI ↗</a>
+                <a data-cinema="level-21-xxi" href="https://storage.googleapis.com/web-corp-prod-bucket/images/post/d8edaf27-2845-48df-9a50-ed402464f7b0.jpg" target="_blank" rel="noopener" referrerpolicy="no-referrer">Level 21 XXI ↗</a>
+                <a data-cinema="living-world-denpasar-xxi" href="https://storage.googleapis.com/web-corp-prod-bucket/images/post/c33d924d-6188-4c42-8e46-032719f0c85f.jpg" target="_blank" rel="noopener" referrerpolicy="no-referrer">Living World XXI ↗</a>
+                <a data-cinema="park-23-xxi" href="https://storage.googleapis.com/web-corp-prod-bucket/images/post/29c59553-d65b-4214-ba8c-f2c37c4e260b.jpg" target="_blank" rel="noopener" referrerpolicy="no-referrer">Park 23 XXI ↗</a>
+                <a data-cinema="tsm-xxi" href="https://storage.googleapis.com/web-corp-prod-bucket/images/post/3287a58c-2d96-41b6-85d8-8db39c63fb5e.jpg" target="_blank" rel="noopener" referrerpolicy="no-referrer">TSM XXI ↗</a>
+                <a data-cinema="cinemaxx-lippo-mall-kuta" href="https://wartawan.id/wp-content/uploads/2022/06/IMG_6794-scaled.jpg" target="_blank" rel="noopener" referrerpolicy="no-referrer">Lippo Mall Kuta ↗</a>
+                <a data-cinema="lippo-plaza-sunset" href="https://itin-dev.wanderlogstatic.com/freeImage/RnQZlXBu1RTsE4mxMlbhEpECR7WdYQn3" target="_blank" rel="noopener" referrerpolicy="no-referrer">Lippo Plaza Sunset ↗</a>
+                <a data-cinema="cinemaxx-plaza-renon" href="https://balibuddies.com/wp-content/uploads/2024/08/Tickets-at-Cinepolis-Plaza-Renon-min.png" target="_blank" rel="noopener" referrerpolicy="no-referrer">Plaza Renon ↗</a>
+                <a data-cinema="cinemaxx-sidewalk-jimbaran" href="https://duniawanita.id/wp-content/uploads/2022/12/19556590-4210-43DF-B08D-832F024321A3-scaled.jpeg" target="_blank" rel="noopener" referrerpolicy="no-referrer">Sidewalk Jimbaran ↗</a>
+              </div>
             </details>
             <details>
               <summary><span>Regular 3D</span><small>Standard seats, 3D glasses</small></summary>
               <p>A 3D screening in a regular room. You need 3D glasses to see the depth effect.</p>
-              <a href="https://storage.googleapis.com/web-corp-prod-bucket/images/post/a10d74a1-74e2-4048-b463-750773d68763.jpg" target="_blank" rel="noopener" referrerpolicy="no-referrer">Room photo · ICON Bali XXI ↗</a>
+              <a data-cinema="cinemaxx-lippo-mall-kuta" href="https://wartawan.id/wp-content/uploads/2022/06/IMG_6794-scaled.jpg" target="_blank" rel="noopener" referrerpolicy="no-referrer">Seat photo · Lippo Mall Kuta ↗</a>
             </details>
             <details data-alias="Regular - (Magnify8) 2D">
               <summary><span>Magnify8 2D</span><small>Vibrating seats · Cinépolis</small></summary>
@@ -180,32 +193,39 @@
             <details>
               <summary><span>Deluxe</span><small>Standard room · Denpasar Cineplex</small></summary>
               <p>The standard room at Denpasar Cineplex. For the larger leather seats, look for Executive.</p>
-              <a href="https://www.denpasarcineplex.com/images/kursi-deluxe.jpg" target="_blank" rel="noopener" referrerpolicy="no-referrer">Seat photo · Denpasar Cineplex ↗</a>
+              <a data-cinema="denpasar-cineplex" href="https://www.denpasarcineplex.com/images/kursi-deluxe.jpg" target="_blank" rel="noopener" referrerpolicy="no-referrer">Seat photo · Denpasar Cineplex ↗</a>
             </details>
             <details>
               <summary><span>Premiere 2D</span><small>Recliners · XXI</small></summary>
               <p>XXI’s more private room with reclining seats and butler service. Food and drinks cost extra. Also listed as Premiere.</p>
-              <a href="https://storage.googleapis.com/web-corp-prod-bucket/images/post/41684629-7d22-46f5-8f20-f0aef7f4890b.jpg" target="_blank" rel="noopener" referrerpolicy="no-referrer">Room photo · ICON Bali XXI ↗</a>
+              <strong>Photos by cinema</strong>
+              <div class="room-photos">
+                <a data-cinema="beachwalk-xxi" href="https://storage.googleapis.com/web-corp-prod-bucket/images/post/b2e9fd99-19ad-44fd-8e28-7de44e840a55.jpg" target="_blank" rel="noopener" referrerpolicy="no-referrer">Beachwalk XXI ↗</a>
+                <a data-cinema="icon-bali-xxi" href="https://storage.googleapis.com/web-corp-prod-bucket/images/post/41684629-7d22-46f5-8f20-f0aef7f4890b.jpg" target="_blank" rel="noopener" referrerpolicy="no-referrer">ICON Bali XXI ↗</a>
+                <a data-cinema="level-21-xxi" href="https://storage.googleapis.com/web-corp-prod-bucket/images/post/b07147a8-bc52-48d5-be57-07f58f708b1e.jpg" target="_blank" rel="noopener" referrerpolicy="no-referrer">Level 21 XXI ↗</a>
+                <a data-cinema="living-world-denpasar-xxi" href="https://storage.googleapis.com/web-corp-prod-bucket/images/post/0220554f-2274-4de9-bf02-882aa6f42fd5.jpg" target="_blank" rel="noopener" referrerpolicy="no-referrer">Living World XXI ↗</a>
+                <a data-cinema="tsm-xxi" href="https://storage.googleapis.com/web-corp-prod-bucket/images/post/777a1da3-3324-44b2-9517-6bfc1c87d592.jpg" target="_blank" rel="noopener" referrerpolicy="no-referrer">TSM XXI · entrance ↗</a>
+              </div>
             </details>
             <details>
               <summary><span>VIP 2D</span><small>Recliners · Cinépolis</small></summary>
               <p>Reclining seats with food and drinks served by attendants.</p>
-              <a href="https://wartawan.id/wp-content/uploads/2022/06/IMG_6848-scaled.jpg" target="_blank" rel="noopener" referrerpolicy="no-referrer">Room photo · Lippo Mall Kuta ↗</a>
+              <a data-cinema="cinemaxx-lippo-mall-kuta" href="https://wartawan.id/wp-content/uploads/2022/06/IMG_6848-scaled.jpg" target="_blank" rel="noopener" referrerpolicy="no-referrer">Room photo · Lippo Mall Kuta ↗</a>
             </details>
             <details>
               <summary><span>Executive</span><small>Leather armchairs · Denpasar Cineplex</small></summary>
               <p>Larger leather armchairs with cupholders. The standard room here is called Deluxe.</p>
-              <a href="https://www.denpasarcineplex.com/images/kursi-executive.jpg" target="_blank" rel="noopener" referrerpolicy="no-referrer">Seat photo · Denpasar Cineplex ↗</a>
+              <a data-cinema="denpasar-cineplex" href="https://www.denpasarcineplex.com/images/kursi-executive.jpg" target="_blank" rel="noopener" referrerpolicy="no-referrer">Seat photo · Denpasar Cineplex ↗</a>
             </details>
             <details>
               <summary><span>IMAX 2D</span><small>Larger screen · XXI</small></summary>
               <p>A larger screen with specialised projection and sound. Seats are ordinary. IMAX 2D does not require 3D glasses.</p>
-              <a href="https://storage.googleapis.com/web-corp-prod-bucket/images/post/917ba8f1-a2f0-4f96-9021-bd25909b5737.jpg" target="_blank" rel="noopener" referrerpolicy="no-referrer">Room photo · ICON Bali XXI ↗</a>
+              <a data-cinema="icon-bali-xxi" href="https://storage.googleapis.com/web-corp-prod-bucket/images/post/917ba8f1-a2f0-4f96-9021-bd25909b5737.jpg" target="_blank" rel="noopener" referrerpolicy="no-referrer">Room photo · ICON Bali XXI ↗</a>
             </details>
             <details>
               <summary><span>IMAX 3D</span><small>Larger screen, 3D glasses · XXI</small></summary>
               <p>IMAX projection and sound with a 3D picture. You need 3D glasses. Also listed as IMAX 3D Film.</p>
-              <a href="https://storage.googleapis.com/web-corp-prod-bucket/images/post/917ba8f1-a2f0-4f96-9021-bd25909b5737.jpg" target="_blank" rel="noopener" referrerpolicy="no-referrer">Room photo · ICON Bali XXI ↗</a>
+              <a data-cinema="icon-bali-xxi" href="https://storage.googleapis.com/web-corp-prod-bucket/images/post/917ba8f1-a2f0-4f96-9021-bd25909b5737.jpg" target="_blank" rel="noopener" referrerpolicy="no-referrer">Room photo · ICON Bali XXI ↗</a>
             </details>
             <details>
               <summary><span>Regular 2D, Atmos</span><small>Standard seats, surround sound</small></summary>

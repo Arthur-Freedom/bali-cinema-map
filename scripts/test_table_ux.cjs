@@ -122,7 +122,7 @@ test('all archived and current labels resolve to a single room guide entry', () 
 
 test('a room explanation reuses the guide and links to exact matches across Bali', () => {
   const p = moviePage('', [screening('cinemaxx-sidewalk-jimbaran', 'Regular - (Magnify8) 2D')]);
-  p.data.rooms = new Map([['Magnify8 2D', {description:'Test guide entry', photo:'https://example.org/claude-test.jpg', photoLabel:'Photo example'}]]);
+  p.data.rooms = new Map([['Magnify8 2D', {description:'Test guide entry', photos:new Map([[undefined, {href:'https://example.org/claude-test.jpg', label:'Photo example'}]])}]]);
   const room = K.byClass(p.view(), 'room-label')[0];
   assert.match(K.squash(room), /Magnify8 2DSeats vibrate/);
   p.press(room.props['data-key']);
@@ -336,10 +336,69 @@ test('every seats filter row opens the same searchable Room guide, including emp
 test('every guide entry offers an HTTPS photo or a clearly labelled gallery without downloading on load', () => {
   const guide = html.split('id="room-list"')[1].split('id="no-room"')[0];
   const entries = [...guide.matchAll(/<details[^>]*>[\s\S]*?<span>([^<]+)<\/span>([\s\S]*?)<\/details>/g)];
+  const cinemas = K.realData().byId;
   assert.equal(entries.length, 12);
   assert.doesNotMatch(guide, /<img\b/);
   for (const [,name,entry] of entries) {
-    assert.match(entry, /<a href="https:\/\/[^"]+" target="_blank" rel="noopener" referrerpolicy="no-referrer">[^<]*photo[^<]*↗<\/a>/i, name);
+    const links = entry.match(/<a\b[^>]*>[^<]*<\/a>/g) || [];
+    assert.ok(links.length, name);
+    assert.match(entry, /photo/i, name);
+    const ids = new Set();
+    for (const link of links) {
+      assert.match(link, /href="https:\/\/[^"]+" target="_blank" rel="noopener" referrerpolicy="no-referrer">[^<]*↗<\/a>/, name);
+      const id = link.match(/data-cinema="([^"]+)"/)?.[1];
+      if (id) assert.ok(cinemas.has(id), id);
+      else assert.match(link, /example/i, name);
+      assert.ok(!ids.has(id), 'ambiguous photo for ' + name + ' at ' + id);
+      ids.add(id);
+    }
     if (name === 'Special Film' || name.includes('Atmos')) assert.match(entry, /example/i, name);
   }
+});
+
+const premiereBranches = ['beachwalk-xxi', 'icon-bali-xxi', 'level-21-xxi', 'living-world-denpasar-xxi', 'tsm-xxi'];
+function guideLinks(room) {
+  const section = html.split('<span>' + room + '</span>')[1].split('</details>')[0];
+  return [...section.matchAll(/<a\b([^>]+)>([^<]+)<\/a>/g)].map(([,attrs,label]) => ({
+    id:attrs.match(/data-cinema="([^"]+)"/)?.[1], href:attrs.match(/href="([^"]+)"/)?.[1], label,
+  }));
+}
+
+test('all five Premiere cinemas and all eleven standard rooms have separate, named photos', () => {
+  const regular = [...premiereBranches, 'galeria-xxi', 'park-23-xxi', 'cinemaxx-lippo-mall-kuta',
+    'lippo-plaza-sunset', 'cinemaxx-plaza-renon', 'cinemaxx-sidewalk-jimbaran'];
+  const urls = new Set();
+  for (const [room, branches] of [['Premiere 2D', premiereBranches], ['Regular 2D', regular]]) {
+    const photos = guideLinks(room);
+    for (const id of branches) {
+      const matches = photos.filter(a => a.id === id);
+      assert.equal(matches.length, 1, room + ' at ' + id);
+      assert.match(matches[0].label, new RegExp(id.replace('cinemaxx-', '').split('-')[0], 'i'));
+      assert.ok(!urls.has(matches[0].href), 'different rooms must not share a photo');
+      urls.add(matches[0].href);
+    }
+  }
+});
+
+test('movie, cinema and time views use the venue of the actual screening, including Premiere aliases', () => {
+  const id = 'level-21-xxi';
+  const data = invented([screening(id, 'Premiere')], {others:false});
+  const photos = new Map(premiereBranches.map(branch => [branch, {label:branch, href:'https://example.org/claude-test-' + branch}]));
+  data.rooms = new Map([['Premiere 2D', {photos}]]);
+  for (const query of ['?movie=' + DUNE, '?cinema=' + id, '?cinema=' + id + '&by=time']) {
+    const p = K.page(query, {data});
+    p.press(K.byClass(p.view(), 'room-label')[0].props['data-key']);
+    const definition = K.byClass(p.view(), 'room-definition')[0];
+    const photo = K.find(definition, node => node.props?.target === '_blank');
+    assert.equal(photo?.props.href, photos.get(id).href, query);
+    assert.equal(photo.props.referrerpolicy, 'no-referrer');
+    assert.match(K.squash(photo), /level-21-xxi/);
+  }
+  photos.delete(id);
+  const p = K.page('?movie=' + DUNE, {data});
+  p.press(K.byClass(p.view(), 'room-label')[0].props['data-key']);
+  const definition = () => K.byClass(p.view(), 'room-definition')[0];
+  assert.ok(!K.find(definition(), node => node.props?.target === '_blank'), 'never silently use another cinema');
+  photos.set(undefined, {label:'Example photo · CLAUDE-TEST',href:'https://example.org/claude-test-example'});
+  assert.match(K.squash(definition()), /Example photo/);
 });

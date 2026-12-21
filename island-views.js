@@ -98,20 +98,22 @@
       h('span', {class:'room-name'}, icon === 'other' ? null : glyph(icon), room.name, glyph('info')),
       room.note ? h('span', {class:'room-note'}, room.note[0].toUpperCase() + room.note.slice(1)) : null);
   }
-  function definition(ctx, format, key) {
+  function definition(ctx, {format, cinemaId}, key) {
     if (!ctx.ui.expanded.has('explain:' + key)) return null;
     const room = U.roomKind(format);
     const item = ctx.data.rooms?.get(room.name);
+    const photos = item?.photos;
+    const photo = photos?.get(cinemaId) || photos?.get(undefined);
     return h('div', {class:'room-definition'},
       h('strong', {}, room.name + ' · ' + U.SEAT_KINDS[room.kind]),
       h('p', {}, item?.description || 'Check with the cinema for details about this room.'),
       link(ctx, 'Find ' + room.name + ' across Bali ›', {movie:'', cinema:'', experience:'', format:room.name}),
-      item?.photo ? external(item.photoLabel, item.photo, {referrerpolicy:'no-referrer'}) : null);
+      photo ? external(photo.label, photo.href, {referrerpolicy:'no-referrer'}) : null);
   }
   function roomRow(ctx, m, offer, key, showPrice, first, lowest = false) {
     return h('div', {class:'room'}, h('div', {class:'room-info'}, roomButton(ctx, offer.format, key),
       showPrice ? h('span', {class:'price'}, priceOf(offer), lowest ? h('small', {class:'lowest'}, 'Lowest listed') : null) : null),
-      times(ctx, m, offer, key, first), definition(ctx, offer.format, key));
+      times(ctx, m, offer, key, first), definition(ctx, offer, key));
   }
   // A room's showtimes: earlier ones fold into "N earlier"; started ones are struck through wherever they show.
   function times(ctx, m, offer, key, first) {
@@ -465,7 +467,7 @@
           h('div', {}, link(ctx, movie.title + ' ›', {movie:movie.id, cinema:''}),
             !language ? h('small', {}, languageOf(movie)) : null),
           h('div', {}, roomButton(ctx, offer.format, id), !price ? h('small', {}, priceOf(offer)) : null),
-          definition(ctx, offer.format, id)));
+          definition(ctx, offer, id)));
       }
       return view;
     }

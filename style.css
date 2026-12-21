@@ -986,6 +986,8 @@ input[type="range"]::-moz-range-thumb {
 #room-list summary small { display:block; font-size:var(--label); color:var(--ink-2); font-weight:400 }
 #room-list a, .room-definition a { min-height:var(--touch); display:inline-flex; align-items:center }
 #room-list .link-btn { display:block }
+.room-photos { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,136px),1fr)); gap:4px; margin-block:6px }
+.room-photos a { background:var(--paper-2); border-radius:8px; padding:4px 9px; font-size:var(--label); font-weight:550 }
 .day-end, .view-nav, .place-head, .schedule-heading, .listing-foot, .film-title a {
   display:flex; align-items:center; justify-content:space-between; gap:6px; font-size:var(--label); color:var(--ink-2)
 }
