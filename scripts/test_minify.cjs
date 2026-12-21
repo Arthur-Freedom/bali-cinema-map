@@ -44,6 +44,14 @@ test('every minified file is smaller and every script still parses', () => {
   assert.match(fs.readFileSync(path.join(dir, 'app.js'), 'utf8'), /Cinépolis|·/, 'text stays UTF-8, not \\u escapes');
 });
 
+test('the deployed map uses the same prepared basemap without shipping the style transform', () => {
+  const js = fs.readFileSync(path.join(dir, 'island-map.js'), 'utf8');
+  const style = JSON.parse(fs.readFileSync(path.join(dir, 'vendor/island.json'), 'utf8'));
+  assert.deepEqual(style, require('../island-map.js').restyle(require('../vendor/positron.json')));
+  assert.match(js, /vendor\/island\.json/);
+  assert.doesNotMatch(js, /vendor\/positron|landcover_wood/);
+});
+
 test('the minified schedule helpers give the same answers as the sources on the real schedule', () => {
   const source = require('../showtime-utils.js');
   // Run the public build as browser scripts, in load order, with no CommonJS hooks.

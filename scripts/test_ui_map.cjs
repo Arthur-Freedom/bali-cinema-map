@@ -145,7 +145,7 @@ test('touches on a pin and the map share the MapLibre gesture surface', () => {
   assert.doesNotMatch(source, /dragPan\.disable|touchZoomRotate\.disable\(/);
 });
 
-test('a height change repaints the resized map before the browser can show a cleared canvas', () => {
+function resizeHarness() {
   const source = K.read('island-map.js');
   const start = source.indexOf('new ResizeObserver(');
   const observer = source.slice(start, source.indexOf(".observe($('map'));", start) + ".observe($('map'));".length);
@@ -155,12 +155,18 @@ test('a height change repaints the resized map before the browser can show a cle
   const env = {
     ResizeObserver: class { constructor(fn) { resize = fn; } observe() {} },
     $: id => id, wide: () => true, isOpen: () => false,
-    wheelMode() {}, onScroll() {}, frame:0,
+    wheelMode() {}, onScroll() {}, syncScroll() {}, frame:0, wasWide:true,
+    update() { calls.push('labels'); }, setCredits() { calls.push('credits'); },
     camera(force, animate) { calls.push(['fit', force, animate]); env.frame = 1; },
     map: {resize() { calls.push('clear'); }, redraw() { calls.push('paint'); }},
     placeOverlay() { calls.push('pins'); }, cancelAnimationFrame() {},
   };
   require('node:vm').runInNewContext(observer, env);
+  return {calls, resize, env};
+}
+
+test('a resize repaints before the browser can show a cleared canvas', () => {
+  const {calls, resize} = resizeHarness();
   for (let i = 0; i < 3; i++) {
     calls.length = 0;
     resize();
@@ -170,4 +176,58 @@ test('a height change repaints the resized map before the browser can show a cle
 
 test('MapLibre does not run a competing resize observer', () => {
   assert.match(K.read('island-map.js'), /new maplibregl\.Map\(\{[^;]*trackResize:\s*false/);
+});
+
+test('switching layouts refreshes the pin text and map credits once per crossing', () => {
+  const {calls, resize, env} = resizeHarness();
+  for (const desktop of [true, false, false, true, true]) {
+    env.wide = () => desktop;
+    resize();
+  }
+  for (const part of ['labels', 'credits']) assert.equal(calls.filter(value => value === part).length, 2, part);
+});
+
+test('the map clip and controls follow the stage even when the canvas height stays clamped', () => {
+  const source = K.read('island-map.js');
+  assert.doesNotMatch(source, /innerHeight - visible/);
+  assert.match(rule('.stage'), /--clip: calc\(100% - /);
+  assert.match(rule('.stage'), /clip-path: inset\(0 0 var\(--clip\)/);
+  assert.match(rule('.stage-ui'), /bottom: var\(--clip\)/);
+});
+
+test('a user move survives same-layout resizing but the next cinema selection still frames its destination', () => {
+  const source = K.read('island-map.js');
+  const camera = source.slice(source.indexOf('function camera('), source.indexOf('// ---------- phones'));
+  const fits = [];
+  const env = {ready:true, map:{fitBounds:ids => fits.push(ids.join())}, lastCamera:'', porthole:false,
+    options:{cameraIds:() => ['a','b'], origin:() => null}, wide:() => true, isOpen:() => false,
+    reduceMotion:() => false, bounds:ids => ids, padding:() => ({})};
+  require('node:vm').runInNewContext(camera, env);
+  env.camera(true, false);
+  env.manual = true;
+  env.camera(true, false);
+  assert.deepEqual(fits, ['a,b']);
+  env.options.cameraIds = () => ['b'];
+  env.camera(false);
+  env.camera(true, false);
+  assert.deepEqual(fits, ['a,b', 'b', 'b']);
+  assert.match(source, /if \(event\.originalEvent\) manual = true/);
+});
+
+test('the mobile credit control starts folded when it replaces desktop credits', () => {
+  const source = K.read('island-map.js');
+  const install = source.slice(source.indexOf('function setCredits('), source.indexOf('function wheelMode('));
+  const ctrl = {open:true, classList:new Set(['maplibregl-compact-show'])};
+  ctrl.classList.remove = ctrl.classList.delete;
+  const calls = [];
+  const env = {
+    map:{removeControl() { calls.push('remove'); }, addControl(_, corner) { calls.push(corner); }},
+    credits:{}, wide:() => false, maplibregl:{AttributionControl:class {}},
+    document:{querySelector:() => ctrl},
+  };
+  require('node:vm').runInNewContext(install, env);
+  env.setCredits();
+  assert.deepEqual(calls, ['remove','bottom-left']);
+  assert.equal(ctrl.open, false);
+  assert.equal(ctrl.classList.has('maplibregl-compact-show'), false);
 });

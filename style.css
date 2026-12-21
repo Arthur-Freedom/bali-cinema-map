@@ -250,11 +250,13 @@ input:focus-visible {
 
 /* ---------- the stage: the map, fixed behind the page ---------- */
 .stage {
+  /* The stage can grow or shrink while the map stays at its min/max height. */
+  --clip: calc(100% - max(var(--porthole), var(--stage-h) - var(--scroll, 0px)));
   position: fixed;
   inset: 0;
   z-index: 2;
   background: var(--sea);
-  clip-path: inset(0 0 var(--clip, calc(100svh - var(--stage-h))) 0 round 0 0 var(--radius-lg) var(--radius-lg));
+  clip-path: inset(0 0 var(--clip) 0 round 0 0 var(--radius-lg) var(--radius-lg));
 }
 .stage .map {
   position: absolute;
@@ -405,7 +407,7 @@ input:focus-visible {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: var(--clip, calc(100svh - var(--stage-h)));
+  bottom: var(--clip);
   display: flex;
   justify-content: flex-end;
   gap: 6px;

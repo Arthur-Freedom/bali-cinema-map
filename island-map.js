@@ -6,20 +6,22 @@
 (function (root) {
   const PIN = 34; // pins stay 34 px: a wider tap ring sent taps to the neighbouring pin where they cluster
   const PORTHOLE = 128;
-  const SEA = '#0f3a45', SAND = '#f1e4c8';
-  const PAINT = {
-    background:{'background-color':SAND}, park:{'fill-color':'#e3dfbb'}, water:{'fill-color':SEA},
-    landcover_wood:{'fill-color':'#e1d9b4'}, landuse_residential:{'fill-color':'#ecdcba'}, waterway:{'line-color':'#2f6672'},
-    building:{'fill-color':'#e7d4ae', 'fill-outline-color':'#d9c294'}, 'aeroway-area':{'fill-color':'#ede0c2'},
-    'aeroway-runway':{'line-color':'#f8eed9'}, 'aeroway-runway-casing':{'line-color':'#e2d2ae'}, 'aeroway-taxiway':{'line-color':'#e2d2ae'},
-    road_area_pier:{'fill-color':SAND}, road_pier:{'line-color':SAND}, highway_path:{'line-color':'#e9d8b5'},
-    highway_minor:{'line-color':'#e6d2a9'}, highway_major_casing:{'line-color':'#dcc192'}, highway_major_inner:{'line-color':'#fbf1dc'},
-    highway_major_subtle:{'line-color':'#e0c99c'}, highway_motorway_casing:{'line-color':'#d9bd8a'}, highway_motorway_inner:{'line-color':'#f6e2b8'},
-    highway_motorway_subtle:{'line-color':'#e6cfa1'}, highway_motorway_bridge_casing:{'line-color':'#d9bd8a'}, highway_motorway_bridge_inner:{'line-color':'#f6e2b8'},
-    tunnel_motorway_casing:{'line-color':'#dcc192'}, tunnel_motorway_inner:{'line-color':SAND},
-  };
   // Sea-ink water, sand land, quiet roads; no boundaries, shields, railways or icons (so no sprite download).
+  const prepared = typeof ISLAND_STYLE_BUILT !== 'undefined';
   function restyle(style) {
+    if (prepared) return style;
+    const SEA = '#0f3a45', SAND = '#f1e4c8';
+    const PAINT = {
+      background:{'background-color':SAND}, park:{'fill-color':'#e3dfbb'}, water:{'fill-color':SEA},
+      landcover_wood:{'fill-color':'#e1d9b4'}, landuse_residential:{'fill-color':'#ecdcba'}, waterway:{'line-color':'#2f6672'},
+      building:{'fill-color':'#e7d4ae', 'fill-outline-color':'#d9c294'}, 'aeroway-area':{'fill-color':'#ede0c2'},
+      'aeroway-runway':{'line-color':'#f8eed9'}, 'aeroway-runway-casing':{'line-color':'#e2d2ae'}, 'aeroway-taxiway':{'line-color':'#e2d2ae'},
+      road_area_pier:{'fill-color':SAND}, road_pier:{'line-color':SAND}, highway_path:{'line-color':'#e9d8b5'},
+      highway_minor:{'line-color':'#e6d2a9'}, highway_major_casing:{'line-color':'#dcc192'}, highway_major_inner:{'line-color':'#fbf1dc'},
+      highway_major_subtle:{'line-color':'#e0c99c'}, highway_motorway_casing:{'line-color':'#d9bd8a'}, highway_motorway_inner:{'line-color':'#f6e2b8'},
+      highway_motorway_subtle:{'line-color':'#e6cfa1'}, highway_motorway_bridge_casing:{'line-color':'#d9bd8a'}, highway_motorway_bridge_inner:{'line-color':'#f6e2b8'},
+      tunnel_motorway_casing:{'line-color':'#dcc192'}, tunnel_motorway_inner:{'line-color':SAND},
+    };
     const next = JSON.parse(JSON.stringify(style));
     delete next.sprite;
     delete next.sources.ne2_shaded;
@@ -84,7 +86,7 @@
   const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   const isOpen = () => body.classList.contains('map-open');
   let options = null, map = null, ready = false, porthole = false, focusId = null, hoverId = null, lastCamera = '';
-  let failedOnce = false, timer = 0;
+  let failedOnce = false, timer = 0, credits, manual = false;
   const pinEls = new Map(), tagEls = new Map(), tagSize = new Map();
   let leaders = null, originEl = null, originTag = null, pins = new Map();
 
@@ -108,11 +110,17 @@
   function init(config) {
     options = config;
     addEventListener('scroll', onScroll, {passive:true});
+    let wasWide = wide();
     new ResizeObserver(() => {
       map?.resize();
       if (wide() && isOpen()) closeMap();
       wheelMode();
-      onScroll();
+      syncScroll();
+      if (wasWide !== wide()) {
+        wasWide = wide();
+        if (map) setCredits();
+        update(false); // Phone labels omit movie titles. Refit just once, without animating.
+      }
       camera(true, false);
       // Resizing clears WebGL after the frame callbacks have run. Draw the fitted map
       // and its pins now, before the browser composites an empty frame.
@@ -132,7 +140,8 @@
     if (map || !window.maplibregl) { if (!window.maplibregl) fail(); return; }
     let style;
     try {
-      const response = await fetch('./vendor/positron.json');
+      // Deploy prepares the smaller style once. A plain checkout still runs without a build.
+      const response = await fetch(prepared ? './vendor/island.json' : './vendor/positron.json');
       if (!response.ok) throw new Error(`Basemap style: ${response.status}`);
       style = restyle(await response.json());
     } catch (error) { console.error('The island basemap could not load:', error); fail(); return; }
@@ -140,19 +149,21 @@
       map = new maplibregl.Map({container:'map', style, bounds:bounds(options.cameraIds()), fitBoundsOptions:{padding:padding()}, minZoom:8, maxZoom:17,
         trackResize:false, attributionControl:false, dragRotate:false, pitchWithRotate:false});
     } catch (error) { console.error('Unable to start the island map:', error); fail(); return; }
-    map.addControl(new maplibregl.AttributionControl({compact:!wide()}), wide() ? 'bottom-right' : 'bottom-left');
+    setCredits();
     map.touchZoomRotate.disableRotation();
     // Pin buttons share the gesture surface with the canvas, including multi-touch.
     // Keep wheel scrolling on the list page, but allow direct drag and pinch everywhere.
     map.getCanvasContainer().append($('pins'));
     wheelMode();
-    map.on('move', queueOverlay);
+    map.on('move', event => {
+      if (event.originalEvent) manual = true;
+      queueOverlay();
+    });
     map.on('error', () => { if (!ready) backup(); });
     map.once('load', () => {
       ready = true; clearTimeout(timer);
       $('map-notice').hidden = true;
-      // The credits start folded on phones (the i button opens them), so they never cover the Explore button.
-      document.querySelector('.maplibregl-ctrl-attrib.maplibregl-compact')?.classList.remove('maplibregl-compact-show');
+      foldCredits();
       body.classList.add('map-ready');
       update(); camera(true, false);
     });
@@ -172,18 +183,32 @@
     clearTimeout(timer);
     if (ready) return;
     $('stage').append($('pins'));
-    map?.remove(); map = null;
+    map?.remove(); map = null; credits = null;
     $('map-notice').hidden = true;
     $('map-fallback').hidden = false;
     $('retry-map').hidden = !window.maplibregl;
     body.classList.add('map-failed');
+  }
+  function setCredits() {
+    if (credits) map.removeControl(credits);
+    credits = new maplibregl.AttributionControl({compact:!wide()});
+    map.addControl(credits, wide() ? 'bottom-right' : 'bottom-left');
+    foldCredits();
+  }
+  function foldCredits() {
+    // The compact control must start closed even when installed after the map loaded.
+    const control = document.querySelector('.maplibregl-ctrl-attrib.maplibregl-compact');
+    if (control) {
+      control.open = false;
+      control.classList.remove('maplibregl-compact-show');
+    }
   }
   function wheelMode() {
     if (map) map.scrollZoom[wide() || isOpen() ? 'enable' : 'disable']();
   }
 
   // ---------- pins ----------
-  function update() {
+  function update(move = true) {
     if (!options) return;
     pins = options.pins(wide());
     if (!ready) return;
@@ -229,7 +254,8 @@
     }
     renderOrigin();
     for (const [id, tag] of tagEls) tagSize.set(id, tag.hidden ? null : {w:tag.offsetWidth, h:tag.offsetHeight});
-    paintFocus(); queueOverlay(); camera(false);
+    paintFocus(); queueOverlay();
+    if (move) camera(false);
   }
   function seatIcon() {
     const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -316,7 +342,7 @@
       const cinema = id && options.cinema(id);
       if (!cinema) return;
       key = `port:${id}`;
-      run = () => map.easeTo({center:cinema.coordinates, zoom:13.4, padding:{top:0, bottom:stageHeight() - PORTHOLE, left:0, right:0}, duration, essential:true});
+      run = () => map.easeTo({center:cinema.coordinates, zoom:13.4, offset:[0, (PORTHOLE - stageHeight()) / 2], duration, essential:true});
     } else {
       const ids = options.cameraIds();
       const origin = options.origin();
@@ -327,41 +353,43 @@
         map.fitBounds(box, {padding:padding(), maxZoom:ids.length === 1 && !origin ? 12.6 : 13.2, duration, essential:true});
       };
     }
-    if (!force && key === lastCamera) return;
+    // Preserve a user's pan/zoom within the same view. Automatic framing follows size changes.
+    if (key === lastCamera && (!force || manual)) return;
+    manual = false;
     lastCamera = key; run();
   }
 
   // ---------- phones: one scroll; the map becomes a porthole ----------
   // Scrolling changes only the clip. Wait for momentum to settle before moving
   // the camera or laying out the labels again.
-  let ticking = false, settle;
+  let ticking = 0, settle;
   function onScroll() {
-    if (ticking) return;
-    ticking = true;
-    requestAnimationFrame(() => {
-      ticking = false;
-      clearTimeout(settle);
-      const stage = $('stage');
-      if (wide() || isOpen() || body.classList.contains('map-failed')) {
-        stage.style.removeProperty('--clip');
-        setPorthole(false);
-        return;
-      }
-      const visible = Math.max(PORTHOLE, stageHeight() - Math.max(0, scrollY));
-      const clip = (innerHeight - visible) + 'px';
-      if (stage.style.getPropertyValue('--clip') !== clip) stage.style.setProperty('--clip', clip);
-      setPorthole(visible <= PORTHOLE + 1);
-      settle = setTimeout(() => {
-        const row = porthole && [...document.querySelectorAll('.cine[data-cinema]')]
-          .find(item => item.getBoundingClientRect().bottom > PORTHOLE + 108);
-        if (row && row.dataset.cinema !== focusId) setFocus(row.dataset.cinema, 'scroll');
-        else { camera(false); queueOverlay(); }
-      }, 120);
-    });
+    if (!ticking) ticking = requestAnimationFrame(syncScroll);
+  }
+  function syncScroll() {
+    if (ticking) cancelAnimationFrame(ticking);
+    ticking = 0;
+    clearTimeout(settle);
+    const stage = $('stage');
+    if (wide() || isOpen() || body.classList.contains('map-failed')) {
+      stage.style.removeProperty('--scroll');
+      setPorthole(false);
+      return;
+    }
+    const scroll = Math.max(0, scrollY);
+    stage.style.setProperty('--scroll', scroll + 'px');
+    setPorthole(stageHeight() - scroll <= PORTHOLE + 1);
+    settle = setTimeout(() => {
+      const row = porthole && [...document.querySelectorAll('.cine[data-cinema]')]
+        .find(item => item.getBoundingClientRect().bottom > PORTHOLE + 108);
+      if (row && row.dataset.cinema !== focusId) setFocus(row.dataset.cinema, 'scroll');
+      else { camera(false); queueOverlay(); }
+    }, 120);
   }
   function setPorthole(value) {
     if (value === porthole) return;
     porthole = value;
+    if (!porthole) focusId = null;
     body.classList.toggle('porthole', porthole);
     $('context-bar').setAttribute('aria-hidden', String(!porthole));
     $('to-map').tabIndex = porthole ? 0 : -1;
@@ -403,5 +431,5 @@
     onScroll();
     return true;
   }
-  root.CinemaMap = {init, start, fail, update, handleHistory, close:closeMap, isOpen, isReady:() => ready, restyle, spreadPins, placeTags};
+  root.CinemaMap = {init, start, fail, update, handleHistory, close:closeMap, isOpen, isReady:() => ready, spreadPins, placeTags};
 })(typeof window !== 'undefined' ? window : globalThis);

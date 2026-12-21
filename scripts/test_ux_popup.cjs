@@ -87,8 +87,10 @@ test('a movie whose sessions here have all started goes last on the cinema page,
 
 test('on phones the camera keeps the cinema you are reading inside the porthole, also with reduced motion', () => {
   const camera = mapSource.slice(mapSource.indexOf('function camera('), mapSource.indexOf('// ---------- phones'));
-  assert.match(camera, /map\.easeTo\(\{center:cinema\.coordinates, zoom:13\.4, padding:\{top:0, bottom:stageHeight\(\) - PORTHOLE, left:0, right:0\}, duration, essential:true\}\)/,
-    'centred in the porthole; essential, so reduced motion still moves the camera (without animation)');
+  assert.match(camera, /offset:\[0, \(PORTHOLE - stageHeight\(\)\) \/ 2\], duration, essential:true/,
+    'the offset centers the cinema in the visible strip, including with reduced motion');
+  assert.doesNotMatch(camera, /padding:\{top:0, bottom:stageHeight/,
+    'camera padding would persist when widening the window or reopening the full map');
   assert.match(camera, /const duration = animate && !reduceMotion\(\) \? 700 : 0;/);
 });
 
