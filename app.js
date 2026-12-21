@@ -154,7 +154,7 @@
     const offer = offerNow();
     $('day-switch').hidden = !offer;
     if (!offer) return;
-    const early = c.state.day === 'tomorrow' && Boolean(data.nextDay);
+    const early = V.model(c).early;
     $('day-today').textContent = U.dayLabel(data.today.date, S.baliNow().date);
     $('day-tomorrow').textContent = offer.label;
     $('day-today').setAttribute('aria-pressed', String(!early));
@@ -290,7 +290,7 @@
   }
   // Settings' footer: when the listings were last refreshed, next to when the locations were checked.
   function listingsRefreshedText(refreshedAt) {
-    const time = new Intl.DateTimeFormat('en-GB', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit', hourCycle:'h23', timeZone:'Asia/Makassar'}).format(new Date(refreshedAt));
+    const time = V.baliTimestamp(refreshedAt);
     return `Listings refreshed ${`${time} WITA`.replaceAll(' ', ' ')}`; // the time never breaks across lines
   }
   async function loadCinemas() {
@@ -322,8 +322,7 @@
       data.nextDay = null; // a newer snapshot may announce different early listings
       if (Number.isFinite(Date.parse(json.refreshedAt))) { $('listings-refreshed').textContent = ` · ${listingsRefreshedText(json.refreshedAt)}`; $('listings-refreshed').hidden = false; }
       window.CinemaMovieAlerts?.update(json);
-      if (store.state.day === 'tomorrow') await showDay('tomorrow');
-      else render();
+      await showDay(store.state.day, {restore:true});
       return {refreshedAt:json.refreshedAt};
     } catch (error) {
       if (since || data.today) throw error;
@@ -344,23 +343,27 @@
       .finally(() => { nextRequest = null; });
     return nextRequest;
   }
-  async function showDay(day, {focus = false} = {}) {
+  // The URL names a Bali calendar day. Either file can supply Today.
+  const baseDay = () => offerNow()?.label === 'Today' ? 'yesterday' : 'today';
+  async function showDay(day, {focus = false, restore = false} = {}) {
     const ticket = ++dayTicket;
     const offer = offerNow();
-    if (day === 'tomorrow' && offer) {
+    const next = offer?.label.toLowerCase();
+    if (restore && day === 'tomorrow' && next === 'today') day = 'today';
+    if (offer && day === next) {
       try { await loadNextListing(offer); } catch (error) {
         if (ticket !== dayTicket) return;
         console.error('Early listings could not load:', error);
         dayProblem = `${offer.label}’s early listings could not load; showing ${U.dayLabel(data.today.date, S.baliNow().date).toLowerCase()}’s listings.`;
-        store.go({day:'today'});
+        store.go({day:baseDay()});
         if (focus) focusTitle();
         return;
       }
     }
     if (ticket !== dayTicket) return;
     dayProblem = '';
-    const selected = day === 'tomorrow' && offer ? 'tomorrow' : 'today';
-    store.go(selected === store.state.day ? {} : {day:selected, at:null});
+    const selected = offer && day === next ? next : baseDay();
+    store.go(selected === store.state.day ? {} : {day:selected, at:restore ? store.state.at : null});
     if (focus) { toTop(); focusTitle(); }
   }
   async function retry() {
@@ -412,8 +415,8 @@
   $('clock').addEventListener('change', event => { preview = null; store.go({at:Number(event.currentTarget.value)}); });
   $('clock-now').addEventListener('click', () => { preview = null; store.go({at:null}); $('clock').focus(); });
   $('context-back').addEventListener('click', () => $('view').querySelector('a.back')?.click());
-  $('day-today').addEventListener('click', () => showDay('today'));
-  $('day-tomorrow').addEventListener('click', () => showDay('tomorrow'));
+  $('day-today').addEventListener('click', () => showDay(baseDay()));
+  $('day-tomorrow').addEventListener('click', () => showDay(offerNow()?.label.toLowerCase()));
   window.addEventListener('popstate', () => {
     if (window.CinemaMap?.handleHistory()) return;
     ++dayTicket;
@@ -423,7 +426,7 @@
     if (wide()) $('sheet').scrollTop = scroll;
     else window.scrollTo({top:scroll, behavior:'instant'});
     focusTitle();
-    if (store.state.day === 'tomorrow' && !data.nextDay && data.today) showDay('tomorrow');
+    if (data.today) showDay(store.state.day, {restore:true});
   });
   // A new-movie notice opens that movie on today's listings, with the filters cleared.
   window.addEventListener('cinema:choose-movie', event => {
@@ -433,8 +436,15 @@
     act.open({movie:event.detail, cinema:'', day:'today', experience:'', format:'', language:''});
   });
   // Keep "next" times and the struck-through started sessions current, without moving a keyboard user.
+  let calendarDate = S.baliNow().date;
   function tick() {
     if (!loaded || document.hidden || preview !== null) return;
+    const date = S.baliNow().date;
+    if (date !== calendarDate && data.today) {
+      calendarDate = date;
+      showDay('today');
+      return;
+    }
     if ($('view').contains(document.activeElement) && document.activeElement !== $('view-title')) return;
     render();
   }

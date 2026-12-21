@@ -26,18 +26,18 @@
 
   // ---------- reading the data for the current state ----------
   const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
-  const longDate = date => new Intl.DateTimeFormat('en-GB', {weekday:'short', day:'numeric', month:'short', timeZone:'UTC'}).format(new Date(`${date}T12:00:00Z`));
-  const shortDate = date => new Intl.DateTimeFormat('en-GB', {day:'numeric', month:'short', timeZone:'UTC'}).format(new Date(`${date}T12:00:00Z`));
+  const longDate = date => U.shortDate(date, 'short');
   function model(ctx) {
     const {state, data} = ctx;
-    const early = state.day === 'tomorrow' && Boolean(data.nextDay);
+    const today = S.baliNow(ctx.now).date;
+    const offer = U.nextDayInfo(data.today, today);
+    const early = Boolean(offer && data.nextDay?.date === offer.date && state.day === offer.label.toLowerCase());
     const listing = early ? data.nextDay : data.today;
     const clock = listing ? S.clockFor(state.at, listing.date, ctx.now) : null;
-    const today = S.baliNow(ctx.now).date;
     // The first moment still shown: the clock, or now if that is later. Sessions before it fold away.
     const cut = clock ? Math.max(clock.ms - 1, clock.now ?? -Infinity) : 0;
     return {listing, early, clock, cut, today, movie:listing?.movies.find(movie => movie.id === state.movie) || null,
-      cinema:data.byId.get(state.cinema) || null, offer:data.today ? U.nextDayInfo(data.today, today) : null};
+      cinema:data.byId.get(state.cinema) || null, offer};
   }
   // The screenings the filters keep, each with its cinema and its times split around the clock.
   function offersFor(ctx, m, {movie = '', cinema = '', kind = ctx.state.experience} = {}) {
@@ -125,7 +125,7 @@
         open ? 'Hide earlier' : `${earlier.length} earlier`) : null,
       open ? earlier.map(chip) : null,
       later.map(chip),
-      !later.length ? h('span', {class:'t none'}, m.clock.isToday || m.clock.isPast ? 'Done today' : 'Nothing later') : null);
+      !later.length ? h('span', {class:'t none'}, m.clock.isPast ? 'Ended' : m.clock.isToday ? 'Done today' : 'Nothing later') : null);
   }
   function notice(text, ...actions) { return h('div', {class:'notice', role:'status'}, h('p', {}, text), actions.length ? h('p', {class:'notice-actions'}, actions) : null); }
   const button = (key, text, onclick, cls = 'link-btn') => h('button', keyed(key, {type:'button', class:cls, onclick}), text);
@@ -135,7 +135,7 @@
     if (ctx.ui.dayProblem && !m.early) return notice(ctx.ui.dayProblem);
     if (m.early) return null;
     const offer = m.offer;
-    const tomorrow = offer ? button('see-next', `See ${offer.label.toLowerCase()}’s early listings (${plural(offer.movieIds.length, 'movie')})`, () => ctx.act.day('tomorrow'), 'btn small') : null;
+    const tomorrow = offer ? button('see-next', `See ${offer.label.toLowerCase()}’s early listings (${plural(offer.movieIds.length, 'movie')})`, () => ctx.act.day(offer.label.toLowerCase()), 'btn small') : null;
     if (m.listing.date !== m.today) return h('div', {class:'notice is-stale', role:'status'}, h('p', {}, U.scheduleNotice(m.listing.date, m.today)), tomorrow ? h('p', {class:'notice-actions'}, tomorrow) : null);
     if (!allStarted) return null;
     const text = m.clock.set ? `Nothing${subject} starts after ${m.clock.label} today.` : U.scheduleNotice(m.listing.date, m.today, {allStarted:true, subject, presale:Boolean(tomorrow)});
@@ -270,7 +270,7 @@
   // ---------- the island: what's on from the clock, everywhere ----------
   function renderHome(ctx, m) {
     const head = [];
-    if (ctx.state.movie && !m.movie) head.push(notice(m.early ? 'That movie isn’t on presale for tomorrow yet.' : 'The linked movie isn’t in these listings.'));
+    if (ctx.state.movie && !m.movie) head.push(notice(m.early ? 'That movie isn’t in the early listings.' : 'The linked movie isn’t in these listings.'));
     if (!m.listing) return renderNoListings(ctx, head);
     const movies = m.listing.movies.filter(movie => U.languageFilterKeeps(movie, ctx.state.language));
     const choices = offersFor(ctx, m, {kind:''});
@@ -290,7 +290,7 @@
           `Tomorrow · ${count} →`) : null));
     } else {
       head.push(h('h2', {class:nothingLeft || !summaries.length ? 'headline' : 'sr-only', id:'view-title', tabindex:'-1'},
-        nothingLeft ? (m.clock.set ? 'Nothing left after ' + m.clock.label : 'Nothing left today') :
+        nothingLeft ? (m.clock.isPast ? 'Past listings' : m.clock.set ? 'Nothing left after ' + m.clock.label : 'Nothing left today') :
           !summaries.length ? 'No movies match these filters' : m.early ? 'On presale for ' + longDate(m.listing.date) : 'What’s on from ' + m.clock.label),
         dayNotice(ctx, m, {allStarted:Boolean(nothingLeft)}));
     }
@@ -310,7 +310,7 @@
     return h('ul', {class:'rail', 'aria-label':m.early ? 'Movies on presale' : 'Movies'},
       movies.map(({movie, next}, i) => h('li', {hidden:i > 1 && !open},
         link(ctx, [h('span', {class:'card-title'}, movie.title), h('span', {'aria-hidden':'true'}, ' ›'),
-          h('span', {class:'sr-only'}, ' · ' + (next?.time || 'Done today')),
+          h('span', {class:'sr-only'}, ' · ' + (next?.time || (m.clock.isPast ? 'Ended' : 'Done today'))),
           h('span', {class:!U.movieLanguageCodes(movie).length && ctx.state.language ? 'unlisted' : 'sr-only'}, ' · ' + languageOf(movie))],
           {movie:movie.id, cinema:''}, {class:'movie-card', 'data-key':'movie:' + movie.id}))),
       movies.length > 2 ? h('li', {}, h('button', keyed('more-movies', {type:'button', 'aria-expanded':String(open),
@@ -326,7 +326,7 @@
         const first = offers.map(o => o.next).filter(Boolean).sort((a,b) => a.start - b.start)[0];
         const next = finished ? h('span', {class:'earlier-count'}, showCount(offers, 'earlier'),
           h('span', {class:'sr-only'}, ' earlier shows')) : m.listing ? [h('span', {class:'count'}, showCount(offers)),
-          h('span', {class:first ? 'next' : 'next done'}, first ? first.time : 'Done today')] : null;
+          h('span', {class:first ? 'next' : 'next done'}, first ? first.time : m.clock?.isPast ? 'Ended' : 'Done today')] : null;
         list.children.push(cinemaRow(ctx, cinema, {changes:{cinema:cinema.id, movie:''}, next}));
       }
     }
@@ -497,7 +497,7 @@
     if (m.listing) {
       const day = U.dayLabel(m.listing.date, m.today);
       const label = m.clock.isPast && day !== 'Yesterday' ? 'Saved listings' : day;
-      date = m.early ? longDate(m.listing.date) + ' · WITA · Early listings' : label + ' · ' + shortDate(m.listing.date) + ' · WITA';
+      date = m.early ? longDate(m.listing.date) + ' · WITA · Early listings' : label + ' · ' + U.shortDate(m.listing.date) + ' · WITA';
     }
     return h('div', {}, chip, body, h('div', {class:'listing-foot'}, h('span', {class:'listing-day'}, date), infoButton())).children;
   }
@@ -512,14 +512,14 @@
     const m = model(ctx);
     if (!m.listing) return [h('p', {}, 'Cinema locations: JadwalNonton’s Bali listing, checked 5 Oct 2026, and OpenStreetMap.')];
     const accuracy = {mall:'The pin marks the mall that hosts the cinema.', approximate:'Approximate pin · Google Maps shows the cinema itself.'}[m.cinema?.accuracy];
-    const refreshed = new Intl.DateTimeFormat('en-GB', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit', hourCycle:'h23', timeZone:'Asia/Makassar'}).format(new Date(m.listing.refreshedAt));
+    const refreshed = baliTimestamp(m.listing.refreshedAt);
     const checked = m.early ? `early listings from ${plural(new Set(m.listing.screenings.map(s => s.cinemaId)).size, 'cinema')}` : `${(m.listing.sources || []).length} cinema schedules checked`;
     return [
       h('strong', {}, 'About these listings'),
       accuracy ? h('p', {}, accuracy) : null,
       m.early ? h('p', {}, 'Only movies already on presale are listed. More are usually added on the day.') : null,
       h('p', {}, `${m.early ? 'Presale listings' : 'Listings'} for ${longDate(m.listing.date)} · Source: JadwalNonton · ${checked} · refreshed ${refreshed} WITA.`),
-      h('p', {}, 'Times and prices are what the cinemas publish, not live seat availability. A listed price can follow the first showtime, so the final price may differ. Distances are straight lines.'),
+      h('p', {}, 'Prices may vary by showtime. No live seat availability. Distances are straight lines.'),
     ].filter(Boolean);
   }
   // The thin bar under the porthole: what you are looking at.
@@ -567,7 +567,8 @@
     return ctx.data.cinemas.map(cinema => cinema.id);
   }
 
-  const api = {h, model, wherePrompt, renderView, renderFailure, renderFooter, pageTitle, contextLine, pinModel, cameraIds, placeUrl, NO_LANGUAGE, LANGUAGE_SOURCES};
+  const baliTimestamp = refreshedAt => new Intl.DateTimeFormat('en-GB', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit', hourCycle:'h23', timeZone:'Asia/Makassar'}).format(new Date(refreshedAt));
+  const api = {baliTimestamp, h, model, wherePrompt, renderView, renderFailure, renderFooter, pageTitle, contextLine, pinModel, cameraIds, placeUrl, NO_LANGUAGE, LANGUAGE_SOURCES};
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.CinemaViews = api;
 })(typeof window !== 'undefined' ? window : globalThis);

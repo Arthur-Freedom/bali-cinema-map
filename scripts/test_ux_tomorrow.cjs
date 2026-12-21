@@ -81,7 +81,7 @@ test('showtimes-next.json is downloaded only when someone asks for it, once, and
   assert.equal([...app.matchAll(/fetch\('\.\/showtimes-next\.json'/g)].length, 1, 'one place downloads the early listings');
   assert.ok(functionSource('loadNextListing').includes("fetch('./showtimes-next.json'"), 'that place is loadNextListing');
   assert.equal([...app.matchAll(/loadNextListing\(/g)].length, 2, 'loadNextListing is defined once and called once');
-  assert.match(app.slice(app.indexOf('async function showDay('), app.indexOf('async function retry(')), /if \(day === 'tomorrow' && offer\) \{\s*try \{ await loadNextListing\(offer\); \}/, 'only for the next day, and only when offered');
+  assert.match(app.slice(app.indexOf('async function showDay('), app.indexOf('async function retry(')), /if \(offer && day === next\) \{\s*try \{ await loadNextListing\(offer\); \}/, 'only for the next day, and only when offered');
   const calls = [];
   const run = json => {
     const fetch = (url, options) => { calls.push([url, options]); return Promise.resolve({ok:true, json:() => Promise.resolve(json)}); };
@@ -140,4 +140,18 @@ test('the alerts and a movie opened from the new-movies notice stay on today\'s 
   const choose = app.slice(app.indexOf("window.addEventListener('cinema:choose-movie'"), app.indexOf('// Keep "next" times'));
   assert.match(choose, /day:'today'/, 'a movie picked in the notice opens on today');
   assert.match(choose, /data\.today\?\.movies\.some/, 'and only if today lists it');
+});
+
+test('Bali midnight makes early listings Today at the root, with Yesterday explicitly linked', () => {
+  const data = K.realData({today, nextDay:tomorrow, cinemas});
+  const now = K.at('2026-12-18','19:04');
+  const current = K.page('', {data, now});
+  assert.equal(K.V.model(current.ctx()).listing.date, '2026-12-18');
+  const old = K.page('?day=yesterday', {data, now});
+  assert.equal(K.V.model(old.ctx()).listing.date, '2026-12-17');
+  assert.doesNotMatch(K.squash(old.view()), /Nothing left today|Done today/);
+  assert.equal(new URL(K.S.writeHref(old.location.href,old.ctx().state)).searchParams.get('day'), 'yesterday');
+  old.press('see-next');
+  assert.equal(new URL(old.location.href).searchParams.get('day'), null);
+  assert.equal(K.V.model(old.ctx()).listing.date, '2026-12-18');
 });

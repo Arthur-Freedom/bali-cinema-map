@@ -35,9 +35,9 @@ test('the saved-day notice: yesterday says so plainly, today only once every ses
       'These are yesterday’s listings (17 Dec). Today’s usually arrive around 07:17 WITA.', 'after midnight, before the 07:17 refresh');
   }
   assert.equal(scheduleNotice('2026-12-14', '2026-12-18'), 'These are saved listings for 14 Dec, not today’s.');
-  assert.equal(utils.listingsName('2026-12-17', '2026-12-18'), 'Yesterday’s listings');
-  assert.equal(utils.listingsName('2026-12-17', '2026-12-17'), 'Today’s listings');
-  assert.equal(utils.listingsName('2026-12-14', '2026-12-18'), 'Listings for 14 Dec');
+  assert.equal(utils.dayLabel('2026-12-17', '2026-12-18'), 'Yesterday');
+  assert.equal(utils.dayLabel('2026-12-17', '2026-12-17'), 'Today');
+  assert.equal(utils.dayLabel('2026-12-14', '2026-12-18'), '14 Dec');
 });
 
 test('after midnight a movie page shows ONE warm notice, leading with today’s early listings', () => {
@@ -48,7 +48,7 @@ test('after midnight a movie page shows ONE warm notice, leading with today’s 
   assert.match(K.squash(only), /^These are yesterday’s listings \(17 Dec\)\. Today’s usually arrive around 07:17 WITA\./);
   assert.equal(K.squash(K.byKey(only, 'see-next')), 'See today’s early listings (4 movies)');
   p.press('see-next');
-  assert.deepEqual(p.effects.at(-1), ['day', 'tomorrow'], 'the button opens the early listings');
+  assert.deepEqual(p.effects.at(-1), ['day', 'today'], 'the button opens the early listings');
   const filtered = K.page(`?movie=${DUNE}&experience=premiere`, {data:afterMidnight(), now:K.at('2026-12-18', '00:30')});
   assert.equal(K.rows(filtered.view()).length, 0);
   assert.ok(notices(filtered.view()).some(item => /yesterday’s listings/.test(K.squash(item))), 'even with no rows, yesterday’s listings are flagged');

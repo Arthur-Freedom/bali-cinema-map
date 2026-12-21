@@ -122,7 +122,7 @@
     if (date === today) return 'Today';
     if (date === addDays(today, 1)) return 'Tomorrow';
     if (date === addDays(today, -1)) return 'Yesterday';
-    return new Intl.DateTimeFormat('en-GB', {day:'numeric', month:'short', timeZone:'UTC'}).format(new Date(`${date}T12:00:00Z`));
+    return shortDate(date);
   }
   // The next day's early listings, as announced by the saved snapshot: offered only when they are
   // for the day after it, list at least one film, and fall on today or tomorrow in Bali.
@@ -133,7 +133,7 @@
     if (!movieIds.length || next.date !== addDays(schedule.date, 1) || next.date < today || next.date > addDays(today, 1)) return null;
     return {date:next.date, movieIds, label:dayLabel(next.date, today)};
   }
-  const shortDate = date => new Intl.DateTimeFormat('en-GB', {day:'numeric', month:'short', timeZone:'UTC'}).format(new Date(`${date}T12:00:00Z`));
+  const shortDate = (date, weekday) => new Intl.DateTimeFormat('en-GB', {weekday, day:'numeric', month:'short', timeZone:'UTC'}).format(new Date(`${date}T12:00:00Z`));
   // The one notice Compare shows about the saved day (the map popup uses the same words):
   // a schedule from before today always says so, today's says so once every session has started.
   // The schedule refreshes around 07:17 and 13:17 WITA, so after midnight the saved day is yesterday.
@@ -141,11 +141,6 @@
     if (date === today) return allStarted ? `All of today’s sessions${subject} have started.` + (presale ? '' : ' Tomorrow’s listings usually arrive around 07:17 WITA.') : '';
     if (date === addDays(today, -1)) return `These are yesterday’s listings (${shortDate(date)}). Today’s usually arrive around 07:17 WITA.`;
     return `These are saved listings for ${shortDate(date)}, not today’s.`;
-  }
-  // A short name for a saved schedule: "Today’s listings", "Yesterday’s listings" or "Listings for 15 Dec".
-  function listingsName(date, today) {
-    const label = dayLabel(date, today);
-    return /^(?:Today|Yesterday|Tomorrow)$/.test(label) ? `${label}’s listings` : `Listings for ${label}`;
   }
   // A downloaded showtimes-next.json is used only if it is the day the snapshot announced.
   function isNextListing(data, offer) {
@@ -175,7 +170,7 @@
   const rupiah = price => `Rp${new Intl.NumberFormat('id-ID').format(price)}`;
   const shortRupiah = price => `Rp${Math.round(price / 100) / 10}k`;
   const helpers = {nextShowtime, splitTimes, cinemaSessions, rupiah, shortRupiah, roomKind, SEAT_KINDS, SEAT_ROOMS, countSeatKinds, matchesMovieType, movieLanguageCodes, matchesMovieLanguage, languageFilterKeeps, languageName, groupOffersByCinema, summarizeMovies,
-    addDays, dayLabel, nextDayInfo, isNextListing, scheduleNotice, listingsName};
+    addDays, shortDate, dayLabel, nextDayInfo, isNextListing, scheduleNotice};
   if (typeof module !== 'undefined' && module.exports) module.exports = helpers;
   else window.CinemaShowtimes = helpers;
 })();

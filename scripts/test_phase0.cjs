@@ -188,7 +188,7 @@ test('4. alerts start hidden; the footer has the listings time and one small Own
   assert.match(settings, /<details id="owner-controls" class="owner-controls" hidden>/);
   assert.equal((settings.match(/>Owner sign-in<\/a>/g) || []).length, 1, 'one Owner sign-in link');
   assert.match(settings, /Locations checked · 5 Oct 2026[\s\S]{0,80}<span id="listings-refreshed"/, 'the listings time sits next to Locations checked');
-  const text = new Function(`${functionSource('listingsRefreshedText')}\nreturn listingsRefreshedText;`)();
+  const text = new Function('V', `${functionSource('listingsRefreshedText')}\nreturn listingsRefreshedText;`)(K.V);
   assert.equal(text('2026-12-18T03:35:00Z'), 'Listings refreshed 18\u00a0Dec,\u00a011:35\u00a0WITA', 'the time stays on one line');
   assert.match(app.slice(app.indexOf('async function loadMovies('), app.indexOf('window.CinemaData =')), /\$\('listings-refreshed'\)\.textContent = ` · \$\{listingsRefreshedText\(json\.refreshedAt\)\}`/);
 });

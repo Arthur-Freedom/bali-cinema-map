@@ -81,7 +81,7 @@
       // A sort in the link always wins; without one, the visitor's last choice.
       sort: Object.hasOwn(SORTS, sort || '') ? sort : rememberedSort(storage),
       at: parseClock(params.get('at')),
-      day: params.get('day') === 'tomorrow' ? 'tomorrow' : 'today',
+      day: ['yesterday','tomorrow'].includes(params.get('day')) ? params.get('day') : 'today',
       origin: area ? areaOrigin(area) : savedOrigin(storage),
     };
   }
@@ -101,7 +101,7 @@
     set('sort', state.movie && !state.cinema && (state.sort !== DEFAULT_SORT || linkedSort) ? state.sort : '');
     set('at', state.at === null ? '' : hhmm(state.at));
     set('from', state.origin?.kind === 'area' ? state.origin.id : '');
-    set('day', state.day === 'tomorrow' ? 'tomorrow' : '');
+    set('day', state.day === 'today' ? '' : state.day);
     return url.href.replace(/%2F/g, '/');
   }
 
