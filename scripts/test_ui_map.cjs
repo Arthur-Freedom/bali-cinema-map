@@ -144,3 +144,30 @@ test('touches on a pin and the map share the MapLibre gesture surface', () => {
   assert.match(source, /map\.getCanvasContainer\(\)\.append\(\$\('pins'\)\)/);
   assert.doesNotMatch(source, /dragPan\.disable|touchZoomRotate\.disable\(/);
 });
+
+test('a height change repaints the resized map before the browser can show a cleared canvas', () => {
+  const source = K.read('island-map.js');
+  const start = source.indexOf('new ResizeObserver(');
+  const observer = source.slice(start, source.indexOf(".observe($('map'));", start) + ".observe($('map'));".length);
+  const calls = [];
+  let resize;
+  // ResizeObserver runs after animation callbacks, just before paint. A deferred redraw is too late.
+  const env = {
+    ResizeObserver: class { constructor(fn) { resize = fn; } observe() {} },
+    $: id => id, wide: () => true, isOpen: () => false,
+    wheelMode() {}, onScroll() {}, frame:0,
+    camera(force, animate) { calls.push(['fit', force, animate]); env.frame = 1; },
+    map: {resize() { calls.push('clear'); }, redraw() { calls.push('paint'); }},
+    placeOverlay() { calls.push('pins'); }, cancelAnimationFrame() {},
+  };
+  require('node:vm').runInNewContext(observer, env);
+  for (let i = 0; i < 3; i++) {
+    calls.length = 0;
+    resize();
+    assert.deepEqual(calls, ['clear', ['fit', true, false], 'paint', 'pins']);
+  }
+});
+
+test('MapLibre does not run a competing resize observer', () => {
+  assert.match(K.read('island-map.js'), /new maplibregl\.Map\(\{[^;]*trackResize:\s*false/);
+});

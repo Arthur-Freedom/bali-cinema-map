@@ -114,6 +114,10 @@
       wheelMode();
       onScroll();
       camera(true, false);
+      // Resizing clears WebGL after the frame callbacks have run. Draw the fitted map
+      // and its pins now, before the browser composites an empty frame.
+      map?.redraw();
+      if (frame) { cancelAnimationFrame(frame); placeOverlay(); }
     }).observe($('map'));
     addEventListener('keydown', event => { if (event.key === 'Escape' && isOpen()) closeMap(); });
     $('explore').addEventListener('click', () => openMap());
@@ -134,7 +138,7 @@
     } catch (error) { console.error('The island basemap could not load:', error); fail(); return; }
     try {
       map = new maplibregl.Map({container:'map', style, bounds:bounds(options.cameraIds()), fitBoundsOptions:{padding:padding()}, minZoom:8, maxZoom:17,
-        attributionControl:false, dragRotate:false, pitchWithRotate:false});
+        trackResize:false, attributionControl:false, dragRotate:false, pitchWithRotate:false});
     } catch (error) { console.error('Unable to start the island map:', error); fail(); return; }
     map.addControl(new maplibregl.AttributionControl({compact:!wide()}), wide() ? 'bottom-right' : 'bottom-left');
     map.touchZoomRotate.disableRotation();
