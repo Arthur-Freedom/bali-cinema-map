@@ -17,7 +17,8 @@ function minifySite(dir) {
   const missing = files.filter(file => !fs.existsSync(file));
   if (missing.length) throw new Error(`minify_site: not in the package: ${missing.join(', ')}`);
   // --charset=utf8 keeps "Cinépolis" and "·" as text instead of \u escapes (smaller; the files are served as UTF-8).
-  const args = [...files, '--minify', '--charset=utf8', '--allow-overwrite', `--outdir=${dir}`, '--log-level=warning'];
+  // Packages run only in the browser. Let esbuild discard the Node test exports and require fallbacks.
+  const args = [...files, '--minify', '--define:module=undefined', '--define:require=undefined', '--charset=utf8', '--allow-overwrite', `--outdir=${dir}`, '--log-level=warning'];
   const local = process.env.ESBUILD_BIN;
   if (local) execFileSync(process.execPath, [local, ...args], {stdio: 'inherit'});
   else execFileSync('npx', ['--yes', ESBUILD, ...args], {stdio: 'inherit', shell: process.platform === 'win32'});

@@ -48,6 +48,15 @@
     day:day => showDay(day, {focus:true}),
     reload:retry,
   });
+  // A home preview leaves the filters, scroll position and movie links in place.
+  act.preview = (title, player) => {
+    const dialog = $('preview');
+    $('preview-title').textContent = title;
+    const video = create(player);
+    dialog.onclose = () => { video.remove(); dialog.onclose = null; };
+    dialog.append(video);
+    dialog.showModal();
+  };
   const hrefFor = state => S.writeHref(window.location.href, state);
   function ctx() {
     return {previous:store.previous, state:preview === null ? store.state : {...store.state, at:preview}, ui:{...store.ui, dayProblem}, data, now:Date.now(), act, hrefFor};
@@ -242,7 +251,7 @@
     guide.open = true;
     renderGuide();
     requestAnimationFrame(() => {
-      $('settings-menu').scrollTop = guide.offsetTop - document.querySelector('.settings-heading').offsetHeight;
+      $('settings-menu').scrollTop = guide.offsetTop - $('settings-menu').querySelector('.settings-heading').offsetHeight;
       guide.querySelector('summary').focus({preventScroll:true});
     });
   });

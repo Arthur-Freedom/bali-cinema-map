@@ -217,16 +217,53 @@ test('source and refresh details stay in the info disclosure on all three pages'
   }
 });
 
-test('more movies shows the exact number of additional direct links and folds back', () => {
+test('every matching movie has a visible showtimes link, without an expansion step', () => {
+  for (const query of ['', '?day=tomorrow']) {
+    const p = K.page(query);
+    const movies = K.V.model(p.ctx()).listing.movies;
+    const rail = K.byClass(p.view(), 'rail')[0];
+    assert.equal(K.byKey(rail, 'more-movies'), null);
+    assert.equal(rail.children.length, movies.length);
+    for (const movie of movies) {
+      const row = rail.children.find(item => K.byKey(item, 'movie:' + movie.id));
+      assert.ok(row && !row.props.hidden, movie.title);
+      const link = K.byKey(row, 'movie:' + movie.id);
+      assert.equal(link.tag, 'a');
+      assert.equal(new URL(link.props.href, K.BASE).searchParams.get('movie'), movie.id);
+    }
+    p.press('movie:' + movies.at(-1).id);
+    assert.equal(p.state.movie, movies.at(-1).id);
+  }
+});
+
+test('home previews use local images, open the corresponding trailer only on play and keep the schedule', () => {
   const p = K.page();
-  const hidden = () => K.byClass(p.view(), 'rail')[0].children.filter(n => n.props.hidden).length;
-  const count = hidden();
-  assert.ok(count > 0);
-  assert.equal(K.squash(K.byKey(p.view(), 'more-movies')), '+' + count + ' movies');
-  p.press('more-movies');
-  assert.equal(hidden(), 0);
-  p.press('more-movies');
-  assert.equal(hidden(), count);
+  const offsite = view => K.findAll(view, node => node.tag === 'iframe');
+  assert.equal(K.findAll(p.view(), n => n.tag === 'img').length, 0);
+  p.store.setUi({stills:true});
+  const rail = K.byClass(p.view(), 'rail')[0];
+  assert.equal(offsite(rail).length, 0);
+  for (const movie of p.data.today.movies) {
+    const play = K.byKey(rail, 'preview:' + movie.id);
+    assert.equal(play?.tag, 'button', movie.title);
+    assert.equal(play.props['aria-label'], 'Play trailer: ' + movie.title);
+    assert.equal(K.find(play, n => n.tag === 'img').props.src, './stills/' + movie.trailerYouTubeId + '.jpg');
+    let video;
+    p.act.preview = (title, player) => { assert.equal(title, movie.title); video = player; };
+    p.press('preview:' + movie.id);
+    assert.ok(offsite(video)[0].props.src.startsWith('https://www.youtube.com/embed/' + movie.trailerYouTubeId + '?'));
+    assert.equal(p.state.movie, '');
+  }
+});
+
+test('a missing or invalid trailer never hides the movie or adds a broken play button', () => {
+  const data = K.realData();
+  const movies = data.today.movies.map((m,i) => ({...m, trailerYouTubeId:i ? null : '../invalid'}));
+  const p = K.page('', {data:{...data,today:{...data.today,movies}}});
+  p.store.setUi({stills:true});
+  const rail = K.byClass(p.view(), 'rail')[0];
+  assert.equal(K.findAll(rail, n => ['button','img','iframe'].includes(n.tag)).length, 0);
+  assert.equal(K.findAll(rail,n => n.tag === 'a').length, movies.length);
 });
 
 test('the packaged schedules always reconcile the show counts with their source times', () => {

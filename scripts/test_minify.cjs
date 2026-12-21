@@ -46,7 +46,15 @@ test('every minified file is smaller and every script still parses', () => {
 
 test('the minified schedule helpers give the same answers as the sources on the real schedule', () => {
   const source = require('../showtime-utils.js');
-  const minified = require(path.join(dir, 'showtime-utils.js'));
+  // Run the public build as browser scripts, in load order, with no CommonJS hooks.
+  const browser = {};
+  for (const name of ['showtime-utils.js', 'island-state.js', 'island-views.js']) {
+    const script = fs.readFileSync(path.join(dir, name), 'utf8');
+    assert.doesNotMatch(script, /module\.exports|require\(/, name);
+    vm.compileFunction(script, ['window'], {filename:name})(browser);
+  }
+  assert.equal(typeof browser.CinemaViews.renderView, 'function');
+  const minified = browser.CinemaShowtimes;
   const schedule = JSON.parse(fs.readFileSync(path.join(root, 'showtimes.json'), 'utf8'));
   const formats = [...new Set(schedule.screenings.map(s => s.format)), 'Reguler 2D', 'Premiere', 'IMAX 3D Film', 'Special Film'];
   const kinds = ['', 'big-seats', 'imax', 'regular', 'premiere', 'vip', 'executive', 'premium', 'deluxe'];

@@ -31,16 +31,16 @@
   <link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
   <!-- One stylesheet, from this site: first paint never waits for another host. MapLibre's own stylesheet
        arrives with the map library, after the listings (app.js). -->
-  <link rel="stylesheet" href="style.css?v=bali-day-1">
+  <link rel="stylesheet" href="style.css?v=trailers-1">
   <script defer src="owner-refresh.js?v=phase0-1"></script>
   <script defer src="movie-alerts.js?v=ui-polish-1"></script>
   <script defer src="showtime-utils.js?v=bali-day-1"></script>
   <script defer src="push-notifications.js?v=phase0-1"></script>
   <script defer src="island-state.js?v=bali-day-1"></script>
-  <script defer src="island-views.js?v=bali-day-1"></script>
+  <script defer src="island-views.js?v=trailers-1"></script>
   <script defer src="island-map.js?v=touch-1"></script>
   <!-- app.js draws the listings first; it asks for MapLibre (171 kB) only once they are on screen. -->
-  <script defer src="app.js?v=bali-day-1"></script>
+  <script defer src="app.js?v=trailers-1"></script>
 </head>
 <body>
   <svg width="0" height="0" aria-hidden="true" style="position:absolute">
@@ -104,6 +104,11 @@
       <button id="retry-map" class="btn small" type="button" hidden>Retry map</button>
     </div>
   </div>
+  <dialog id="preview" closedby="any" aria-labelledby="preview-title">
+    <form method="dialog" class="settings-heading">
+      <h2 id="preview-title"></h2><button autofocus aria-label="Close trailer">✕</button>
+    </form>
+  </dialog>
   <div id="location-picker" popover aria-label="Starting point"></div>
   <section id="settings-menu" class="settings-menu" popover aria-labelledby="settings-title">
     <header class="settings-heading"><h2 id="settings-title">Settings &amp; help</h2><button type="button" popovertarget="settings-menu" popovertargetaction="hide" aria-label="Close settings">✕</button></header>

@@ -298,23 +298,21 @@
       ctx.state.language ? button('reset-language', 'Show any language', () => ctx.act.set({language:''})) : null,
       ctx.state.experience ? button('reset-seats', 'Show any seats or screen', () => ctx.act.set({experience:''})) : null));
     return [...head, h('div', {class:'controls'}, filters(ctx, m, choices, 'movieId')),
-      movieRail(ctx, m, summaries),
       chainMenu(ctx, choices, 'movieId'),
+      movieRail(ctx, m, summaries),
       h('div', {class:'list-heading'}, h('h2', {}, 'Cinemas by area'),
         finished ? h('span', {class:'earlier-count'}, 'Earlier shows') : [h('span', {}, 'Shows'), h('span', {}, 'Next')]),
       islandRows(ctx, m, all, finished)];
   }
   function movieRail(ctx, m, movies) {
     if (!movies.length) return null;
-    const open = ctx.ui.expanded.has('more-movies');
     return h('ul', {class:'rail', 'aria-label':m.early ? 'Movies on presale' : 'Movies'},
-      movies.map(({movie, next}, i) => h('li', {hidden:i > 1 && !open},
-        link(ctx, [h('span', {class:'card-title'}, movie.title), h('span', {'aria-hidden':'true'}, ' ›'),
+      movies.map(({movie, next}) => h('li', keyed('tile:' + movie.id, {}),
+        trailer(ctx, movie, true),
+        link(ctx, [h('span', {class:'card-title'}, movie.title),
           h('span', {class:'sr-only'}, ' · ' + (next?.time || (m.clock.isPast ? 'Ended' : 'Done today'))),
           h('span', {class:!U.movieLanguageCodes(movie).length && ctx.state.language ? 'unlisted' : 'sr-only'}, ' · ' + languageOf(movie))],
-          {movie:movie.id, cinema:''}, {class:'movie-card', 'data-key':'movie:' + movie.id}))),
-      movies.length > 2 ? h('li', {}, h('button', keyed('more-movies', {type:'button', 'aria-expanded':String(open),
-        onclick:() => ctx.act.fold('more-movies')}), open ? 'Less' : '+' + plural(movies.length - 2, 'movie'))) : null);
+          {movie:movie.id, cinema:''}, {class:'movie-card', 'data-key':'movie:' + movie.id}))));
   }
   // A single link opens the complete schedule. Both columns use the exact same cutoff.
   function islandRows(ctx, m, all, finished = false) {
@@ -349,17 +347,18 @@
       'data-keep':`still:${id}`, onerror:event => event.currentTarget.remove()});
   }
   // The trailer: a still and a play button until pressed; YouTube's player (0.3–1.2 MB) loads only then.
-  function trailer(ctx, movie) {
+  function trailer(ctx, movie, preview = false) {
     const id = movie.trailerYouTubeId;
     if (!TRAILER_ID.test(id || '')) return null;
-    if (ctx.ui.trailer === movie.id) {
-      return h('div', {class:'trailer playing', 'data-keep':`trailer:${id}`},
-        h('iframe', {src:`https://www.youtube.com/embed/${id}?rel=0&autoplay=1`, title:`${movie.title} trailer`, allowfullscreen:true,
-          allow:'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share', referrerpolicy:'strict-origin-when-cross-origin'}));
-    }
-    return h('button', keyed('trailer', {type:'button', class:'trailer', 'aria-label':`Play trailer: ${movie.title}`, onclick:() => ctx.act.trailer(movie.id)}),
+    const player = () => h('div', {class:'trailer playing', 'data-keep':`trailer:${id}`},
+      h('iframe', {src:`https://www.youtube.com/embed/${id}?rel=0&autoplay=1`, title:`${movie.title} trailer`, allowfullscreen:true,
+        allow:'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share', referrerpolicy:'strict-origin-when-cross-origin'}));
+    if (!preview && ctx.ui.trailer === movie.id) return player();
+    return h('button', keyed(preview ? 'preview:' + movie.id : 'trailer', {type:'button', class:'trailer',
+      'aria-label':`Play trailer: ${movie.title}`,
+      onclick:() => preview ? ctx.act.preview(movie.title, player()) : ctx.act.trailer(movie.id)}),
       still(ctx, movie),
-      h('span', {class:'play'}, glyph('play', true), 'Trailer'));
+      h('span', {class:'play'}, glyph('play', true), preview ? null : 'Trailer'));
   }
 
   // ---------- a movie: where it plays, in Soonest, Cheapest or Nearest order ----------

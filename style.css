@@ -377,17 +377,11 @@ input:focus-visible {
   font-weight: 500;
   font-size: 12.5px;
 }
-.tag.done b {
-  color: var(--muted);
-  font-weight: 600;
-  font-size: 13px;
-}
 .tag.focus {
   background: var(--coral);
   color: var(--sea-ink);
 }
-.tag.focus small,
-.tag.focus.done b {
+.tag.focus small {
   color: var(--sea-ink);
 }
 .tag[data-hide] {
@@ -884,14 +878,47 @@ input[type="range"]::-moz-range-thumb {
   font-weight: 600;
   padding-block: 12px;
 }
-/* One line of quick movie links. More movies unfold in place. */
+/* All movies are visible. Play the preview or follow the title to showtimes. */
 .rail, .rows { margin:0; padding:0; list-style:none }
-.rail { display:flex; align-items:center; gap:0 8px; justify-content:space-between; flex-wrap:wrap; border-block:1px solid var(--line); }
-.day-end button, .rail a, .rail button, .chain-trigger, .info-btn, .room-label, .schedule-heading button {
+.rail {
+  display:grid;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:6px;
+  padding:12px 0 6px;
+  border-block:1px solid var(--line);
+}
+.rail .trailer { aspect-ratio:2; min-height:44px; border-radius:9px }
+.rail img { object-position:50% 10%; transform:scale(1.46); transform-origin:50% 10% }
+.rail .play { left:5px; bottom:4px; padding:3px }
+.rail .icon { width:17px; height:17px }
+.card-title::after { content:" ›" }
+.rail a:only-child { display:grid; place-content:center; background:var(--paper-2); border-radius:9px; height:100%; padding:4px }
+.rail .movie-card {
+  display:block;
+  text-align:center;
+  line-height:1.2;
+  font-weight:600;
+  text-wrap:balance;
+  overflow-wrap:anywhere;
+  padding-top:5px;
+}
+#preview {
+  width:min(92vw,900px,140dvh);
+  max-width:none;
+  padding:0 12px 2px;
+  border:0;
+  border-radius:var(--radius);
+  background:var(--paper);
+  color:var(--ink);
+}
+#preview::backdrop { background:#061c24bd }
+#preview .settings-heading { padding:8px 0 }
+#preview button { flex:none }
+.day-end button, .rail a, .chain-trigger, .info-btn, .room-label, .schedule-heading button {
   display:inline-flex; align-items:center; gap:4px; background:none; border:0; padding:0; min-height:var(--control-h);
   color:var(--sea-2); text-decoration:none; font-size:var(--label); font-weight:550;
 }
-.rail button { color:var(--lamp-ink) }
+
 .glyph { fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; width:16px; height:16px; flex:none; vertical-align:middle }
 .filter-strip, .seats, .select-wrap, .chip-kind, .guide-link { display:flex; align-items:center; gap:5px }
 .filter-strip { white-space:nowrap; min-width:0; overflow-x:auto; gap:8px }
@@ -1012,6 +1039,9 @@ input[type="range"]::-moz-range-thumb {
 @media (hover:hover) {
   :is(.guide-link, .day-end button, .film-title a, .rail a, .time-row a, .room-label, .view-nav a):hover { text-decoration:underline; text-underline-offset:3px }
 }
+@media (max-width:444px) {
+  .rail { grid-template-columns:repeat(3,minmax(0,1fr)) }
+}
 @media (max-width:390px) {
   .sheet { padding-inline:10px }
   .list-heading, #cinema-rows .cine-link { grid-template-columns:22px minmax(0,1fr) auto 39px 43px 8px; gap:3px }
@@ -1020,9 +1050,6 @@ input[type="range"]::-moz-range-thumb {
   .room { grid-template-columns:109px minmax(0,1fr); column-gap:4px }
   .room-name { gap:2px }
   .times { gap:3px }
-  .rail { gap:0 4px }
-  .rail a span[aria-hidden] { display:none }
-  .foot { gap:3px }
 }
 @media (max-width: 355px) {
   .stage-ui .pill-btn { padding-inline: 8px; gap: 4px; }
