@@ -7,7 +7,7 @@ const K = require('./island_kit.cjs');
 
 const utils = K.U;
 const css = K.read('style.css');
-const today = K.json('showtimes.json');
+const today = K.json('scripts/fixtures/island-today.json');
 const DUNE = '2026/dune-messiah';
 const rule = selector => { const at = css.indexOf(`\n${selector} {`); assert.ok(at >= 0, selector); return css.slice(at, css.indexOf('}', at)); };
 const notices = view => K.byClass(view, 'notice');
