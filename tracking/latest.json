@@ -1,115 +1,115 @@
 {
   "schemaVersion": 1,
-  "runId": "50805886454",
-  "startedAt": "2026-12-21T21:00:12+08:00",
-  "scheduleDate": "2026-12-21",
+  "runId": "50967243501",
+  "startedAt": "2026-12-22T11:55:16+08:00",
+  "scheduleDate": "2026-12-22",
   "status": "success",
   "scheduleChecks": [
     {
       "cinemaId": "beachwalk-xxi",
       "url": "https://jadwalnonton.com/bioskop/di-bali/beachwalk-xxi-bali.html",
-      "checkedAt": "2026-12-21T21:00:12+08:00",
+      "checkedAt": "2026-12-22T11:55:16+08:00",
       "status": "ok",
-      "sourceDate": "2026-12-21",
+      "sourceDate": "2026-12-22",
       "formatListingCount": 3,
       "showtimeCount": 12
     },
     {
       "cinemaId": "cinemaxx-lippo-mall-kuta",
       "url": "https://jadwalnonton.com/bioskop/di-bali/cinemaxx-lippo-mall-kuta-bali.html",
-      "checkedAt": "2026-12-21T21:00:13+08:00",
+      "checkedAt": "2026-12-22T11:55:17+08:00",
       "status": "ok",
-      "sourceDate": "2026-12-21",
+      "sourceDate": "2026-12-22",
       "formatListingCount": 5,
-      "showtimeCount": 31
+      "showtimeCount": 26
     },
     {
       "cinemaId": "lippo-plaza-sunset",
       "url": "https://jadwalnonton.com/bioskop/di-bali/lippo-plaza-sunset-bali.html",
-      "checkedAt": "2026-12-21T21:00:15+08:00",
+      "checkedAt": "2026-12-22T11:55:19+08:00",
       "status": "ok",
-      "sourceDate": "2026-12-21",
+      "sourceDate": "2026-12-22",
       "formatListingCount": 3,
-      "showtimeCount": 20
+      "showtimeCount": 17
     },
     {
       "cinemaId": "cinemaxx-plaza-renon",
       "url": "https://jadwalnonton.com/bioskop/di-bali/cinemaxx-plaza-renon-bali.html",
-      "checkedAt": "2026-12-21T21:00:16+08:00",
+      "checkedAt": "2026-12-22T11:55:20+08:00",
       "status": "ok",
-      "sourceDate": "2026-12-21",
+      "sourceDate": "2026-12-22",
       "formatListingCount": 4,
-      "showtimeCount": 20
+      "showtimeCount": 19
     },
     {
       "cinemaId": "cinemaxx-sidewalk-jimbaran",
       "url": "https://jadwalnonton.com/bioskop/di-bali/cinemaxx-sidewalk-jimbaran-bali.html",
-      "checkedAt": "2026-12-21T21:00:19+08:00",
+      "checkedAt": "2026-12-22T11:55:22+08:00",
       "status": "ok",
-      "sourceDate": "2026-12-21",
+      "sourceDate": "2026-12-22",
       "formatListingCount": 4,
-      "showtimeCount": 15
+      "showtimeCount": 12
     },
     {
       "cinemaId": "denpasar-cineplex",
       "url": "https://jadwalnonton.com/bioskop/di-bali/denpasar-cineplex-bali.html",
-      "checkedAt": "2026-12-21T21:00:21+08:00",
+      "checkedAt": "2026-12-22T11:55:23+08:00",
       "status": "ok",
-      "sourceDate": "2026-12-21",
+      "sourceDate": "2026-12-22",
       "formatListingCount": 5,
       "showtimeCount": 20
     },
     {
       "cinemaId": "galeria-xxi",
       "url": "https://jadwalnonton.com/bioskop/di-bali/galeria-xxi-bali.html",
-      "checkedAt": "2026-12-21T21:00:22+08:00",
+      "checkedAt": "2026-12-22T11:55:25+08:00",
       "status": "ok",
-      "sourceDate": "2026-12-21",
+      "sourceDate": "2026-12-22",
       "formatListingCount": 2,
       "showtimeCount": 12
     },
     {
       "cinemaId": "icon-bali-xxi",
       "url": "https://jadwalnonton.com/bioskop/di-bali/icon-bali-xxi-bali.html",
-      "checkedAt": "2026-12-21T21:00:24+08:00",
+      "checkedAt": "2026-12-22T11:55:26+08:00",
       "status": "ok",
-      "sourceDate": "2026-12-21",
+      "sourceDate": "2026-12-22",
       "formatListingCount": 3,
       "showtimeCount": 16
     },
     {
       "cinemaId": "level-21-xxi",
       "url": "https://jadwalnonton.com/bioskop/di-bali/level-21-xxi-bali.html",
-      "checkedAt": "2026-12-21T21:00:25+08:00",
+      "checkedAt": "2026-12-22T11:55:28+08:00",
       "status": "ok",
-      "sourceDate": "2026-12-21",
+      "sourceDate": "2026-12-22",
       "formatListingCount": 3,
       "showtimeCount": 24
     },
     {
       "cinemaId": "living-world-denpasar-xxi",
       "url": "https://jadwalnonton.com/bioskop/di-bali/living-world-denpasar-xxi-bali.html",
-      "checkedAt": "2026-12-21T21:00:26+08:00",
+      "checkedAt": "2026-12-22T11:55:29+08:00",
       "status": "ok",
-      "sourceDate": "2026-12-21",
+      "sourceDate": "2026-12-22",
       "formatListingCount": 3,
-      "showtimeCount": 20
+      "showtimeCount": 21
     },
     {
       "cinemaId": "park-23-xxi",
       "url": "https://jadwalnonton.com/bioskop/di-bali/park-23-xxi-bali.html",
-      "checkedAt": "2026-12-21T21:00:28+08:00",
+      "checkedAt": "2026-12-22T11:55:31+08:00",
       "status": "ok",
-      "sourceDate": "2026-12-21",
-      "formatListingCount": 2,
-      "showtimeCount": 16
+      "sourceDate": "2026-12-22",
+      "formatListingCount": 3,
+      "showtimeCount": 17
     },
     {
       "cinemaId": "tsm-xxi",
       "url": "https://jadwalnonton.com/bioskop/di-bali/tsm-xxi-bali.html",
-      "checkedAt": "2026-12-21T21:00:29+08:00",
+      "checkedAt": "2026-12-22T11:55:32+08:00",
       "status": "ok",
-      "sourceDate": "2026-12-21",
+      "sourceDate": "2026-12-22",
       "formatListingCount": 3,
       "showtimeCount": 28
     }
@@ -118,7 +118,7 @@
     {
       "movieId": "2026/dune-messiah",
       "url": "https://jadwalnonton.com/film/2026/dune-messiah/",
-      "checkedAt": "2026-12-21T21:00:33+08:00",
+      "checkedAt": "2026-12-22T11:55:36+08:00",
       "status": "ok",
       "details": {
         "runtimeMinutes": 140,
@@ -136,7 +136,7 @@
     {
       "movieId": "2026/avengers-doomsday",
       "url": "https://jadwalnonton.com/film/2026/avengers-doomsday/",
-      "checkedAt": "2026-12-21T21:00:33+08:00",
+      "checkedAt": "2026-12-22T11:55:36+08:00",
       "status": "ok",
       "details": {
         "runtimeMinutes": 165,
@@ -154,7 +154,7 @@
     {
       "movieId": "2026/pulang-kampung",
       "url": "https://jadwalnonton.com/film/2026/pulang-kampung/",
-      "checkedAt": "2026-12-21T21:00:33+08:00",
+      "checkedAt": "2026-12-22T11:55:36+08:00",
       "status": "ok",
       "details": {
         "runtimeMinutes": 114,
@@ -171,7 +171,7 @@
     {
       "movieId": "2026/3726-mdpl",
       "url": "https://jadwalnonton.com/film/2026/3726-mdpl/",
-      "checkedAt": "2026-12-21T21:00:34+08:00",
+      "checkedAt": "2026-12-22T11:55:37+08:00",
       "status": "ok",
       "details": {
         "runtimeMinutes": 94,
@@ -189,7 +189,7 @@
     {
       "movieId": "2026/pok-ame-ame",
       "url": "https://jadwalnonton.com/film/2026/pok-ame-ame/",
-      "checkedAt": "2026-12-21T21:00:35+08:00",
+      "checkedAt": "2026-12-22T11:55:37+08:00",
       "status": "ok",
       "details": {
         "runtimeMinutes": 81,
@@ -210,101 +210,155 @@
     "returnedMovies": [],
     "newListings": [],
     "missingListings": [],
-    "returnedListings": [],
+    "returnedListings": [
+      {
+        "movieId": "2026/3726-mdpl",
+        "cinemaId": "park-23-xxi",
+        "format": "Reguler 2D"
+      }
+    ],
     "priceChanges": [],
-    "availabilityChanges": [],
+    "availabilityChanges": [
+      {
+        "movieId": "2026/3726-mdpl",
+        "before": {
+          "cinemaCount": 4,
+          "formatListingCount": 4,
+          "showtimeCount": 11
+        },
+        "after": {
+          "cinemaCount": 5,
+          "formatListingCount": 5,
+          "showtimeCount": 14
+        }
+      },
+      {
+        "movieId": "2026/avengers-doomsday",
+        "before": {
+          "cinemaCount": 12,
+          "formatListingCount": 22,
+          "showtimeCount": 187
+        },
+        "after": {
+          "cinemaCount": 12,
+          "formatListingCount": 22,
+          "showtimeCount": 175
+        }
+      },
+      {
+        "movieId": "2026/dune-messiah",
+        "before": {
+          "cinemaCount": 9,
+          "formatListingCount": 9,
+          "showtimeCount": 30
+        },
+        "after": {
+          "cinemaCount": 9,
+          "formatListingCount": 9,
+          "showtimeCount": 29
+        }
+      }
+    ],
     "metadataChanges": []
   },
-  "completedAt": "2026-12-21T21:00:39+08:00",
-  "snapshotRefreshedAt": "2026-12-21T21:00:39+08:00",
+  "completedAt": "2026-12-22T11:55:42+08:00",
+  "snapshotRefreshedAt": "2026-12-22T11:55:42+08:00",
   "counts": {
     "movies": 5,
     "cinemas": 12,
-    "formatListings": 40,
-    "showtimes": 234
+    "formatListings": 41,
+    "showtimes": 224
   },
   "nextDay": {
-    "date": "2026-12-22",
+    "date": "2026-12-23",
     "movieIds": [
       "2026/3726-mdpl",
       "2026/avengers-doomsday",
       "2026/dune-messiah",
       "2026/pulang-kampung"
     ],
-    "screeningCount": 29,
+    "screeningCount": 5,
     "checks": [
       {
         "cinemaId": "beachwalk-xxi",
-        "url": "https://jadwalnonton.com/bioskop/di-bali/beachwalk-xxi-bali.html?date=20261222",
-        "status": "ok",
-        "formatListingCount": 2
+        "url": "https://jadwalnonton.com/bioskop/di-bali/beachwalk-xxi-bali.html?date=20261223",
+        "status": "skipped",
+        "reason": "outdated_schedule",
+        "errorType": "ScheduleError"
       },
       {
         "cinemaId": "cinemaxx-lippo-mall-kuta",
-        "url": "https://jadwalnonton.com/bioskop/di-bali/cinemaxx-lippo-mall-kuta-bali.html?date=20261222",
-        "status": "ok",
-        "formatListingCount": 5
+        "url": "https://jadwalnonton.com/bioskop/di-bali/cinemaxx-lippo-mall-kuta-bali.html?date=20261223",
+        "status": "skipped",
+        "reason": "outdated_schedule",
+        "errorType": "ScheduleError"
       },
       {
         "cinemaId": "lippo-plaza-sunset",
-        "url": "https://jadwalnonton.com/bioskop/di-bali/lippo-plaza-sunset-bali.html?date=20261222",
+        "url": "https://jadwalnonton.com/bioskop/di-bali/lippo-plaza-sunset-bali.html?date=20261223",
         "status": "ok",
         "formatListingCount": 3
       },
       {
         "cinemaId": "cinemaxx-plaza-renon",
-        "url": "https://jadwalnonton.com/bioskop/di-bali/cinemaxx-plaza-renon-bali.html?date=20261222",
-        "status": "ok",
-        "formatListingCount": 4
+        "url": "https://jadwalnonton.com/bioskop/di-bali/cinemaxx-plaza-renon-bali.html?date=20261223",
+        "status": "skipped",
+        "reason": "outdated_schedule",
+        "errorType": "ScheduleError"
       },
       {
         "cinemaId": "cinemaxx-sidewalk-jimbaran",
-        "url": "https://jadwalnonton.com/bioskop/di-bali/cinemaxx-sidewalk-jimbaran-bali.html?date=20261222",
-        "status": "ok",
-        "formatListingCount": 4
+        "url": "https://jadwalnonton.com/bioskop/di-bali/cinemaxx-sidewalk-jimbaran-bali.html?date=20261223",
+        "status": "skipped",
+        "reason": "outdated_schedule",
+        "errorType": "ScheduleError"
       },
       {
         "cinemaId": "denpasar-cineplex",
-        "url": "https://jadwalnonton.com/bioskop/di-bali/denpasar-cineplex-bali.html?date=20261222",
+        "url": "https://jadwalnonton.com/bioskop/di-bali/denpasar-cineplex-bali.html?date=20261223",
         "status": "skipped",
         "reason": "outdated_schedule",
         "errorType": "ScheduleError"
       },
       {
         "cinemaId": "galeria-xxi",
-        "url": "https://jadwalnonton.com/bioskop/di-bali/galeria-xxi-bali.html?date=20261222",
-        "status": "ok",
-        "formatListingCount": 1
+        "url": "https://jadwalnonton.com/bioskop/di-bali/galeria-xxi-bali.html?date=20261223",
+        "status": "skipped",
+        "reason": "outdated_schedule",
+        "errorType": "ScheduleError"
       },
       {
         "cinemaId": "icon-bali-xxi",
-        "url": "https://jadwalnonton.com/bioskop/di-bali/icon-bali-xxi-bali.html?date=20261222",
-        "status": "ok",
-        "formatListingCount": 3
-      },
-      {
-        "cinemaId": "level-21-xxi",
-        "url": "https://jadwalnonton.com/bioskop/di-bali/level-21-xxi-bali.html?date=20261222",
-        "status": "ok",
-        "formatListingCount": 2
-      },
-      {
-        "cinemaId": "living-world-denpasar-xxi",
-        "url": "https://jadwalnonton.com/bioskop/di-bali/living-world-denpasar-xxi-bali.html?date=20261222",
-        "status": "ok",
-        "formatListingCount": 2
-      },
-      {
-        "cinemaId": "park-23-xxi",
-        "url": "https://jadwalnonton.com/bioskop/di-bali/park-23-xxi-bali.html?date=20261222",
+        "url": "https://jadwalnonton.com/bioskop/di-bali/icon-bali-xxi-bali.html?date=20261223",
         "status": "ok",
         "formatListingCount": 1
       },
       {
-        "cinemaId": "tsm-xxi",
-        "url": "https://jadwalnonton.com/bioskop/di-bali/tsm-xxi-bali.html?date=20261222",
+        "cinemaId": "level-21-xxi",
+        "url": "https://jadwalnonton.com/bioskop/di-bali/level-21-xxi-bali.html?date=20261223",
         "status": "ok",
-        "formatListingCount": 2
+        "formatListingCount": 1
+      },
+      {
+        "cinemaId": "living-world-denpasar-xxi",
+        "url": "https://jadwalnonton.com/bioskop/di-bali/living-world-denpasar-xxi-bali.html?date=20261223",
+        "status": "skipped",
+        "reason": "outdated_schedule",
+        "errorType": "ScheduleError"
+      },
+      {
+        "cinemaId": "park-23-xxi",
+        "url": "https://jadwalnonton.com/bioskop/di-bali/park-23-xxi-bali.html?date=20261223",
+        "status": "skipped",
+        "reason": "outdated_schedule",
+        "errorType": "ScheduleError"
+      },
+      {
+        "cinemaId": "tsm-xxi",
+        "url": "https://jadwalnonton.com/bioskop/di-bali/tsm-xxi-bali.html?date=20261223",
+        "status": "skipped",
+        "reason": "outdated_schedule",
+        "errorType": "ScheduleError"
       }
     ]
   }

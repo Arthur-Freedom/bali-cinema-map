@@ -1,66 +1,66 @@
 {
-  "date": "2026-12-21",
-  "refreshedAt": "2026-12-21T21:00:39+08:00",
+  "date": "2026-12-22",
+  "refreshedAt": "2026-12-22T11:55:42+08:00",
   "sources": [
     {
       "cinemaId": "beachwalk-xxi",
       "url": "https://jadwalnonton.com/bioskop/di-bali/beachwalk-xxi-bali.html",
-      "date": "2026-12-21"
+      "date": "2026-12-22"
     },
     {
       "cinemaId": "cinemaxx-lippo-mall-kuta",
       "url": "https://jadwalnonton.com/bioskop/di-bali/cinemaxx-lippo-mall-kuta-bali.html",
-      "date": "2026-12-21"
+      "date": "2026-12-22"
     },
     {
       "cinemaId": "lippo-plaza-sunset",
       "url": "https://jadwalnonton.com/bioskop/di-bali/lippo-plaza-sunset-bali.html",
-      "date": "2026-12-21"
+      "date": "2026-12-22"
     },
     {
       "cinemaId": "cinemaxx-plaza-renon",
       "url": "https://jadwalnonton.com/bioskop/di-bali/cinemaxx-plaza-renon-bali.html",
-      "date": "2026-12-21"
+      "date": "2026-12-22"
     },
     {
       "cinemaId": "cinemaxx-sidewalk-jimbaran",
       "url": "https://jadwalnonton.com/bioskop/di-bali/cinemaxx-sidewalk-jimbaran-bali.html",
-      "date": "2026-12-21"
+      "date": "2026-12-22"
     },
     {
       "cinemaId": "denpasar-cineplex",
       "url": "https://jadwalnonton.com/bioskop/di-bali/denpasar-cineplex-bali.html",
-      "date": "2026-12-21"
+      "date": "2026-12-22"
     },
     {
       "cinemaId": "galeria-xxi",
       "url": "https://jadwalnonton.com/bioskop/di-bali/galeria-xxi-bali.html",
-      "date": "2026-12-21"
+      "date": "2026-12-22"
     },
     {
       "cinemaId": "icon-bali-xxi",
       "url": "https://jadwalnonton.com/bioskop/di-bali/icon-bali-xxi-bali.html",
-      "date": "2026-12-21"
+      "date": "2026-12-22"
     },
     {
       "cinemaId": "level-21-xxi",
       "url": "https://jadwalnonton.com/bioskop/di-bali/level-21-xxi-bali.html",
-      "date": "2026-12-21"
+      "date": "2026-12-22"
     },
     {
       "cinemaId": "living-world-denpasar-xxi",
       "url": "https://jadwalnonton.com/bioskop/di-bali/living-world-denpasar-xxi-bali.html",
-      "date": "2026-12-21"
+      "date": "2026-12-22"
     },
     {
       "cinemaId": "park-23-xxi",
       "url": "https://jadwalnonton.com/bioskop/di-bali/park-23-xxi-bali.html",
-      "date": "2026-12-21"
+      "date": "2026-12-22"
     },
     {
       "cinemaId": "tsm-xxi",
       "url": "https://jadwalnonton.com/bioskop/di-bali/tsm-xxi-bali.html",
-      "date": "2026-12-21"
+      "date": "2026-12-22"
     }
   ],
   "movies": [
@@ -229,16 +229,11 @@
       "format": "Regular 2D",
       "price": 25000,
       "times": [
-        "09:30",
         "10:00",
-        "12:35",
         "13:05",
-        "15:40",
         "16:10",
-        "18:45",
         "19:15",
         "20:00",
-        "21:50",
         "22:20"
       ]
     },
@@ -284,9 +279,6 @@
       "format": "Regular 2D",
       "price": 30000,
       "times": [
-        "09:00",
-        "09:15",
-        "09:30",
         "12:05",
         "12:20",
         "12:35",
@@ -308,7 +300,7 @@
       "format": "Regular 2D",
       "price": 47000,
       "times": [
-        "19:55"
+        "21:30"
       ]
     },
     {
@@ -317,7 +309,7 @@
       "format": "Regular 2D",
       "price": 47000,
       "times": [
-        "16:55"
+        "16:25"
       ]
     },
     {
@@ -328,17 +320,16 @@
       "times": [
         "09:15",
         "09:30",
-        "10:45",
+        "10:15",
         "12:20",
         "12:35",
-        "13:50",
+        "13:20",
         "15:25",
         "15:40",
         "18:30",
         "18:45",
         "21:35",
-        "21:50",
-        "22:00"
+        "21:50"
       ]
     },
     {
@@ -360,7 +351,7 @@
       "format": "Regular 2D",
       "price": 40000,
       "times": [
-        "13:50"
+        "11:20"
       ]
     },
     {
@@ -371,7 +362,7 @@
       "times": [
         "11:00",
         "14:05",
-        "16:15",
+        "16:55",
         "17:10",
         "20:15"
       ]
@@ -382,11 +373,8 @@
       "format": "Regular 2D",
       "price": 40000,
       "times": [
-        "12:05",
-        "15:10",
-        "18:15",
-        "19:20",
-        "21:20"
+        "13:50",
+        "20:00"
       ]
     },
     {
@@ -536,9 +524,8 @@
       "price": 50000,
       "times": [
         "12:35",
-        "15:20",
-        "18:05",
-        "20:50"
+        "18:10",
+        "20:55"
       ]
     },
     {
@@ -554,6 +541,7 @@
         "14:35",
         "14:50",
         "15:05",
+        "15:20",
         "15:35",
         "17:25",
         "17:40",
@@ -618,7 +606,19 @@
       "times": [
         "12:20",
         "15:10",
+        "18:00",
         "20:50"
+      ]
+    },
+    {
+      "movieId": "2026/3726-mdpl",
+      "cinemaId": "park-23-xxi",
+      "format": "Reguler 2D",
+      "price": 25000,
+      "times": [
+        "12:00",
+        "13:55",
+        "18:35"
       ]
     },
     {
@@ -627,7 +627,7 @@
       "format": "Reguler 2D",
       "price": 25000,
       "times": [
-        "14:50"
+        "15:50"
       ]
     },
     {
@@ -637,14 +637,12 @@
       "price": 25000,
       "times": [
         "11:45",
-        "12:00",
         "12:15",
         "12:30",
         "14:35",
         "15:05",
         "15:20",
         "17:25",
-        "17:40",
         "17:55",
         "18:10",
         "20:15",
@@ -707,13 +705,13 @@
     }
   ],
   "next": {
-    "date": "2026-12-22",
+    "date": "2026-12-23",
     "movieIds": [
       "2026/3726-mdpl",
       "2026/avengers-doomsday",
       "2026/dune-messiah",
       "2026/pulang-kampung"
     ],
-    "screeningCount": 29
+    "screeningCount": 5
   }
 }
