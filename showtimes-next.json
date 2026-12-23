@@ -1,6 +1,6 @@
 {
-  "date": "2026-12-23",
-  "refreshedAt": "2026-12-22T20:40:32+08:00",
+  "date": "2026-12-24",
+  "refreshedAt": "2026-12-23T11:19:27+08:00",
   "movies": [
     {
       "id": "2026/3726-mdpl",
@@ -19,6 +19,11 @@
       }
     },
     {
+      "id": "2026/5cm-revolusi-hati",
+      "title": "5cm: Revolusi Hati",
+      "url": "https://jadwalnonton.com/film/2026/5cm-revolusi-hati/"
+    },
+    {
       "id": "2026/avengers-doomsday",
       "title": "Avengers: Doomsday",
       "url": "https://jadwalnonton.com/film/2026/avengers-doomsday/",
@@ -35,6 +40,11 @@
       }
     },
     {
+      "id": "2026/datang-akan-pergi",
+      "title": "Datang Akan Pergi",
+      "url": "https://jadwalnonton.com/film/2026/datang-akan-pergi/"
+    },
+    {
       "id": "2026/dune-messiah",
       "title": "Dune: Part Three",
       "url": "https://jadwalnonton.com/film/2026/dune-messiah/",
@@ -49,6 +59,16 @@
         "status": "verified",
         "checkedAt": "2026-12-16T10:11:58+00:00"
       }
+    },
+    {
+      "id": "2026/filosofi-teras",
+      "title": "Filosofi Teras",
+      "url": "https://jadwalnonton.com/film/2026/filosofi-teras/"
+    },
+    {
+      "id": "2026/king",
+      "title": "King",
+      "url": "https://jadwalnonton.com/film/2026/king/"
     },
     {
       "id": "2026/pulang-kampung",
@@ -69,27 +89,123 @@
   ],
   "screenings": [
     {
-      "movieId": "2026/avengers-doomsday",
-      "cinemaId": "beachwalk-xxi",
-      "format": "Reguler 2D",
-      "price": 50000,
+      "movieId": "2026/datang-akan-pergi",
+      "cinemaId": "cinemaxx-lippo-mall-kuta",
+      "format": "Regular 2D",
+      "price": 30000,
+      "times": [
+        "12:00",
+        "14:10",
+        "16:20",
+        "18:30",
+        "20:40"
+      ]
+    },
+    {
+      "movieId": "2026/pulang-kampung",
+      "cinemaId": "cinemaxx-lippo-mall-kuta",
+      "format": "Regular 2D",
+      "price": 30000,
+      "times": [
+        "11:30"
+      ]
+    },
+    {
+      "movieId": "2026/filosofi-teras",
+      "cinemaId": "cinemaxx-lippo-mall-kuta",
+      "format": "Regular 2D",
+      "price": 30000,
       "times": [
         "11:45",
-        "14:35",
-        "17:25",
+        "14:10",
+        "16:35",
+        "19:00",
+        "21:25"
+      ]
+    },
+    {
+      "movieId": "2026/5cm-revolusi-hati",
+      "cinemaId": "cinemaxx-lippo-mall-kuta",
+      "format": "Regular 2D",
+      "price": 30000,
+      "times": [
+        "12:30",
+        "15:05",
+        "17:40",
         "20:15"
       ]
     },
     {
-      "movieId": "2026/avengers-doomsday",
-      "cinemaId": "beachwalk-xxi",
-      "format": "Premiere 2D",
-      "price": 150000,
+      "movieId": "2026/king",
+      "cinemaId": "cinemaxx-lippo-mall-kuta",
+      "format": "Regular 2D",
+      "price": 30000,
       "times": [
-        "12:40",
-        "15:30",
-        "18:20",
-        "21:10"
+        "13:55"
+      ]
+    },
+    {
+      "movieId": "2026/king",
+      "cinemaId": "cinemaxx-lippo-mall-kuta",
+      "format": "Regular 2D, VIP 2D",
+      "price": 100000,
+      "times": [
+        "19:45"
+      ]
+    },
+    {
+      "movieId": "2026/dune-messiah",
+      "cinemaId": "cinemaxx-lippo-mall-kuta",
+      "format": "Regular 2D",
+      "price": 30000,
+      "times": [
+        "20:50"
+      ]
+    },
+    {
+      "movieId": "2026/dune-messiah",
+      "cinemaId": "cinemaxx-lippo-mall-kuta",
+      "format": "VIP 2D",
+      "price": 100000,
+      "times": [
+        "10:30"
+      ]
+    },
+    {
+      "movieId": "2026/avengers-doomsday",
+      "cinemaId": "cinemaxx-lippo-mall-kuta",
+      "format": "Regular 3D",
+      "price": 35000,
+      "times": [
+        "09:30",
+        "15:40",
+        "21:50"
+      ]
+    },
+    {
+      "movieId": "2026/avengers-doomsday",
+      "cinemaId": "cinemaxx-lippo-mall-kuta",
+      "format": "Regular 2D",
+      "price": 30000,
+      "times": [
+        "12:35",
+        "17:45",
+        "18:45"
+      ]
+    },
+    {
+      "movieId": "2026/avengers-doomsday",
+      "cinemaId": "cinemaxx-lippo-mall-kuta",
+      "format": "VIP 2D",
+      "price": 100000,
+      "times": [
+        "09:00",
+        "12:05",
+        "13:35",
+        "15:10",
+        "16:40",
+        "18:15",
+        "21:20"
       ]
     },
     {
@@ -98,8 +214,20 @@
       "format": "Regular 2D",
       "price": 30000,
       "times": [
-        "14:30",
-        "19:00"
+        "13:20"
+      ]
+    },
+    {
+      "movieId": "2026/datang-akan-pergi",
+      "cinemaId": "lippo-plaza-sunset",
+      "format": "Regular 2D",
+      "price": 30000,
+      "times": [
+        "12:15",
+        "14:25",
+        "16:35",
+        "18:45",
+        "20:55"
       ]
     },
     {
@@ -108,8 +236,20 @@
       "format": "Regular 2D",
       "price": 30000,
       "times": [
-        "12:05",
-        "16:35"
+        "12:45"
+      ]
+    },
+    {
+      "movieId": "2026/filosofi-teras",
+      "cinemaId": "lippo-plaza-sunset",
+      "format": "Regular 2D",
+      "price": 30000,
+      "times": [
+        "11:45",
+        "14:10",
+        "16:35",
+        "19:00",
+        "21:25"
       ]
     },
     {
@@ -118,41 +258,141 @@
       "format": "Regular 2D",
       "price": 30000,
       "times": [
-        "09:00",
-        "09:20",
-        "09:30",
-        "12:05",
-        "12:25",
-        "12:35",
+        "09:40",
+        "10:15",
         "15:10",
         "15:30",
-        "15:40",
         "18:15",
         "18:35",
-        "18:45",
-        "21:05",
         "21:20",
-        "21:40",
-        "21:50"
+        "21:35"
+      ]
+    },
+    {
+      "movieId": "2026/filosofi-teras",
+      "cinemaId": "cinemaxx-plaza-renon",
+      "format": "Regular 2D",
+      "price": 52000,
+      "times": [
+        "11:45",
+        "14:10",
+        "16:35",
+        "19:00",
+        "21:25"
+      ]
+    },
+    {
+      "movieId": "2026/king",
+      "cinemaId": "cinemaxx-plaza-renon",
+      "format": "Regular 2D",
+      "price": 52000,
+      "times": [
+        "12:20",
+        "16:10",
+        "20:00"
       ]
     },
     {
       "movieId": "2026/avengers-doomsday",
-      "cinemaId": "galeria-xxi",
-      "format": "Reguler 2D",
-      "price": 45000,
+      "cinemaId": "cinemaxx-plaza-renon",
+      "format": "Regular 2D",
+      "price": 52000,
+      "times": [
+        "14:35",
+        "17:40",
+        "20:45"
+      ]
+    },
+    {
+      "movieId": "2026/avengers-doomsday",
+      "cinemaId": "cinemaxx-plaza-renon",
+      "format": "Regular - (Magnify8) 2D",
+      "price": 52000,
+      "times": [
+        "14:05",
+        "17:10",
+        "20:15"
+      ]
+    },
+    {
+      "movieId": "2026/filosofi-teras",
+      "cinemaId": "cinemaxx-sidewalk-jimbaran",
+      "format": "Regular 2D",
+      "price": 50000,
       "times": [
         "11:45",
+        "14:10",
+        "16:35",
+        "19:00",
+        "21:25"
+      ]
+    },
+    {
+      "movieId": "2026/5cm-revolusi-hati",
+      "cinemaId": "cinemaxx-sidewalk-jimbaran",
+      "format": "Regular 2D",
+      "price": 50000,
+      "times": [
+        "12:00",
         "14:35",
-        "17:25",
-        "20:15"
+        "17:10",
+        "19:45"
+      ]
+    },
+    {
+      "movieId": "2026/king",
+      "cinemaId": "cinemaxx-sidewalk-jimbaran",
+      "format": "Regular 2D",
+      "price": 50000,
+      "times": [
+        "20:00"
+      ]
+    },
+    {
+      "movieId": "2026/dune-messiah",
+      "cinemaId": "cinemaxx-sidewalk-jimbaran",
+      "format": "Regular 2D",
+      "price": 50000,
+      "times": [
+        "13:50"
+      ]
+    },
+    {
+      "movieId": "2026/avengers-doomsday",
+      "cinemaId": "cinemaxx-sidewalk-jimbaran",
+      "format": "Regular 2D",
+      "price": 50000,
+      "times": [
+        "10:45",
+        "16:55"
+      ]
+    },
+    {
+      "movieId": "2026/avengers-doomsday",
+      "cinemaId": "cinemaxx-sidewalk-jimbaran",
+      "format": "Regular - (Magnify8) 2D",
+      "price": 50000,
+      "times": [
+        "12:35",
+        "15:40",
+        "18:45",
+        "21:50"
+      ]
+    },
+    {
+      "movieId": "2026/king",
+      "cinemaId": "galeria-xxi",
+      "format": "Reguler 2D",
+      "price": 55000,
+      "times": [
+        "20:10"
       ]
     },
     {
       "movieId": "2026/dune-messiah",
       "cinemaId": "icon-bali-xxi",
       "format": "IMAX 2D",
-      "price": 70000,
+      "price": 80000,
       "times": [
         "12:45",
         "15:30",
@@ -161,117 +401,93 @@
       ]
     },
     {
-      "movieId": "2026/avengers-doomsday",
-      "cinemaId": "icon-bali-xxi",
+      "movieId": "2026/filosofi-teras",
+      "cinemaId": "level-21-xxi",
       "format": "Reguler 2D",
-      "price": 60000,
+      "price": 70000,
       "times": [
-        "11:45",
-        "14:35",
-        "17:25",
-        "20:15"
+        "12:15",
+        "14:25",
+        "16:35",
+        "18:45",
+        "20:55"
       ]
     },
     {
-      "movieId": "2026/avengers-doomsday",
-      "cinemaId": "icon-bali-xxi",
-      "format": "Premiere 2D",
-      "price": 150000,
+      "movieId": "2026/5cm-revolusi-hati",
+      "cinemaId": "level-21-xxi",
+      "format": "Reguler 2D",
+      "price": 70000,
       "times": [
-        "12:20",
-        "15:10",
+        "12:00",
+        "14:20",
+        "16:40",
+        "19:00",
+        "21:20"
+      ]
+    },
+    {
+      "movieId": "2026/filosofi-teras",
+      "cinemaId": "living-world-denpasar-xxi",
+      "format": "Reguler 2D",
+      "price": 75000,
+      "times": [
+        "12:05",
+        "14:20",
+        "16:35",
+        "18:50",
+        "21:05"
+      ]
+    },
+    {
+      "movieId": "2026/datang-akan-pergi",
+      "cinemaId": "park-23-xxi",
+      "format": "Reguler 2D",
+      "price": 40000,
+      "times": [
+        "12:50",
+        "14:50",
+        "16:50",
+        "18:50",
         "20:50"
       ]
     },
     {
-      "movieId": "2026/avengers-doomsday",
-      "cinemaId": "level-21-xxi",
+      "movieId": "2026/5cm-revolusi-hati",
+      "cinemaId": "park-23-xxi",
       "format": "Reguler 2D",
-      "price": 60000,
+      "price": 40000,
       "times": [
-        "11:45",
-        "12:15",
-        "14:35",
-        "15:05",
-        "17:25",
-        "17:55",
-        "20:15",
-        "20:45"
+        "13:30",
+        "15:50",
+        "18:10",
+        "20:30"
       ]
     },
     {
-      "movieId": "2026/avengers-doomsday",
-      "cinemaId": "level-21-xxi",
-      "format": "Premiere 2D",
-      "price": 150000,
-      "times": [
-        "12:40",
-        "15:30",
-        "18:20",
-        "21:10"
-      ]
-    },
-    {
-      "movieId": "2026/avengers-doomsday",
-      "cinemaId": "living-world-denpasar-xxi",
+      "movieId": "2026/datang-akan-pergi",
+      "cinemaId": "tsm-xxi",
       "format": "Reguler 2D",
       "price": 65000,
       "times": [
-        "11:45",
-        "14:40",
-        "17:35"
-      ]
-    },
-    {
-      "movieId": "2026/avengers-doomsday",
-      "cinemaId": "living-world-denpasar-xxi",
-      "format": "Premiere 2D",
-      "price": 150000,
-      "times": [
-        "12:25",
-        "15:20",
-        "18:15",
-        "21:10"
-      ]
-    },
-    {
-      "movieId": "2026/avengers-doomsday",
-      "cinemaId": "park-23-xxi",
-      "format": "Reguler 2D",
-      "price": 30000,
-      "times": [
-        "11:45",
-        "14:35",
-        "17:25",
-        "20:15"
-      ]
-    },
-    {
-      "movieId": "2026/avengers-doomsday",
-      "cinemaId": "tsm-xxi",
-      "format": "Reguler 2D",
-      "price": 55000,
-      "times": [
-        "11:45",
-        "12:15",
-        "14:35",
-        "15:05",
-        "17:25",
-        "17:55",
-        "20:15",
-        "20:45"
-      ]
-    },
-    {
-      "movieId": "2026/avengers-doomsday",
-      "cinemaId": "tsm-xxi",
-      "format": "Premiere 2D",
-      "price": 150000,
-      "times": [
-        "12:20",
-        "15:10",
-        "18:00",
+        "12:50",
+        "14:50",
+        "16:50",
+        "18:50",
         "20:50"
+      ]
+    },
+    {
+      "movieId": "2026/5cm-revolusi-hati",
+      "cinemaId": "tsm-xxi",
+      "format": "Reguler 2D",
+      "price": 65000,
+      "times": [
+        "12:00",
+        "14:20",
+        "16:40",
+        "19:00",
+        "21:20"
       ]
     }
   ]
